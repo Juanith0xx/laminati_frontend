@@ -219,7 +219,10 @@ export default function AdminPedidoDetallePage() {
       let active =
         true;
 
-      setLoading(true);
+      if (refresh === 0) {
+        setLoading(true);
+      }
+
       setError("");
 
       getAdminOrderById(
@@ -402,7 +405,7 @@ export default function AdminPedidoDetallePage() {
         ).toUpperCase();
 
       const shouldPoll =
-        !document ||
+        Boolean(document?.id) &&
         [
           "PENDING",
           "PROCESSING",
@@ -430,7 +433,7 @@ export default function AdminPedidoDetallePage() {
               );
             }
           },
-          3000
+          5000
         );
 
       return () =>
