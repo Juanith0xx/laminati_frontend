@@ -15,6 +15,14 @@ import {
 } from "@/services/orderManagement.service";
 
 import {
+  approveAdminBankTransferProof,
+  getAdminBankTransferProofFile,
+  getAdminOrderPayment,
+  rejectAdminBankTransferProof,
+  uploadAdminBankTransferProof,
+} from "@/services/adminOrderPayments.service";
+
+import {
   getTaxDocumentPdfSource,
 } from "@/services/taxDocuments.service";
 
@@ -169,6 +177,36 @@ export default function AdminPedidoDetallePage() {
   const [pdfError, setPdfError] =
     useState("");
 
+  const [paymentReview, setPaymentReview] =
+    useState(null);
+
+  const [paymentActionError, setPaymentActionError] =
+    useState("");
+
+  const [paymentActionSuccess, setPaymentActionSuccess] =
+    useState("");
+
+  const [proofFile, setProofFile] =
+    useState(null);
+
+  const [proofBank, setProofBank] =
+    useState("");
+
+  const [proofReference, setProofReference] =
+    useState("");
+
+  const [proofTransferDate, setProofTransferDate] =
+    useState("");
+
+  const [uploadingProof, setUploadingProof] =
+    useState(false);
+
+  const [reviewingProofId, setReviewingProofId] =
+    useState("");
+
+  const [openingProofId, setOpeningProofId] =
+    useState("");
+
   useEffect(
     () => {
       if (!orderId) {
@@ -241,6 +279,70 @@ export default function AdminPedidoDetallePage() {
     ]
   );
 
+  useEffect(
+    () => {
+      if (!orderId) {
+        return;
+      }
+
+      const controller =
+        new AbortController();
+
+      let active =
+        true;
+
+      getAdminOrderPayment(
+        orderId,
+        {
+          signal:
+            controller.signal,
+        }
+      )
+        .then(
+          (result) => {
+            if (active) {
+              setPaymentReview(
+                result?.data ||
+                  null
+              );
+            }
+          }
+        )
+        .catch(
+          (paymentError) => {
+            if (
+              active &&
+              paymentError?.name !==
+                "AbortError"
+            ) {
+              setPaymentReview(
+                null
+              );
+
+              if (
+                paymentError?.status !==
+                404
+              ) {
+                setPaymentActionError(
+                  paymentError?.message ||
+                    "No fue posible cargar los comprobantes del pago"
+                );
+              }
+            }
+          }
+        );
+
+      return () => {
+        active = false;
+        controller.abort();
+      };
+    },
+    [
+      orderId,
+      refresh,
+    ]
+  );
+
   const order =
     data?.order;
 
@@ -255,7 +357,31 @@ export default function AdminPedidoDetallePage() {
     data?.billing;
 
   const payment =
+    paymentReview?.payment ||
     data?.payment;
+
+  const paymentProofs =
+    Array.isArray(
+      paymentReview?.proofs
+    )
+      ? paymentReview.proofs
+      : [];
+
+  const isManualTransfer =
+    String(
+      payment?.payment_method_code ||
+      ""
+    )
+      .trim()
+      .toUpperCase() ===
+      "MANUAL_BANK_TRANSFER" &&
+    String(
+      payment?.provider_code ||
+      ""
+    )
+      .trim()
+      .toUpperCase() ===
+      "MANUAL_TRANSFER";
 
   const reservations =
     Array.isArray(
@@ -318,6 +444,203 @@ export default function AdminPedidoDetallePage() {
       document?.relbase_document_id,
     ]
   );
+
+  const submitProof =
+    async () => {
+      if (
+        !payment?.id ||
+        !proofFile
+      ) {
+        setPaymentActionError(
+          "Selecciona un comprobante antes de continuar."
+        );
+        return;
+      }
+
+      try {
+        setPaymentActionError("");
+        setPaymentActionSuccess("");
+        setUploadingProof(true);
+
+        await uploadAdminBankTransferProof(
+          payment.id,
+          {
+            file:
+              proofFile,
+            submittedAmount:
+              payment.amount ||
+              order?.total ||
+              null,
+            submittedBank:
+              proofBank,
+            submittedReference:
+              proofReference,
+            transferDate:
+              proofTransferDate,
+          }
+        );
+
+        setProofFile(null);
+        setProofBank("");
+        setProofReference("");
+        setProofTransferDate("");
+        setPaymentActionSuccess(
+          "Comprobante cargado y enviado a revisión."
+        );
+        setRefresh(
+          (value) =>
+            value + 1
+        );
+      } catch (proofError) {
+        setPaymentActionError(
+          proofError?.message ||
+            "No fue posible cargar el comprobante"
+        );
+      } finally {
+        setUploadingProof(false);
+      }
+    };
+
+  const openProof =
+    async (proof) => {
+      const previewWindow =
+        window.open(
+          "about:blank",
+          "_blank"
+        );
+
+      try {
+        setOpeningProofId(
+          proof.id
+        );
+        setPaymentActionError("");
+
+        if (previewWindow) {
+          previewWindow.opener =
+            null;
+          previewWindow.document.write(
+            "<title>Cargando comprobante...</title><p style='font-family:system-ui;padding:24px'>Cargando comprobante…</p>"
+          );
+        }
+
+        const blob =
+          await getAdminBankTransferProofFile(
+            proof.id
+          );
+
+        const url =
+          URL.createObjectURL(
+            blob
+          );
+
+        if (previewWindow) {
+          previewWindow.location.href =
+            url;
+        } else {
+          window.location.href =
+            url;
+        }
+
+        window.setTimeout(
+          () =>
+            URL.revokeObjectURL(
+              url
+            ),
+          120000
+        );
+      } catch (proofError) {
+        if (previewWindow) {
+          previewWindow.close();
+        }
+
+        setPaymentActionError(
+          proofError?.message ||
+            "No fue posible abrir el comprobante"
+        );
+      } finally {
+        setOpeningProofId("");
+      }
+    };
+
+  const approveProof =
+    async (proof) => {
+      if (
+        !window.confirm(
+          "¿Confirmas que la transferencia fue recibida y corresponde a este pedido?"
+        )
+      ) {
+        return;
+      }
+
+      try {
+        setReviewingProofId(
+          proof.id
+        );
+        setPaymentActionError("");
+        setPaymentActionSuccess("");
+
+        await approveAdminBankTransferProof(
+          proof.id,
+          "Pago validado desde el detalle administrativo del pedido"
+        );
+
+        setPaymentActionSuccess(
+          "Pago validado correctamente. El pedido quedó confirmado."
+        );
+        setRefresh(
+          (value) =>
+            value + 1
+        );
+      } catch (proofError) {
+        setPaymentActionError(
+          proofError?.message ||
+            "No fue posible validar el pago"
+        );
+      } finally {
+        setReviewingProofId("");
+      }
+    };
+
+  const rejectProof =
+    async (proof) => {
+      const reason =
+        window.prompt(
+          "Indica el motivo del rechazo del comprobante:"
+        );
+
+      if (!reason?.trim()) {
+        return;
+      }
+
+      try {
+        setReviewingProofId(
+          proof.id
+        );
+        setPaymentActionError("");
+        setPaymentActionSuccess("");
+
+        await rejectAdminBankTransferProof(
+          proof.id,
+          reason.trim(),
+          "Comprobante rechazado desde el detalle administrativo del pedido"
+        );
+
+        setPaymentActionSuccess(
+          "Comprobante rechazado. El cliente podrá presentar uno nuevo."
+        );
+        setRefresh(
+          (value) =>
+            value + 1
+        );
+      } catch (proofError) {
+        setPaymentActionError(
+          proofError?.message ||
+            "No fue posible rechazar el comprobante"
+        );
+      } finally {
+        setReviewingProofId("");
+      }
+    };
 
   const canOpenPdf =
     Boolean(
@@ -524,6 +847,24 @@ export default function AdminPedidoDetallePage() {
             className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800"
           >
             {pdfError}
+          </div>
+        ) : null}
+
+        {paymentActionError ? (
+          <div
+            role="alert"
+            className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700"
+          >
+            {paymentActionError}
+          </div>
+        ) : null}
+
+        {paymentActionSuccess ? (
+          <div
+            role="status"
+            className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800"
+          >
+            {paymentActionSuccess}
           </div>
         ) : null}
 
@@ -791,6 +1132,221 @@ export default function AdminPedidoDetallePage() {
                     }
                   />
                 </dl>
+
+                {isManualTransfer && payment?.id ? (
+                  <div className="mt-6 space-y-5 border-t border-neutral-100 pt-5">
+                    <div>
+                      <h3 className="text-sm font-semibold">
+                        Comprobante de transferencia
+                      </h3>
+                      <p className="mt-1 text-xs text-neutral-500">
+                        Puedes adjuntar el comprobante recibido por correo o WhatsApp y luego validar el pago desde este pedido.
+                      </p>
+                    </div>
+
+                    {String(payment?.status || "").toUpperCase() !== "PAID" ? (
+                      <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-4">
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <label className="sm:col-span-2">
+                            <span className="mb-1.5 block text-xs font-semibold text-neutral-600">
+                              Archivo
+                            </span>
+                            <input
+                              type="file"
+                              accept="application/pdf,image/jpeg,image/png,image/webp"
+                              onChange={(event) =>
+                                setProofFile(
+                                  event.target.files?.[0] ||
+                                    null
+                                )
+                              }
+                              className="block w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-black file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white"
+                            />
+                          </label>
+
+                          <label>
+                            <span className="mb-1.5 block text-xs font-semibold text-neutral-600">
+                              Banco (opcional)
+                            </span>
+                            <input
+                              type="text"
+                              value={proofBank}
+                              onChange={(event) =>
+                                setProofBank(
+                                  event.target.value
+                                )
+                              }
+                              placeholder="Ej. Banco de Chile"
+                              className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-black"
+                            />
+                          </label>
+
+                          <label>
+                            <span className="mb-1.5 block text-xs font-semibold text-neutral-600">
+                              Referencia (opcional)
+                            </span>
+                            <input
+                              type="text"
+                              value={proofReference}
+                              onChange={(event) =>
+                                setProofReference(
+                                  event.target.value
+                                )
+                              }
+                              placeholder="N° operación / referencia"
+                              className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-black"
+                            />
+                          </label>
+
+                          <label>
+                            <span className="mb-1.5 block text-xs font-semibold text-neutral-600">
+                              Fecha transferencia (opcional)
+                            </span>
+                            <input
+                              type="datetime-local"
+                              value={proofTransferDate}
+                              onChange={(event) =>
+                                setProofTransferDate(
+                                  event.target.value
+                                )
+                              }
+                              className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-black"
+                            />
+                          </label>
+
+                          <div className="flex items-end">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void submitProof()
+                              }
+                              disabled={
+                                !proofFile ||
+                                uploadingProof
+                              }
+                              className="h-10 w-full rounded-xl bg-black px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              {uploadingProof
+                                ? "Subiendo…"
+                                : "Adjuntar comprobante"}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ) : null}
+
+                    <div className="space-y-3">
+                      {paymentProofs.map((proof) => {
+                        const proofStatus =
+                          String(
+                            proof.status ||
+                              "PENDING"
+                          ).toUpperCase();
+
+                        return (
+                          <article
+                            key={proof.id}
+                            className="rounded-2xl border border-neutral-200 p-4"
+                          >
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="break-words text-sm font-semibold">
+                                  {proof.original_filename ||
+                                    "Comprobante"}
+                                </p>
+                                <p className="mt-1 text-xs text-neutral-500">
+                                  Estado: {label(proofStatus)} · Subido: {dateTime(proof.submitted_at || proof.created_at)}
+                                </p>
+                                <p className="mt-1 text-xs text-neutral-500">
+                                  {proof.submitted_amount
+                                    ? `Monto: ${money(proof.submitted_amount)}`
+                                    : `Monto pedido: ${money(payment.amount)}`}
+                                  {proof.submitted_bank
+                                    ? ` · Banco: ${proof.submitted_bank}`
+                                    : ""}
+                                  {proof.submitted_reference
+                                    ? ` · Ref: ${proof.submitted_reference}`
+                                    : ""}
+                                </p>
+                              </div>
+
+                              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                                proofStatus === "APPROVED"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : proofStatus === "REJECTED"
+                                    ? "bg-rose-100 text-rose-800"
+                                    : "bg-amber-100 text-amber-800"
+                              }`}>
+                                {label(proofStatus)}
+                              </span>
+                            </div>
+
+                            {proof.review_notes ? (
+                              <p className="mt-3 rounded-xl bg-neutral-50 p-3 text-xs text-neutral-600">
+                                Observación: {proof.review_notes}
+                              </p>
+                            ) : null}
+
+                            <div className="mt-4 flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void openProof(
+                                    proof
+                                  )
+                                }
+                                disabled={openingProofId === proof.id}
+                                className="inline-flex h-9 items-center justify-center rounded-xl border border-neutral-200 px-3 text-xs font-semibold disabled:opacity-50"
+                              >
+                                {openingProofId === proof.id
+                                  ? "Abriendo…"
+                                  : "Ver comprobante"}
+                              </button>
+
+                              {proofStatus === "PENDING" ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void rejectProof(
+                                        proof
+                                      )
+                                    }
+                                    disabled={reviewingProofId === proof.id}
+                                    className="inline-flex h-9 items-center justify-center rounded-xl border border-rose-200 px-3 text-xs font-semibold text-rose-700 disabled:opacity-50"
+                                  >
+                                    Rechazar
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void approveProof(
+                                        proof
+                                      )
+                                    }
+                                    disabled={reviewingProofId === proof.id}
+                                    className="inline-flex h-9 items-center justify-center rounded-xl bg-black px-3 text-xs font-semibold text-white disabled:opacity-50"
+                                  >
+                                    {reviewingProofId === proof.id
+                                      ? "Procesando…"
+                                      : "Validar pago"}
+                                  </button>
+                                </>
+                              ) : null}
+                            </div>
+                          </article>
+                        );
+                      })}
+
+                      {paymentProofs.length === 0 ? (
+                        <p className="rounded-2xl border border-neutral-100 bg-neutral-50 p-4 text-sm text-neutral-500">
+                          Todavía no hay comprobantes asociados a este pago.
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
               </Panel>
 
               <Panel title="Inventario y reservas">
