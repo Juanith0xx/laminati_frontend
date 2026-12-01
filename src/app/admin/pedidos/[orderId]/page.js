@@ -24,6 +24,7 @@ import {
 
 import {
   getTaxDocumentPdfSource,
+  queueTaxDocumentEmission,
 } from "@/services/taxDocuments.service";
 
 const money = (amount) =>
@@ -175,6 +176,15 @@ export default function AdminPedidoDetallePage() {
     useState(false);
 
   const [pdfError, setPdfError] =
+    useState("");
+
+  const [dteActionLoading, setDteActionLoading] =
+    useState(false);
+
+  const [dteActionError, setDteActionError] =
+    useState("");
+
+  const [dteActionSuccess, setDteActionSuccess] =
     useState("");
 
   const [paymentReview, setPaymentReview] =
@@ -395,6 +405,43 @@ export default function AdminPedidoDetallePage() {
 
   const document =
     data?.tax_document;
+
+  const documentStatus =
+    String(
+      document?.status ||
+      ""
+    )
+      .trim()
+      .toUpperCase();
+
+  const orderPaid =
+    String(
+      order?.payment_status ||
+      ""
+    )
+      .trim()
+      .toUpperCase() ===
+    "PAID";
+
+  const dteAccepted =
+    documentStatus ===
+    "ACCEPTED";
+
+  const canQueueDte =
+    Boolean(
+      orderId &&
+      orderPaid &&
+      (
+        !document ||
+        [
+          "PENDING",
+          "ERROR",
+          "REJECTED",
+        ].includes(
+          documentStatus
+        )
+      )
+    );
 
   useEffect(
     () => {
@@ -645,6 +692,62 @@ export default function AdminPedidoDetallePage() {
       }
     };
 
+  const requestDteRecovery =
+    async () => {
+      if (
+        !canQueueDte ||
+        dteActionLoading
+      ) {
+        return;
+      }
+
+      try {
+        setDteActionLoading(true);
+        setDteActionError("");
+        setDteActionSuccess("");
+
+        const response =
+          await queueTaxDocumentEmission(
+            orderId
+          );
+
+        setDteActionSuccess(
+          response?.message ||
+            "El DTE fue enviado a la cola de emisión."
+        );
+
+        setRefresh(
+          (value) =>
+            value + 1
+        );
+
+        window.setTimeout(
+          () =>
+            setRefresh(
+              (value) =>
+                value + 1
+            ),
+          1500
+        );
+
+        window.setTimeout(
+          () =>
+            setRefresh(
+              (value) =>
+                value + 1
+            ),
+          4500
+        );
+      } catch (actionError) {
+        setDteActionError(
+          actionError?.message ||
+            "No fue posible preparar o reintentar el documento tributario"
+        );
+      } finally {
+        setDteActionLoading(false);
+      }
+    };
+
   const canOpenPdf =
     Boolean(
       document?.id &&
@@ -850,6 +953,24 @@ export default function AdminPedidoDetallePage() {
             className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800"
           >
             {pdfError}
+          </div>
+        ) : null}
+
+        {dteActionError ? (
+          <div
+            role="alert"
+            className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700"
+          >
+            {dteActionError}
+          </div>
+        ) : null}
+
+        {dteActionSuccess ? (
+          <div
+            role="status"
+            className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-800"
+          >
+            {dteActionSuccess}
           </div>
         ) : null}
 
@@ -1458,6 +1579,25 @@ export default function AdminPedidoDetallePage() {
                       : "Ver / imprimir"}
                   </button>
 
+                  {canQueueDte ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void requestDteRecovery()
+                      }
+                      disabled={
+                        dteActionLoading
+                      }
+                      className="inline-flex h-10 items-center justify-center rounded-xl border border-neutral-900 bg-neutral-900 px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {dteActionLoading
+                        ? "Procesando DTE…"
+                        : !document
+                          ? "Preparar y emitir DTE"
+                          : "Reintentar emisión DTE"}
+                    </button>
+                  ) : null}
+
                   <Link
                     href="/admin/pagos"
                     className="inline-flex h-10 items-center justify-center rounded-xl border border-neutral-200 px-4 text-sm font-semibold"
@@ -1468,7 +1608,17 @@ export default function AdminPedidoDetallePage() {
 
                 {!document ? (
                   <p className="mt-4 text-xs text-amber-700">
-                    El documento todavía no ha sido preparado. En las nuevas ventas POS este proceso queda en cola automáticamente.
+                    {orderPaid
+                      ? "El pedido está pagado, pero todavía no posee un documento tributario. Usa “Preparar y emitir DTE” para recuperarlo de forma segura."
+                      : "El documento tributario se preparará cuando el pago quede confirmado."}
+                  </p>
+                ) : null}
+
+                {document &&
+                !dteAccepted &&
+                orderPaid ? (
+                  <p className="mt-2 text-xs text-amber-700">
+                    El retiro permanecerá bloqueado hasta que el documento tributario quede ACCEPTED.
                   </p>
                 ) : null}
 

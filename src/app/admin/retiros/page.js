@@ -723,6 +723,22 @@ export default function AdminRetirosPage() {
         ?.fulfillment_status
     );
 
+  const selectedTaxDocument =
+    selectedOrder
+      ?.pickup_data
+      ?.tax_document ||
+    null;
+
+  const selectedDteStatus =
+    normalizeStatus(
+      selectedTaxDocument
+        ?.status
+    );
+
+  const selectedDteAccepted =
+    selectedDteStatus ===
+    "ACCEPTED";
+
   const selectedQrValue =
     selectedPickup
       ?.qr
@@ -742,6 +758,20 @@ export default function AdminRetirosPage() {
       if (!canOperatePickup) {
         setPageError(
           "No tienes permisos para marcar este pedido como listo para retiro."
+        );
+        return;
+      }
+
+      if (
+        selectedOrder
+          ?.order_id ===
+          orderId &&
+        !selectedDteAccepted
+      ) {
+        setPageError(
+          selectedTaxDocument
+            ? `El DTE todavía no está ACCEPTED (estado actual: ${selectedDteStatus || "DESCONOCIDO"}). No se puede habilitar el retiro todavía.`
+            : "El pedido está pagado, pero todavía no posee un DTE preparado y aceptado. Emite el documento antes de habilitar el retiro."
         );
         return;
       }
@@ -1388,16 +1418,34 @@ export default function AdminRetirosPage() {
                             </p>
 
                             <p className="mt-2 text-xs leading-6 text-amber-700">
-                              Cuando el producto esté físicamente preparado, marca el pedido como listo para retiro.
+                              {selectedDteAccepted
+                                ? "El DTE ya está aceptado. Cuando el producto esté físicamente preparado, marca el pedido como listo para retiro."
+                                : selectedTaxDocument
+                                  ? `El pedido está pagado, pero el DTE todavía está ${selectedDteStatus || "pendiente"}. El retiro se habilitará cuando quede ACCEPTED.`
+                                  : "El pedido está pagado, pero todavía no tiene DTE. Primero debes preparar y emitir el documento tributario."}
                             </p>
+
+                            {!selectedDteAccepted &&
+                            isAdmin ? (
+                              <Link
+                                href={`/admin/pedidos/${encodeURIComponent(
+                                  selectedOrder
+                                    .order_id
+                                )}`}
+                                className="mt-4 inline-flex h-10 items-center rounded-full border border-amber-300 bg-white px-5 text-xs font-medium text-amber-900"
+                              >
+                                Ir al pedido y emitir DTE
+                              </Link>
+                            ) : null}
 
                             {canOperatePickup ? (
                               <button
                                 type="button"
                                 disabled={
                                   activatingOrderId ===
-                                  selectedOrder
-                                    .order_id
+                                    selectedOrder
+                                      .order_id ||
+                                  !selectedDteAccepted
                                 }
                                 onClick={() =>
                                   activatePickup(
@@ -1411,7 +1459,9 @@ export default function AdminRetirosPage() {
                                 selectedOrder
                                   .order_id
                                   ? "Activando..."
-                                  : "Marcar listo para retiro"}
+                                  : !selectedDteAccepted
+                                    ? "Esperando DTE ACCEPTED"
+                                    : "Marcar listo para retiro"}
                               </button>
                             ) : null}
                           </div>
