@@ -1420,9 +1420,12 @@ export default function AdminRetirosPage() {
                             <p className="mt-2 text-xs leading-6 text-amber-700">
                               {selectedDteAccepted
                                 ? "El DTE ya está aceptado. Cuando el producto esté físicamente preparado, marca el pedido como listo para retiro."
-                                : selectedTaxDocument
-                                  ? `El pedido está pagado, pero el DTE todavía está ${selectedDteStatus || "pendiente"}. El retiro se habilitará cuando quede ACCEPTED.`
-                                  : "El pedido está pagado, pero todavía no tiene DTE. Primero debes preparar y emitir el documento tributario."}
+                                : selectedDteStatus ===
+                                    "ISSUED"
+                                  ? `La factura${selectedTaxDocument?.folio ? ` N°${selectedTaxDocument.folio}` : ""} ya fue emitida y enviada al SII. El retiro se habilitará automáticamente cuando sea aceptada.`
+                                  : selectedTaxDocument
+                                    ? `El documento tributario está en estado ${selectedDteStatus || "pendiente"}. El retiro se habilitará cuando sea aceptado por el SII.`
+                                    : "El pedido está pagado, pero todavía no tiene DTE. Primero debes preparar y emitir el documento tributario."}
                             </p>
 
                             {!selectedDteAccepted &&
@@ -1434,7 +1437,9 @@ export default function AdminRetirosPage() {
                                 )}`}
                                 className="mt-4 inline-flex h-10 items-center rounded-full border border-amber-300 bg-white px-5 text-xs font-medium text-amber-900"
                               >
-                                Ir al pedido y emitir DTE
+                                {selectedTaxDocument
+                                  ? "Ver documento tributario"
+                                  : "Ir al pedido y emitir DTE"}
                               </Link>
                             ) : null}
 
@@ -1460,7 +1465,7 @@ export default function AdminRetirosPage() {
                                   .order_id
                                   ? "Activando..."
                                   : !selectedDteAccepted
-                                    ? "Esperando DTE ACCEPTED"
+                                    ? "Esperando aceptación SII"
                                     : "Marcar listo para retiro"}
                               </button>
                             ) : null}
