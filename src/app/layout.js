@@ -86,19 +86,24 @@ export const metadata = {
   icons: {
     icon: [
       {
-        url: "/icons/icon-192.png",
+        url: "/icons/icon-192.png?v=2",
         sizes: "192x192",
         type: "image/png",
       },
       {
-        url: "/icons/icon-512.png",
+        url: "/icons/icon-512.png?v=2",
         sizes: "512x512",
+        type: "image/png",
+      },
+      {
+        url: "/icons/icon-1024.png?v=2",
+        sizes: "1024x1024",
         type: "image/png",
       },
     ],
     apple: [
       {
-        url: "/icons/apple-touch-icon.png",
+        url: "/apple-touch-icon.png?v=2",
         sizes: "180x180",
         type: "image/png",
       },
@@ -135,6 +140,30 @@ export default function RootLayout({ children }) {
   return (
     <html lang="es" className={poppins.variable}>
       <head>
+        {/* iOS / iPadOS: icono explícito para "Agregar a inicio".
+            El query ?v=2 fuerza a Safari a solicitar una versión nueva. */}
+        <link
+          rel="apple-touch-icon"
+          sizes="180x180"
+          href="/apple-touch-icon.png?v=2"
+        />
+        <meta
+          name="apple-mobile-web-app-capable"
+          content="yes"
+        />
+        <meta
+          name="apple-mobile-web-app-title"
+          content="Laminati Chile"
+        />
+        <meta
+          name="apple-mobile-web-app-status-bar-style"
+          content="default"
+        />
+        <meta
+          name="mobile-web-app-capable"
+          content="yes"
+        />
+
         <link
           rel="preconnect"
           href={PRODUCT_STORAGE_ORIGIN}
