@@ -34,6 +34,8 @@ import {
   getAdminAnalyticsVisitorDetail,
 } from "@/services/adminAnalytics.service";
 
+import FeedbackAnalyticsCard from "@/components/admin/analytics/FeedbackAnalyticsCard";
+
 const PERIOD_OPTIONS = [
   { value: 7, label: "7 días" },
   { value: 30, label: "30 días" },
@@ -3027,11 +3029,20 @@ export default function AdminAnalyticsPage() {
 
 
             {/* ======================================
-                12 · VISITANTES ANÓNIMOS
+                12 · EXPERIENCIA DEL SITIO
+            ====================================== */}
+            <div className="mt-6">
+              <FeedbackAnalyticsCard
+                days={days}
+              />
+            </div>
+
+            {/* ======================================
+                13 · VISITANTES ANÓNIMOS
             ====================================== */}
             <div className="mt-6">
               <DashboardCard
-                eyebrow="12 · Intención por visitante"
+                eyebrow="13 · Intención por visitante"
                 title="Visitantes anónimos"
                 description="Sesiones técnicas anónimas ordenadas por interés. Permite saber qué productos fueron vistos o clickeados sin identificar personalmente al visitante."
                 action={
@@ -3051,11 +3062,11 @@ export default function AdminAnalyticsPage() {
             </div>
 
             {/* ======================================
-                13 · INDICADORES DERIVADOS
+                14 · INDICADORES DERIVADOS
             ====================================== */}
             <div className="mt-6">
               <DashboardCard
-                eyebrow="13 · Lectura rápida"
+                eyebrow="14 · Lectura rápida"
                 title="Indicadores comerciales"
                 description="Relaciones útiles para interpretar el comportamiento del período."
               >
