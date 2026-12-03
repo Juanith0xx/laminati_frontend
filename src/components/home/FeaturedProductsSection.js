@@ -228,7 +228,7 @@ function FeaturedCard({
               "Producto Laminati"
             }
             fill
-            sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) 50vw, 25vw"
+            sizes="(max-width: 639px) 72vw, (max-width: 1023px) 44vw, 25vw"
             loading="lazy"
             unoptimized
             className="object-cover transition-transform duration-500 group-hover:scale-[1.025]"
@@ -387,14 +387,14 @@ export default async function FeaturedProductsSection() {
 
   try {
     /*
-     * Dejamos 4 productos para mantener una composición
-     * uniforme de cuatro columnas en escritorio.
+     * Cargamos más de 4 productos para que el carrusel
+     * tenga contenido real para desplazarse.
      */
     const featuredResponse =
       await getPublicProducts({
         featured: true,
         in_stock: true,
-        limit: 4,
+        limit: 12,
       });
 
     products =
@@ -409,7 +409,7 @@ export default async function FeaturedProductsSection() {
       const fallbackResponse =
         await getPublicProducts({
           in_stock: true,
-          limit: 4,
+          limit: 12,
           sort: "newest",
         });
 
@@ -433,7 +433,15 @@ export default async function FeaturedProductsSection() {
   }
 
   return (
-    <section style={{ contentVisibility: "auto", containIntrinsicSize: "900px" }} className="bg-white py-16 sm:py-20 lg:py-28">
+    <section
+      style={{
+        contentVisibility:
+          "auto",
+        containIntrinsicSize:
+          "900px",
+      }}
+      className="bg-white py-16 sm:py-20 lg:py-28"
+    >
 
       <div className="site-container">
 
@@ -469,24 +477,73 @@ export default async function FeaturedProductsSection() {
 
         </div>
 
-        <div className="grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6">
+        <div
+          className="
+            -mx-5
+            overflow-x-auto
+            overscroll-x-contain
+            px-5
+            pb-4
+            sm:-mx-8
+            sm:px-8
+            lg:-mx-10
+            lg:px-10
+            [scrollbar-width:none]
+            [&::-webkit-scrollbar]:hidden
+          "
+        >
+          <div className="flex snap-x snap-mandatory gap-5 lg:gap-6">
 
-          {products.map(
-            (
-              product
-            ) => (
-              <FeaturedCard
-                key={
-                  product.id
-                }
-                product={
-                  product
-                }
-              />
-            )
-          )}
+            {products.map(
+              (
+                product
+              ) => (
+                <div
+                  key={
+                    product.id
+                  }
+                  className="
+                    w-[72vw]
+                    min-w-[72vw]
+                    max-w-[320px]
+                    snap-start
+                    sm:w-[44vw]
+                    sm:min-w-[44vw]
+                    sm:max-w-[360px]
+                    lg:w-[calc((100vw-8rem)/4)]
+                    lg:min-w-[calc((100vw-8rem)/4)]
+                    lg:max-w-none
+                    xl:w-[calc((100vw-10rem)/4)]
+                    xl:min-w-[calc((100vw-10rem)/4)]
+                  "
+                >
+                  <FeaturedCard
+                    product={
+                      product
+                    }
+                  />
+                </div>
+              )
+            )}
 
+          </div>
         </div>
+
+        {products.length > 4 ? (
+          <div className="mt-4 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400">
+            <span>
+              Desliza para ver más
+            </span>
+
+            <span aria-hidden="true">
+              ←
+            </span>
+
+            <span aria-hidden="true">
+              →
+            </span>
+          </div>
+        ) : null}
 
       </div>
 
