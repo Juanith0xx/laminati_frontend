@@ -1,3 +1,4 @@
+import HolidayClosureModal from "@/components/public/HolidayClosureModal";
 import Hero from "@/components/home/Hero";
 import CategoriesSection from "@/components/home/CategoriesSection";
 import DigitalCollectionsCarousel from "@/components/home/DigitalCollectionsCarousel";
@@ -12,6 +13,8 @@ export const revalidate = 60;
 export default function HomePage() {
   return (
     <main id="home-main">
+      <HolidayClosureModal />
+
       <Hero />
 
       <DigitalCollectionsCarousel />
