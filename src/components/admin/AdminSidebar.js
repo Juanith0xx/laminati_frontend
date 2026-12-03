@@ -1567,7 +1567,7 @@ export default function AdminSidebar() {
                     false
                   )
                 }
-                allowTechnicalSearch={false}
+                allowTechnicalSearch={true}
               />
             </div>
           </section>
