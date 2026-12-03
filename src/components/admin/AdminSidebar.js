@@ -7,6 +7,7 @@ import {
 } from "react";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 
 import {
   usePathname,
@@ -19,6 +20,14 @@ import {
   clearAuthSession,
   getStoredUser,
 } from "@/services/auth.service";
+
+const ProductSearch = dynamic(
+  () => import("@/components/layout/ProductSearch"),
+  {
+    ssr: false,
+    loading: () => null,
+  }
+);
 
 /* =========================================
    ICONOS
@@ -1046,7 +1055,10 @@ export default function AdminSidebar() {
       return false;
     }
 
-    if (href === "/admin/dashboard") {
+    if (
+      href === "/admin/dashboard" ||
+      href === "/admin/showroom"
+    ) {
       return pathname === href;
     }
 
@@ -1062,6 +1074,12 @@ export default function AdminSidebar() {
   const [
     mobileOpen,
     setMobileOpen,
+  ] =
+    useState(false);
+
+  const [
+    adminSearchOpen,
+    setAdminSearchOpen,
   ] =
     useState(false);
 
@@ -1168,6 +1186,10 @@ export default function AdminSidebar() {
       setMobileOpen(
         false
       );
+
+      setAdminSearchOpen(
+        false
+      );
     },
     [
       pathname,
@@ -1177,7 +1199,8 @@ export default function AdminSidebar() {
   useEffect(
     () => {
       if (
-        !mobileOpen
+        !mobileOpen &&
+        !adminSearchOpen
       ) {
         document.body.style.overflow =
           "";
@@ -1198,6 +1221,7 @@ export default function AdminSidebar() {
     },
     [
       mobileOpen,
+      adminSearchOpen,
     ]
   );
 
@@ -1494,9 +1518,73 @@ export default function AdminSidebar() {
         </div>
       )}
 
+
+      {adminSearchOpen && (
+        <div className="fixed inset-0 z-[95] lg:hidden">
+          <button
+            type="button"
+            aria-label="Cerrar buscador"
+            onClick={() =>
+              setAdminSearchOpen(
+                false
+              )
+            }
+            className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+          />
+
+          <section className="absolute inset-x-0 bottom-0 max-h-[86dvh] overflow-y-auto rounded-t-[30px] bg-white px-4 pb-[calc(112px+env(safe-area-inset-bottom))] pt-3 shadow-[0_-24px_70px_rgba(0,0,0,0.22)] sm:px-6">
+            <div className="mx-auto h-1.5 w-12 rounded-full bg-neutral-300" />
+
+            <div className="mx-auto mt-4 flex max-w-3xl items-center justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
+                  Catálogo Laminati
+                </p>
+
+                <h2 className="mt-1 text-lg font-semibold tracking-[-0.03em] text-neutral-950">
+                  Buscar productos
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setAdminSearchOpen(
+                    false
+                  )
+                }
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 transition hover:bg-neutral-200"
+                aria-label="Cerrar buscador de productos"
+              >
+                <IconClose className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mx-auto mt-5 max-w-3xl">
+              <ProductSearch
+                onClose={() =>
+                  setAdminSearchOpen(
+                    false
+                  )
+                }
+                allowTechnicalSearch={false}
+              />
+            </div>
+          </section>
+        </div>
+      )}
+
       {/* =========================================
           TAB BAR ADMIN RESPONSIVE
           Móvil + tablet (< lg).
+
+          Orden operativo:
+          1. Showroom
+          2. Lector QR
+          3. Buscador de productos
+          4. Cotizaciones
+          5. Menú
+
           Desktop conserva el sidebar actual.
       ========================================= */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] px-3 pb-[calc(10px+env(safe-area-inset-bottom))] lg:hidden">
@@ -1504,85 +1592,184 @@ export default function AdminSidebar() {
           aria-label="Navegación administrativa"
           className="pointer-events-auto mx-auto flex max-w-[560px] items-center justify-between gap-1 rounded-[26px] border border-black/[0.07] bg-white/95 p-2 shadow-[0_18px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl"
         >
+          {/* 1 · SHOWROOM */}
           <Link
-            href="/admin/dashboard"
+            href="/admin/showroom"
             onClick={() => setMobileOpen(false)}
-            aria-label="Dashboard"
+            aria-label="Showroom"
+            title="Showroom"
             className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
-              isAdminTabActive("/admin/dashboard")
+              isAdminTabActive("/admin/showroom")
                 ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
                 : "!text-neutral-700"
             }`}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="4" y="4" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7"/>
-              <rect x="14" y="4" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7"/>
-              <rect x="4" y="14" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7"/>
-              <rect x="14" y="14" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7"/>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 9h16v11H4z"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M3 9 5 4h14l2 5"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M7 13h4v7M15 13h2"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
             </svg>
           </Link>
 
-          <Link
-            href="/admin/pedidos"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Pedidos"
-            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
-              isAdminTabActive("/admin/pedidos")
-                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
-                : "!text-neutral-700"
-            }`}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M6 7h12v13H6z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
-              <path d="M9 7V5h6v2M9 11h6M9 15h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
-            </svg>
-          </Link>
-
-          <Link
-            href="/admin/showroom/cotizaciones"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Cotizaciones"
-            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
-              isAdminTabActive("/admin/showroom/cotizaciones")
-                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
-                : "!text-neutral-700"
-            }`}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M7 3.5h7l3 3V20H7z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
-              <path d="M14 3.5V7h3M9.5 11h5M9.5 14.5h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
-            </svg>
-          </Link>
-
+          {/* 2 · LECTOR QR */}
           <Link
             href="/admin/retiros"
             onClick={() => setMobileOpen(false)}
-            aria-label="Retiros QR"
+            aria-label="Lector de QR"
+            title="Lector de QR"
             className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
               isAdminTabActive("/admin/retiros")
                 ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
                 : "!text-neutral-700"
             }`}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
-              <path d="M14 14h2v2h-2zM18 14h2v6h-6v-2M16 18h2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M14 14h2v2h-2zM18 14h2v6h-6v-2M16 18h2"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </Link>
 
+          {/* 3 · BUSCADOR PÚBLICO DE PRODUCTOS */}
           <button
             type="button"
-            onClick={() => setMobileOpen(true)}
+            onClick={() => {
+              setMobileOpen(false);
+              setAdminSearchOpen(true);
+            }}
+            aria-label="Buscar productos"
+            aria-expanded={adminSearchOpen}
+            title="Buscar productos"
+            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+              adminSearchOpen
+                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                : "!text-neutral-700"
+            }`}
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="10.5"
+                cy="10.5"
+                r="5.5"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              />
+              <path
+                d="m15 15 4.5 4.5"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+
+          {/* 4 · COTIZACIONES */}
+          <Link
+            href="/admin/showroom/cotizaciones"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Cotizaciones"
+            title="Cotizaciones"
+            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+              isAdminTabActive("/admin/showroom/cotizaciones")
+                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                : "!text-neutral-700"
+            }`}
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M7 3.5h7l3 3V20H7z"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M14 3.5V7h3M9.5 11h5M9.5 14.5h5"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
+            </svg>
+          </Link>
+
+          {/* 5 · MENÚ */}
+          <button
+            type="button"
+            onClick={() => {
+              setAdminSearchOpen(false);
+              setMobileOpen(true);
+            }}
             aria-label="Abrir menú de administración"
             aria-expanded={mobileOpen}
+            title="Menú"
             className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
               mobileOpen
                 ? "bg-black text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
                 : "text-neutral-700"
             }`}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 7h16M4 12h16M4 17h16"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
             </svg>
           </button>
         </nav>
