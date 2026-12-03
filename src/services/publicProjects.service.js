@@ -7,6 +7,7 @@ export async function getPublicProjects(
   {
     category,
     featured,
+    home,
     limit = 100,
     offset = 0,
   } = {}
@@ -32,6 +33,18 @@ export async function getPublicProjects(
       "featured",
       String(
         featured
+      )
+    );
+  }
+
+  if (
+    typeof home ===
+    "boolean"
+  ) {
+    params.set(
+      "home",
+      String(
+        home
       )
     );
   }

@@ -50,6 +50,8 @@ const EMPTY_FORM = {
   short_description: "",
   description: "",
   is_featured: false,
+  show_on_home: false,
+  home_sort_order: 0,
   is_active: true,
   sort_order: 0,
   meta_title: "",
@@ -85,6 +87,15 @@ function normalizeProjectToForm(
     is_featured:
       Boolean(
         project?.is_featured
+      ),
+    show_on_home:
+      Boolean(
+        project?.show_on_home
+      ),
+    home_sort_order:
+      Number(
+        project?.home_sort_order ||
+        0
       ),
     is_active:
       project?.is_active !==
@@ -495,6 +506,15 @@ export default function ProjectEditor({
     is_featured:
       Boolean(
         form.is_featured
+      ),
+    show_on_home:
+      Boolean(
+        form.show_on_home
+      ),
+    home_sort_order:
+      Number(
+        form.home_sort_order ||
+        0
       ),
     is_active:
       Boolean(
@@ -1134,7 +1154,7 @@ export default function ProjectEditor({
           title="Visibilidad"
           description="Controla qué proyectos destacan y si permanecen activos en el sitio."
         >
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-neutral-200 p-4">
               <div>
                 <p className="text-sm font-semibold text-black">
@@ -1161,6 +1181,66 @@ export default function ProjectEditor({
                 className="h-5 w-5 accent-black"
               />
             </label>
+
+            <div className={`rounded-2xl border p-4 transition ${
+              form.show_on_home
+                ? "border-black bg-neutral-50"
+                : "border-neutral-200 bg-white"
+            }`}>
+              <label className="flex cursor-pointer items-start justify-between gap-4">
+                <div>
+                  <p className="text-sm font-semibold text-black">
+                    Mostrar en Home
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-neutral-500">
+                    Incluye este proyecto en la galería de proyectos de la página de inicio.
+                  </p>
+                </div>
+
+                <input
+                  type="checkbox"
+                  checked={
+                    form.show_on_home
+                  }
+                  onChange={(
+                    event
+                  ) =>
+                    updateField(
+                      "show_on_home",
+                      event.target.checked
+                    )
+                  }
+                  className="mt-0.5 h-5 w-5 accent-black"
+                />
+              </label>
+
+              {form.show_on_home ? (
+                <div className="mt-4 border-t border-neutral-200 pt-4">
+                  <Field
+                    label="Orden en Home"
+                    hint="1 aparece primero. El Home muestra hasta 5 proyectos."
+                  >
+                    <input
+                      type="number"
+                      min="1"
+                      max="999"
+                      value={
+                        form.home_sort_order || 1
+                      }
+                      onChange={(
+                        event
+                      ) =>
+                        updateField(
+                          "home_sort_order",
+                          event.target.value
+                        )
+                      }
+                      className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-4 text-sm outline-none transition focus:border-black"
+                    />
+                  </Field>
+                </div>
+              ) : null}
+            </div>
 
             <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-neutral-200 p-4">
               <div>

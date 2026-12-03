@@ -443,6 +443,12 @@ export default function AdminProjectsPage() {
                           Destacado
                         </span>
                       ) : null}
+
+                      {project.show_on_home ? (
+                        <span className="rounded-full bg-[#e6312b] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] !text-white">
+                          Home #{Number(project.home_sort_order || 0)}
+                        </span>
+                      ) : null}
                     </div>
 
                     <h2 className="mt-4 text-xl font-semibold tracking-[-0.035em] text-black">

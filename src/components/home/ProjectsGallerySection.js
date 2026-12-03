@@ -191,7 +191,8 @@ export default function ProjectsGallerySection() {
 
           const response =
             await getPublicProjects({
-              limit: 12,
+              home: true,
+              limit: 5,
             });
 
           if (!active) {
@@ -230,26 +231,25 @@ export default function ProjectsGallerySection() {
   }, []);
 
   const visibleProjects =
-    useMemo(() => {
-      const featured =
-        projects.filter(
-          (project) =>
-            project?.is_featured
-        );
-
-      const rest =
-        projects.filter(
-          (project) =>
-            !project?.is_featured
-        );
-
-      return [
-        ...featured,
-        ...rest,
-      ].slice(0, 5);
-    }, [
-      projects,
-    ]);
+    useMemo(
+      () =>
+        [...projects]
+          .sort(
+            (a, b) =>
+              Number(
+                a?.home_sort_order ||
+                0
+              ) -
+              Number(
+                b?.home_sort_order ||
+                0
+              )
+          )
+          .slice(0, 5),
+      [
+        projects,
+      ]
+    );
 
   return (
     <section className="bg-white py-16 sm:py-20 lg:py-24">
