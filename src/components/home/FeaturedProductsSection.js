@@ -241,10 +241,6 @@ function FeaturedCard({
           </div>
         )}
 
-        <span className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-sm text-neutral-800 shadow-sm backdrop-blur transition group-hover:bg-black group-hover:!text-white">
-          ↗
-        </span>
-
       </TrackedProductLink>
 
       <div className="flex flex-1 flex-col pt-4">
