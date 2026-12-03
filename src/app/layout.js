@@ -21,7 +21,6 @@ const API_ORIGIN = (() => {
   }
 })();
 
-
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const ORGANIZATION_LOGO =
   `${SITE_URL}/images/logo-laminati-world.png`;
@@ -81,6 +80,37 @@ export const metadata = {
   description: DEFAULT_DESCRIPTION,
   creator: "Laminati Chile",
   publisher: "Laminati Chile",
+
+  manifest: "/manifest.webmanifest",
+
+  icons: {
+    icon: [
+      {
+        url: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        url: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+      },
+    ],
+    apple: [
+      {
+        url: "/icons/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
+
+  appleWebApp: {
+    capable: true,
+    title: "Laminati Chile",
+    statusBarStyle: "default",
+  },
+
   openGraph: {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
@@ -88,11 +118,17 @@ export const metadata = {
     locale: "es_CL",
     type: "website",
   },
+
   twitter: {
     card: "summary_large_image",
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
   },
+};
+
+export const viewport = {
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }) {
@@ -108,6 +144,7 @@ export default function RootLayout({ children }) {
           rel="dns-prefetch"
           href={PRODUCT_STORAGE_ORIGIN}
         />
+
         {API_ORIGIN ? (
           <>
             <link
@@ -122,6 +159,7 @@ export default function RootLayout({ children }) {
           </>
         ) : null}
       </head>
+
       <body>
         <script
           type="application/ld+json"
