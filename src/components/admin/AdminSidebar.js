@@ -1041,6 +1041,21 @@ export default function AdminSidebar() {
   const pathname =
     usePathname();
 
+  const isAdminTabActive = (href) => {
+    if (!pathname) {
+      return false;
+    }
+
+    if (href === "/admin/dashboard") {
+      return pathname === href;
+    }
+
+    return (
+      pathname === href ||
+      pathname.startsWith(`${href}/`)
+    );
+  };
+
   const router =
     useRouter();
 
@@ -1301,7 +1316,7 @@ export default function AdminSidebar() {
           display: none;
         }
 
-        @media (min-width: 768px) {
+        @media (min-width: 1024px) {
           [class~="md:pl-[280px]"],
           [class~="lg:pl-[280px]"] {
             padding-left: var(--admin-sidebar-width, 280px) !important;
@@ -1323,7 +1338,7 @@ export default function AdminSidebar() {
             ? "true"
             : "false"
         }
-        className={`fixed bottom-0 left-0 top-[72px] z-40 hidden border-r border-black/5 bg-white transition-[width] duration-300 ease-out md:block ${
+        className={`fixed bottom-0 left-0 top-[72px] z-40 hidden border-r border-black/5 bg-white transition-[width] duration-300 ease-out lg:block ${
           desktopCollapsed
             ? "w-[72px]"
             : "w-[280px]"
@@ -1360,7 +1375,7 @@ export default function AdminSidebar() {
 
       {desktopCollapsed && desktopTooltip && (
         <div
-          className="pointer-events-none fixed z-[90] hidden -translate-y-1/2 md:block"
+          className="pointer-events-none fixed z-[90] hidden -translate-y-1/2 lg:block"
           style={{
             left: "82px",
             top: `${desktopTooltip.top}px`,
@@ -1375,7 +1390,7 @@ export default function AdminSidebar() {
         </div>
       )}
 
-      <div className="sticky top-[72px] z-30 border-b border-black/5 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
+      <div className="hidden">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
@@ -1407,7 +1422,7 @@ export default function AdminSidebar() {
       </div>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-[100] md:hidden">
+        <div className="fixed inset-0 z-[80] lg:hidden">
           <button
             type="button"
             aria-label="Cerrar menú"
@@ -1416,48 +1431,162 @@ export default function AdminSidebar() {
                 false
               )
             }
-            className="absolute inset-0 bg-black/35 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
           />
 
-          <aside className="absolute bottom-0 left-0 top-0 w-[86vw] max-w-[310px] bg-white shadow-2xl">
-            <button
-              type="button"
-              onClick={() =>
-                setMobileOpen(
-                  false
-                )
-              }
-              className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white text-neutral-700"
-              aria-label="Cerrar menú administrativo"
-            >
-              <IconClose className="h-5 w-5" />
-            </button>
+          <aside className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-hidden rounded-t-[30px] bg-white pb-[calc(94px+env(safe-area-inset-bottom))] shadow-[0_-24px_70px_rgba(0,0,0,0.22)]">
+            <div className="relative border-b border-black/[0.06] bg-white/95 px-5 pb-4 pt-3 backdrop-blur-xl">
+              <div className="mx-auto h-1.5 w-12 rounded-full bg-neutral-300" />
 
-            <SidebarContent
-              pathname={
-                pathname
-              }
-              onNavigate={() =>
-                setMobileOpen(
+              <div className="mt-4 flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
+                    {normalizeRole(currentRole) === "VENDEDOR"
+                      ? "Perfil vendedor"
+                      : "Administración"}
+                  </p>
+
+                  <p className="mt-1 text-sm font-medium text-neutral-900">
+                    {currentLabel}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMobileOpen(
+                      false
+                    )
+                  }
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 transition hover:bg-neutral-200"
+                  aria-label="Cerrar menú administrativo"
+                >
+                  <IconClose className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="h-[calc(88dvh-94px-94px)] min-h-[340px] overflow-hidden">
+              <SidebarContent
+                pathname={
+                  pathname
+                }
+                onNavigate={() =>
+                  setMobileOpen(
+                    false
+                  )
+                }
+                onLogout={
+                  handleLogout
+                }
+                navigation={
+                  navigation
+                }
+                role={
+                  currentRole
+                }
+                collapsed={
                   false
-                )
-              }
-              onLogout={
-                handleLogout
-              }
-              navigation={
-                navigation
-              }
-              role={
-                currentRole
-              }
-              collapsed={
-                false
-              }
-            />
+                }
+              />
+            </div>
           </aside>
         </div>
       )}
+
+      {/* =========================================
+          TAB BAR ADMIN RESPONSIVE
+          Móvil + tablet (< lg).
+          Desktop conserva el sidebar actual.
+      ========================================= */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] px-3 pb-[calc(10px+env(safe-area-inset-bottom))] lg:hidden">
+        <nav
+          aria-label="Navegación administrativa"
+          className="pointer-events-auto mx-auto flex max-w-[560px] items-center justify-between gap-1 rounded-[26px] border border-black/[0.07] bg-white/95 p-2 shadow-[0_18px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl"
+        >
+          <Link
+            href="/admin/dashboard"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Dashboard"
+            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+              isAdminTabActive("/admin/dashboard")
+                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                : "!text-neutral-700"
+            }`}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="4" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7"/>
+              <rect x="14" y="4" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7"/>
+              <rect x="4" y="14" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7"/>
+              <rect x="14" y="14" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7"/>
+            </svg>
+          </Link>
+
+          <Link
+            href="/admin/pedidos"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Pedidos"
+            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+              isAdminTabActive("/admin/pedidos")
+                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                : "!text-neutral-700"
+            }`}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 7h12v13H6z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+              <path d="M9 7V5h6v2M9 11h6M9 15h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
+            </svg>
+          </Link>
+
+          <Link
+            href="/admin/showroom/cotizaciones"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Cotizaciones"
+            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+              isAdminTabActive("/admin/showroom/cotizaciones")
+                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                : "!text-neutral-700"
+            }`}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 3.5h7l3 3V20H7z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+              <path d="M14 3.5V7h3M9.5 11h5M9.5 14.5h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
+            </svg>
+          </Link>
+
+          <Link
+            href="/admin/retiros"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Retiros QR"
+            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+              isAdminTabActive("/admin/retiros")
+                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                : "!text-neutral-700"
+            }`}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+              <path d="M14 14h2v2h-2zM18 14h2v6h-6v-2M16 18h2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Abrir menú de administración"
+            aria-expanded={mobileOpen}
+            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+              mobileOpen
+                ? "bg-black text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                : "text-neutral-700"
+            }`}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
+            </svg>
+          </button>
+        </nav>
+      </div>
     </>
   );
 }

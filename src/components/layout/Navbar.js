@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCartStore } from "@/store/cartStore";
 import { AUTH_CHANGED_EVENT, getStoredUser, } from "@/services/auth.service";
 import { apiRequest, } from "@/services/api";
+import { trackEvent } from "@/services/analytics.service";
 import { connectRealtimeSocket, disconnectRealtimeSocket, } from "@/services/realtimeSocket.service";
 const ProductSearch = dynamic(() => import("./ProductSearch"), {
     ssr: false,
@@ -18,6 +19,34 @@ const AdminNotificationCenter = dynamic(() => import("@/components/admin/AdminNo
 });
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ||
     "http://localhost:5000/api").replace(/\/$/, "");
+const WHATSAPP_NUMBER = String(
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || ""
+).replace(/\D/g, "");
+
+const getWhatsAppContextMessage = (pathname) => {
+    if (pathname === "/") {
+        return "Hola Laminati, quisiera hacer una consulta desde su sitio web.";
+    }
+
+    if (pathname.startsWith("/productos")) {
+        return "Hola Laminati, estoy revisando sus productos y quisiera recibir más información.";
+    }
+
+    if (pathname.startsWith("/colecciones")) {
+        return "Hola Laminati, estoy revisando sus colecciones y quisiera recibir asesoría.";
+    }
+
+    if (pathname.startsWith("/carrito")) {
+        return "Hola Laminati, necesito ayuda con mi compra.";
+    }
+
+    if (pathname.startsWith("/proyectos")) {
+        return "Hola Laminati, quisiera conversar sobre un proyecto.";
+    }
+
+    return "Hola Laminati, quisiera hacer una consulta desde su sitio web.";
+};
+
 const navItems = [
     {
         label: "Inicio",
@@ -405,6 +434,24 @@ export default function Navbar() {
             window.removeEventListener("keydown", handleEscape);
         };
     }, []);
+    useEffect(() => {
+        if (typeof window === "undefined") {
+            return undefined;
+        }
+
+        const isResponsive = window.matchMedia("(max-width: 1023px)").matches;
+
+        if (!isResponsive || (!menuOpen && !searchOpen)) {
+            return undefined;
+        }
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [menuOpen, searchOpen]);
     const toggleSearch = () => {
         setSearchOpen((current) => !current);
         setMenuOpen(false);
@@ -432,6 +479,49 @@ export default function Navbar() {
         setProductsOpen(false);
         setAccountMenuOpen(false);
     };
+    const handleMobileWhatsAppClick = (event) => {
+        event.preventDefault();
+
+        if (!WHATSAPP_NUMBER) {
+            return;
+        }
+
+        setMenuOpen(false);
+        setSearchOpen(false);
+
+        void trackEvent(
+            "WHATSAPP_CLICK",
+            {
+                metadata: {
+                    source: "mobile_tabbar",
+                },
+            }
+        );
+
+        const baseMessage =
+            getWhatsAppContextMessage(pathname);
+
+        const currentUrl =
+            typeof window !== "undefined"
+                ? window.location.href
+                : "";
+
+        const message =
+            currentUrl
+                ? `${baseMessage}\n\nPágina: ${currentUrl}`
+                : baseMessage;
+
+        const url =
+            `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                message
+            )}`;
+
+        window.open(
+            url,
+            "_blank",
+            "noopener,noreferrer"
+        );
+    };
     const openDesktopProducts = () => {
         setProductsOpen(true);
         setSearchOpen(false);
@@ -452,7 +542,7 @@ export default function Navbar() {
     };
     return (<>
 
-      <header className="sticky top-0 z-50 border-b border-black/5 bg-white/95 backdrop-blur-xl" onMouseLeave={() => {
+      <header className="sticky top-0 z-50 hidden border-b border-black/5 bg-white/95 backdrop-blur-xl lg:block" onMouseLeave={() => {
             setProductsOpen(false);
             setAccountMenuOpen(false);
         }}>
@@ -1497,11 +1587,375 @@ export default function Navbar() {
 
       </header>
 
+      {/* =====================================
+          TAB BAR RESPONSIVE
+          Solo visible bajo lg.
+          Desktop/tablet grande se mantiene intacto.
+      ===================================== */}
+
+      <div
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] px-3 pb-[calc(10px+env(safe-area-inset-bottom))] lg:hidden"
+        aria-label="Navegación móvil"
+      >
+        <nav className="pointer-events-auto mx-auto flex max-w-[520px] items-center justify-between gap-1 rounded-[26px] border border-black/[0.07] bg-white/95 p-2 shadow-[0_18px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl">
+
+          <Link
+            href="/"
+            onClick={closeMobileNavigation}
+            aria-label="Inicio"
+            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+              isActive("/")
+                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                : "!text-neutral-700"
+            }`}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3.5 10.5 12 3l8.5 7.5V21h-6v-6h-5v6h-6V10.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+            </svg>
+          </Link>
+
+          <Link
+            href="/productos"
+            onClick={closeMobileNavigation}
+            aria-label="Productos"
+            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+              isActive("/productos")
+                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                : "!text-neutral-700"
+            }`}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+              <path d="m4 12 8 4.5 8-4.5M4 16.5l8 4.5 8-4.5" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+            </svg>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSearchOpen((current) => !current);
+              setMenuOpen(false);
+              setProductsOpen(false);
+              setAccountMenuOpen(false);
+            }}
+            aria-label={searchOpen ? "Cerrar búsqueda" : "Buscar productos"}
+            aria-expanded={searchOpen}
+            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+              searchOpen
+                ? "bg-black text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                : "text-neutral-700"
+            }`}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="1.7"/>
+              <path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
+            </svg>
+          </button>
+
+          {WHATSAPP_NUMBER ? (
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}`}
+              onClick={handleMobileWhatsAppClick}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Contactar por WhatsApp"
+              className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[20px] px-1 py-2.5 text-[10px] font-medium !text-neutral-700 transition"
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 32 32"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M19.11 17.37c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.67.85-.82 1.02-.15.17-.3.2-.56.07-.26-.13-1.1-.41-2.1-1.29-.78-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.07-.13-.59-1.41-.8-1.93-.21-.51-.43-.44-.59-.45h-.5c-.17 0-.46.07-.69.33-.24.26-.91.89-.91 2.17s.93 2.52 1.06 2.69c.13.17 1.83 2.79 4.43 3.91.62.27 1.1.43 1.48.55.62.2 1.19.17 1.64.1.5-.07 1.54-.63 1.76-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.17-.5-.3Z" />
+                <path d="M16.03 3C8.84 3 3 8.75 3 15.84c0 2.26.6 4.47 1.74 6.41L3 29l6.93-1.8a13.1 13.1 0 0 0 6.1 1.5h.01C23.22 28.7 29 22.95 29 15.86 29 8.76 23.22 3 16.03 3Zm0 23.53h-.01a10.9 10.9 0 0 1-5.56-1.52l-.4-.24-4.11 1.07 1.1-3.96-.26-.41a10.56 10.56 0 0 1-1.65-5.63c0-5.89 4.89-10.68 10.9-10.68 2.91 0 5.64 1.12 7.69 3.14a10.5 10.5 0 0 1 3.19 7.55c0 5.89-4.89 10.68-10.89 10.68Z" />
+              </svg>
+              </a>
+          ) : null}
+
+          <Link
+            href="/carrito"
+            onClick={closeMobileNavigation}
+            aria-label={cartAriaLabel}
+            className={`relative flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+              isActive("/carrito")
+                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                : "!text-neutral-700"
+            }`}
+          >
+            <span className="relative">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 6h2l2 10h10l2-7H7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+                <circle cx="9" cy="20" r="1" fill="currentColor"/>
+                <circle cx="17" cy="20" r="1" fill="currentColor"/>
+              </svg>
+
+              {totalProducts > 0 && (
+                <span className="absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-emerald-500 px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-white">
+                  {totalProducts}
+                </span>
+              )}
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen((current) => !current);
+              setSearchOpen(false);
+              setProductsOpen(false);
+              setAccountMenuOpen(false);
+            }}
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={menuOpen}
+            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+              menuOpen
+                ? "bg-black text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                : "text-neutral-700"
+            }`}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
+            </svg>
+          </button>
+
+        </nav>
+      </div>
+
+      {/* =====================================
+          BUSCADOR RESPONSIVE
+      ===================================== */}
+
+      {searchOpen && (
+        <div className="fixed inset-0 z-[80] lg:hidden">
+          <button
+            type="button"
+            aria-label="Cerrar buscador"
+            onClick={() => setSearchOpen(false)}
+            className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+          />
+
+          <section className="absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-y-auto rounded-t-[30px] bg-white pb-[calc(98px+env(safe-area-inset-bottom))] shadow-[0_-24px_70px_rgba(0,0,0,0.20)]">
+            <div className="sticky top-0 z-10 border-b border-black/[0.06] bg-white/95 px-5 pb-4 pt-3 backdrop-blur-xl">
+              <div className="mx-auto h-1.5 w-12 rounded-full bg-neutral-300" />
+
+              <div className="mt-5 flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
+                    Laminati World
+                  </p>
+                  <h2 className="mt-1 text-xl font-semibold tracking-[-0.03em] text-neutral-950">
+                    Buscar productos
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  aria-label="Cerrar buscador"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-2xl font-light text-neutral-700"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+
+            <div className="px-5 py-5">
+              <ProductSearch
+                allowTechnicalSearch={[
+                  "ADMIN",
+                  "VENDEDOR",
+                ].includes(sessionRole)}
+                onClose={() => setSearchOpen(false)}
+              />
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* =====================================
+          MENÚ RESPONSIVE / BOTTOM SHEET
+      ===================================== */}
+
+      {menuOpen && (
+        <div className="fixed inset-0 z-[80] lg:hidden">
+          <button
+            type="button"
+            aria-label="Cerrar menú"
+            onClick={() => setMenuOpen(false)}
+            className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+          />
+
+          <section className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[30px] bg-white pb-[calc(104px+env(safe-area-inset-bottom))] shadow-[0_-24px_70px_rgba(0,0,0,0.22)]">
+            <div className="sticky top-0 z-10 border-b border-black/[0.06] bg-white/95 px-5 pb-4 pt-3 backdrop-blur-xl">
+              <div className="mx-auto h-1.5 w-12 rounded-full bg-neutral-300" />
+
+              <div className="mt-5 flex items-center justify-between gap-4">
+                <Link
+                  href="/"
+                  onClick={closeMobileNavigation}
+                  aria-label="Ir al inicio"
+                  className="flex items-center"
+                >
+                  <Image
+                    src="/images/logo-laminati-world.png"
+                    alt="Laminati World"
+                    width={600}
+                    height={180}
+                    sizes="160px"
+                    className="h-auto w-[155px] object-contain"
+                  />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Cerrar menú"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-2xl font-light text-neutral-700"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+
+            <nav className="px-5 py-3">
+              {navItems.map((item) => {
+                const active = isActive(item.href);
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={closeMobileNavigation}
+                    className={`group flex min-h-[58px] items-center justify-between border-b border-black/[0.07] px-1 text-[15px] font-medium transition ${
+                      active
+                        ? "!text-black"
+                        : "!text-neutral-700"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3.5">
+                      <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                        active
+                          ? "bg-black text-white"
+                          : "bg-neutral-100 text-neutral-700"
+                      }`}>
+                        {item.label === "Inicio" ? (
+                          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M3.5 10.5 12 3l8.5 7.5V21h-6v-6h-5v6h-6V10.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+                          </svg>
+                        ) : item.label === "Productos" ? (
+                          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+                            <path d="m4 12 8 4.5 8-4.5" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+                          </svg>
+                        ) : item.label === "Proyectos" ? (
+                          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M5 20h14M7 20V7l5-3 5 3v13M9.5 10h5M9.5 13h5M9.5 16h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        ) : item.label === "Contacto" ? (
+                          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M4 5h16v14H4V5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+                            <path d="m5 6 7 6 7-6" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+                          </svg>
+                        ) : (
+                          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.7"/>
+                            <path d="M12 10v6M12 7.5h.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
+                          </svg>
+                        )}
+                      </span>
+
+                      <span>{item.label}</span>
+                    </span>
+
+                    <span className="text-xl text-neutral-300 transition-transform group-hover:translate-x-0.5 group-hover:text-black">
+                      ›
+                    </span>
+                  </Link>
+                );
+              })}
+
+              <Link
+                href="/carrito"
+                onClick={closeMobileNavigation}
+                className="group flex min-h-[58px] items-center justify-between border-b border-black/[0.07] px-1 text-[15px] font-medium !text-neutral-700"
+              >
+                <span className="flex items-center gap-3.5">
+                  <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 6h2l2 10h10l2-7H7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+                      <circle cx="9" cy="20" r="1" fill="currentColor"/>
+                      <circle cx="17" cy="20" r="1" fill="currentColor"/>
+                    </svg>
+                  </span>
+
+                      </span>
+
+                <span className="flex items-center gap-2">
+                  {totalProducts > 0 && (
+                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-black px-1.5 text-[10px] font-semibold text-white">
+                      {totalProducts}
+                    </span>
+                  )}
+                  <span className="text-xl text-neutral-300">›</span>
+                </span>
+              </Link>
+            </nav>
+
+            <div className="px-5 pt-4">
+              {sessionUser ? (
+                <Link
+                  href={accountHref}
+                  onClick={closeMobileNavigation}
+                  aria-label={accountAriaLabel}
+                  className="flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-black px-5 text-sm font-semibold !text-white"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white/15 text-[10px] font-semibold uppercase text-white">
+                    {userAvatarUrl ? (
+                      <img
+                        src={userAvatarUrl}
+                        alt={userDisplayName || "Foto de perfil"}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      userInitials
+                    )}
+                  </span>
+
+                  <span className="truncate">
+                    {userDisplayName || "Mi cuenta"}
+                  </span>
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={closeMobileNavigation}
+                    className="flex min-h-14 w-full items-center justify-center rounded-2xl bg-black px-5 text-sm font-semibold !text-white"
+                  >
+                    Ingresar
+                  </Link>
+
+                  <Link
+                    href="/registro"
+                    onClick={closeMobileNavigation}
+                    className="mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl border border-black/10 bg-white px-5 text-sm font-semibold !text-neutral-900"
+                  >
+                    Crear cuenta
+                  </Link>
+                </>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+
       {/* FONDO AL ABRIR BUSCADOR */}
 
       <>
 
-        {searchOpen && (<button type="button" aria-label="Cerrar buscador" onClick={() => setSearchOpen(false)} className="fixed inset-0 z-40 bg-black/15 backdrop-blur-[1px]"/>)}
+        {searchOpen && (<button type="button" aria-label="Cerrar buscador" onClick={() => setSearchOpen(false)} className="fixed inset-0 z-40 hidden bg-black/15 backdrop-blur-[1px] lg:block"/>)}
 
       </>
 
