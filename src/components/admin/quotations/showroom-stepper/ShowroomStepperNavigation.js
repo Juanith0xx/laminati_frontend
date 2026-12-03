@@ -10,7 +10,28 @@ export default function ShowroomStepperNavigation({
   nextDisabledMessage = "",
 }) {
   return (
-    <section className="rounded-[24px] border border-black/5 bg-white px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:px-6">
+    <section
+      className="
+        sticky
+        bottom-[calc(86px+env(safe-area-inset-bottom))]
+        z-[70]
+        rounded-[24px]
+        border
+        border-black/5
+        bg-white/95
+        px-5
+        py-4
+        shadow-[0_12px_36px_rgba(0,0,0,0.10)]
+        backdrop-blur-xl
+        sm:px-6
+        lg:static
+        lg:bottom-auto
+        lg:z-auto
+        lg:bg-white
+        lg:shadow-[0_1px_2px_rgba(0,0,0,.04)]
+        lg:backdrop-blur-none
+      "
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">

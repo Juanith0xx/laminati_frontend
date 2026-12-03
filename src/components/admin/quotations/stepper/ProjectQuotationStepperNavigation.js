@@ -8,7 +8,28 @@ export default function ProjectQuotationStepperNavigation({
   hideNext = false,
 }) {
   return (
-    <section className="rounded-[26px] border border-black/5 bg-white px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:px-7">
+    <section
+      className="
+        sticky
+        bottom-[calc(86px+env(safe-area-inset-bottom))]
+        z-[70]
+        rounded-[26px]
+        border
+        border-black/5
+        bg-white/95
+        px-5
+        py-4
+        shadow-[0_12px_36px_rgba(0,0,0,0.10)]
+        backdrop-blur-xl
+        sm:px-7
+        lg:static
+        lg:bottom-auto
+        lg:z-auto
+        lg:bg-white
+        lg:shadow-[0_1px_2px_rgba(0,0,0,.04)]
+        lg:backdrop-blur-none
+      "
+    >
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
