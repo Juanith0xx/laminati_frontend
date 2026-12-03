@@ -5,6 +5,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import WhatsAppBubble from "@/components/public/WhatsAppBubble";
 import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
+import SiteFeedback from "@/components/feedback/SiteFeedback";
 import "./globals.css";
 
 const SITE_URL = "https://laminati.cl";
@@ -216,6 +217,7 @@ export default function RootLayout({ children }) {
 
         <Footer />
         <WhatsAppBubble />
+        <SiteFeedback />
 
         {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ? (
           <GoogleAnalytics
