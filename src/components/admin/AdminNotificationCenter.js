@@ -55,6 +55,208 @@ function ContactIcon() {
   );
 }
 
+function MailIcon() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M4 6h16v12H4V6Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="m5 7 7 6 7-6"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ReviewIcon() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle
+        cx="11"
+        cy="11"
+        r="6"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path
+        d="m15.5 15.5 4 4"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function DraftIcon() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M6 3h8l4 4v14H6V3Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14 3v5h5M9 13h6M9 17h4"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="8"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path
+        d="m8.5 12 2.2 2.2 4.8-5"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function LostIcon() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="8"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path
+        d="m9 9 6 6M15 9l-6 6"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function PaymentIcon() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect
+        x="3.5"
+        y="6"
+        width="17"
+        height="12"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.7"
+      />
+      <path
+        d="M3.5 10h17M7 15h4"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function MessageIcon() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M5 5h14v10H9l-4 4V5Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function PackageIcon() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="m4 7.5 8 4.5 8-4.5M12 12v9"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+
 function OrderIcon() {
   return (
     <svg
@@ -191,32 +393,174 @@ function timeAgo(
   );
 }
 
+function getNotificationVisual({
+  type,
+  title,
+  message,
+}) {
+  const normalizedType =
+    String(type || "")
+      .trim()
+      .toUpperCase();
+
+  const searchableText =
+    `${normalizedType} ${title || ""} ${message || ""}`
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toUpperCase();
+
+  if (
+    searchableText.includes("LOST") ||
+    searchableText.includes("PERDIDA") ||
+    searchableText.includes("PERDIDO")
+  ) {
+    return {
+      icon: "lost",
+      className:
+        "border-red-100 bg-red-50 text-red-600",
+    };
+  }
+
+  if (
+    searchableText.includes("WON") ||
+    searchableText.includes("GANADA") ||
+    searchableText.includes("GANADO")
+  ) {
+    return {
+      icon: "won",
+      className:
+        "border-emerald-100 bg-emerald-50 text-emerald-700",
+    };
+  }
+
+  if (
+    searchableText.includes("PAYMENT") ||
+    searchableText.includes("PAGO") ||
+    searchableText.includes("TRANSFERENCIA")
+  ) {
+    return {
+      icon: "payment",
+      className:
+        "border-emerald-100 bg-emerald-50 text-emerald-700",
+    };
+  }
+
+  if (
+    normalizedType ===
+      "QUOTATION_VIEWED" ||
+    searchableText.includes("VISUALIZ")
+  ) {
+    return {
+      icon: "viewed",
+      className:
+        "border-sky-100 bg-sky-50 text-sky-700",
+    };
+  }
+
+  if (
+    searchableText.includes("IN_REVIEW") ||
+    searchableText.includes("REVISION")
+  ) {
+    return {
+      icon: "review",
+      className:
+        "border-amber-100 bg-amber-50 text-amber-700",
+    };
+  }
+
+  if (
+    searchableText.includes("SENT") ||
+    searchableText.includes("ENVIADA") ||
+    searchableText.includes("ENVIADO")
+  ) {
+    return {
+      icon: "mail",
+      className:
+        "border-indigo-100 bg-indigo-50 text-indigo-700",
+    };
+  }
+
+  if (
+    searchableText.includes("DRAFT") ||
+    searchableText.includes("BORRADOR")
+  ) {
+    return {
+      icon: "draft",
+      className:
+        "border-slate-200 bg-slate-100 text-slate-700",
+    };
+  }
+
+  if (
+    normalizedType ===
+      "ORDER_NEW" ||
+    searchableText.includes("PEDIDO") ||
+    searchableText.includes("ORDER")
+  ) {
+    return {
+      icon: "package",
+      className:
+        "border-violet-100 bg-violet-50 text-violet-700",
+    };
+  }
+
+  if (
+    searchableText.includes("CONTACT") ||
+    searchableText.includes("WHATSAPP") ||
+    searchableText.includes("MENSAJE")
+  ) {
+    return {
+      icon: "message",
+      className:
+        "border-teal-100 bg-teal-50 text-teal-700",
+    };
+  }
+
+  return {
+    icon: "contact",
+    className:
+      "border-orange-100 bg-orange-50 text-orange-700",
+  };
+}
+
 function NotificationIcon({
   type,
+  title,
+  message,
 }) {
-  const isOrder =
-    type ===
-    "ORDER_NEW";
+  const visual =
+    getNotificationVisual({
+      type,
+      title,
+      message,
+    });
 
-  const isQuotation =
-    type ===
-    "QUOTATION_VIEWED";
+  const icon =
+    visual.icon === "package"
+      ? <PackageIcon />
+      : visual.icon === "viewed"
+        ? <QuotationIcon />
+        : visual.icon === "mail"
+          ? <MailIcon />
+          : visual.icon === "review"
+            ? <ReviewIcon />
+            : visual.icon === "draft"
+              ? <DraftIcon />
+              : visual.icon === "won"
+                ? <CheckIcon />
+                : visual.icon === "lost"
+                  ? <LostIcon />
+                  : visual.icon === "payment"
+                    ? <PaymentIcon />
+                    : visual.icon === "message"
+                      ? <MessageIcon />
+                      : <ContactIcon />;
 
   return (
     <span
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-        isOrder
-          ? "bg-violet-50 text-violet-700"
-          : isQuotation
-            ? "bg-sky-50 text-sky-700"
-            : "bg-emerald-50 text-emerald-700"
-      }`}
+      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${visual.className}`}
     >
-      {isOrder
-        ? <OrderIcon />
-        : isQuotation
-          ? <QuotationIcon />
-          : <ContactIcon />}
+      {icon}
     </span>
   );
 }
@@ -809,17 +1153,17 @@ export default function AdminNotificationCenter() {
         aria-expanded={
           open
         }
-        className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition ${
+        className={`relative flex h-10 w-10 items-center justify-center rounded-full border bg-white transition-all duration-200 ${
           open
-            ? "border-black bg-black text-white"
-            : "border-black/10 text-black hover:bg-neutral-100"
+            ? "border-black bg-black text-white shadow-[0_8px_24px_rgba(0,0,0,.12)]"
+            : "border-black/10 text-black shadow-[0_4px_14px_rgba(0,0,0,.04)] hover:border-black hover:bg-black hover:text-white"
         }`}
       >
         <BellIcon />
 
         {unreadCount >
           0 && (
-          <span className="absolute -right-1 -top-1 flex min-h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-[9px] font-bold leading-none text-white">
+          <span className="absolute -right-1 -top-1 flex min-h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#e6312b] px-1 text-[9px] font-bold leading-none text-white shadow-[0_3px_10px_rgba(230,49,43,.35)]">
             {
               unreadLabel
             }
@@ -828,21 +1172,21 @@ export default function AdminNotificationCenter() {
       </button>
 
       {open && (
-        <div className="fixed left-4 right-4 top-[78px] z-[210] overflow-hidden rounded-[24px] border border-black/[0.07] bg-white shadow-[0_24px_80px_rgba(0,0,0,.18)] sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-[390px]">
-          <div className="flex items-center justify-between gap-4 border-b border-neutral-100 px-5 py-4">
+        <div className="fixed left-4 right-4 top-[78px] z-[210] overflow-hidden rounded-[26px] border border-black/[0.08] bg-white shadow-[0_28px_90px_rgba(0,0,0,.16)] sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-[430px]">
+          <div className="flex items-start justify-between gap-5 border-b border-black/[0.07] px-6 py-5">
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-neutral-400">
+              <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-neutral-400">
                 Laminati · Backoffice
               </p>
 
               <div className="mt-1 flex items-center gap-2">
-                <h2 className="text-base font-semibold text-neutral-950">
+                <h2 className="text-[1.55rem] font-semibold leading-none tracking-[-0.04em] text-neutral-950">
                   Notificaciones
                 </h2>
 
                 {unreadCount >
                   0 && (
-                  <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-600">
+                  <span className="rounded-full bg-[#fff1f0] px-2 py-0.5 text-[10px] font-bold text-[#e6312b]">
                     {
                       unreadCount
                     }{" "}
@@ -862,13 +1206,13 @@ export default function AdminNotificationCenter() {
                   0 ||
                 actionBusy
               }
-              className="text-[11px] font-semibold text-neutral-500 transition hover:text-black disabled:cursor-default disabled:opacity-40"
+              className="pt-1 text-[12px] font-medium text-neutral-400 transition hover:text-black disabled:cursor-default disabled:opacity-40"
             >
               Marcar leídas
             </button>
           </div>
 
-          <div className="max-h-[min(520px,calc(100vh-160px))] overflow-y-auto">
+          <div className="max-h-[min(560px,calc(100vh-160px))] overflow-y-auto">
             {loading && (
               <div className="px-5 py-10 text-center text-sm text-neutral-400">
                 Cargando
@@ -921,7 +1265,7 @@ export default function AdminNotificationCenter() {
               visibleNotifications
                 .length >
                 0 && (
-                <div className="divide-y divide-neutral-100">
+                <div className="divide-y divide-black/[0.07]">
                   {visibleNotifications.map(
                     (
                       notification
@@ -936,27 +1280,27 @@ export default function AdminNotificationCenter() {
                             notification
                           )
                         }
-                        className={`relative flex w-full items-start gap-3 px-5 py-4 text-left transition hover:bg-neutral-50 ${
+                        className={`relative flex w-full items-start gap-4 px-6 py-4 text-left transition hover:bg-neutral-50 ${
                           notification.is_read
                             ? "bg-white"
-                            : "bg-[#fbfbff]"
+                            : "bg-[#fcfcfb]"
                         }`}
                       >
                         {!notification
                           .is_read && (
-                          <span className="absolute left-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-violet-500" />
+                          <span className="absolute left-2 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[#e6312b]" />
                         )}
 
                         <NotificationIcon
-                          type={
-                            notification.type
-                          }
-                        />
+                            type={notification.type}
+                            title={notification.title}
+                            message={notification.message}
+                          />
 
                         <span className="min-w-0 flex-1">
                           <span className="flex items-start justify-between gap-3">
                             <span
-                              className={`block truncate text-sm ${
+                              className={`block truncate text-[13px] tracking-[-0.01em] ${
                                 notification.is_read
                                   ? "font-medium text-neutral-700"
                                   : "font-semibold text-neutral-950"
@@ -967,14 +1311,14 @@ export default function AdminNotificationCenter() {
                               }
                             </span>
 
-                            <span className="shrink-0 text-[10px] text-neutral-400">
+                            <span className="shrink-0 pt-0.5 text-[10px] text-neutral-400">
                               {timeAgo(
                                 notification.created_at
                               )}
                             </span>
                           </span>
 
-                          <span className="mt-1 block text-xs leading-5 text-neutral-500">
+                          <span className="mt-1.5 block text-[12px] leading-[1.5] text-neutral-500">
                             {
                               notification.message
                             }
@@ -987,7 +1331,7 @@ export default function AdminNotificationCenter() {
               )}
           </div>
 
-          <div className="border-t border-neutral-100 bg-neutral-50 px-5 py-3">
+          <div className="border-t border-black/[0.07] bg-[#fafafa] px-6 py-3.5">
             <p className="text-center text-[10px] leading-4 text-neutral-400">
               Las notificaciones se guardan en Laminatiword y no se pierden al recargar.
             </p>
