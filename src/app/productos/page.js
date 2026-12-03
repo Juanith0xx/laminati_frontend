@@ -765,6 +765,64 @@ function ProductCatalogCard({
             
 }
 
+
+function normalizeCollectionSlug(value = "") {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function getResponsiveLaminateGroups(products = []) {
+  const groups = new Map();
+
+  products.forEach((product) => {
+    const collectionName =
+      String(
+        product?.collection ||
+        product?.collection_name ||
+        "Sin colección"
+      ).trim() || "Sin colección";
+
+    const collectionSlug =
+      String(
+        product?.collection_slug ||
+        normalizeCollectionSlug(collectionName)
+      ).trim() || "sin-coleccion";
+
+    if (!groups.has(collectionSlug)) {
+      groups.set(collectionSlug, {
+        slug: collectionSlug,
+        name: collectionName,
+        products: [],
+      });
+    }
+
+    groups.get(collectionSlug).products.push(product);
+  });
+
+  return Array.from(groups.values()).sort((left, right) => {
+    if (left.slug === "sin-coleccion") {
+      return 1;
+    }
+
+    if (right.slug === "sin-coleccion") {
+      return -1;
+    }
+
+    return left.name.localeCompare(
+      right.name,
+      "es",
+      {
+        sensitivity: "base",
+      }
+    );
+  });
+}
+
 function normalizeProjectFamilyCode(
   value
 ) {
@@ -980,6 +1038,122 @@ export default async function ProductsPage({
 
     errorMessage =
       "No fue posible cargar los productos.";
+  }
+
+  /*
+   * Vista responsive de /productos:
+   * móvil/tablet muestra exclusivamente Laminados/HPL.
+   *
+   * Para que cada colección pueda mostrar TODOS sus productos
+   * en un carrusel horizontal, cargamos todas las páginas de
+   * la categoría "laminados" (máximo 100 por request).
+   *
+   * Desktop mantiene el catálogo original sin cambios.
+   */
+  const useResponsiveLaminateCatalog =
+    !routeConfig;
+
+  let responsiveLaminateProducts = [];
+  let responsiveLaminateError = "";
+
+  if (useResponsiveLaminateCatalog) {
+    try {
+      const responsiveBaseQuery = {
+        ...query,
+        category: "laminados",
+        in_stock: true,
+        sort: query.sort || "featured",
+        page: 1,
+        limit: 100,
+      };
+
+      const firstResponsiveResponse =
+        await getProducts(
+          responsiveBaseQuery
+        );
+
+      if (
+        firstResponsiveResponse?.success
+      ) {
+        const firstPageProducts =
+          Array.isArray(
+            firstResponsiveResponse.products
+          )
+            ? firstResponsiveResponse.products
+            : [];
+
+        const responsiveTotalPages =
+          Math.max(
+            Number(
+              firstResponsiveResponse
+                ?.pagination
+                ?.total_pages
+            ) || 1,
+            1
+          );
+
+        let remainingProducts = [];
+
+        if (
+          responsiveTotalPages > 1
+        ) {
+          const pageRequests =
+            Array.from(
+              {
+                length:
+                  responsiveTotalPages -
+                  1,
+              },
+              (
+                _,
+                index
+              ) =>
+                getProducts({
+                  ...responsiveBaseQuery,
+                  page:
+                    index +
+                    2,
+                })
+            );
+
+          const pageResponses =
+            await Promise.all(
+              pageRequests
+            );
+
+          remainingProducts =
+            pageResponses.flatMap(
+              (
+                response
+              ) =>
+                response?.success &&
+                Array.isArray(
+                  response.products
+                )
+                  ? response.products
+                  : []
+            );
+        }
+
+        responsiveLaminateProducts =
+          [
+            ...firstPageProducts,
+            ...remainingProducts,
+          ];
+      } else {
+        responsiveLaminateError =
+          firstResponsiveResponse?.message ||
+          "No fue posible cargar los laminados.";
+      }
+    } catch (error) {
+      console.error(
+        "Error cargando laminados responsive:",
+        error
+      );
+
+      responsiveLaminateError =
+        "No fue posible cargar los laminados.";
+    }
   }
 
   if (showAbetCollectionFilter) {
@@ -1254,6 +1428,14 @@ export default async function ProductsPage({
         )
       : [];
 
+  const responsiveLaminateGroups =
+    getResponsiveLaminateGroups(
+      responsiveLaminateProducts
+    );
+
+  const responsiveLaminateTotalProducts =
+    responsiveLaminateProducts.length;
+
   const showKarikalComingSoon =
     !routeConfig &&
     String(
@@ -1287,7 +1469,47 @@ export default async function ProductsPage({
 
       <main className="bg-white">
       <div className="mx-auto max-w-[1900px] px-5 pb-20 pt-10 sm:px-8 lg:px-10 lg:pb-28 lg:pt-14">
-        <div className="mb-8 sm:mb-10">
+        {useResponsiveLaminateCatalog ? (
+          <div className="mb-8 lg:hidden">
+            <nav className="flex flex-wrap items-center gap-2 text-xs text-neutral-400">
+              <Link
+                href="/"
+                className="transition-colors hover:text-neutral-950"
+              >
+                Inicio
+              </Link>
+
+              <span>/</span>
+
+              <span>Productos</span>
+            </nav>
+
+            <div className="mt-5 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
+                  Catálogo
+                </p>
+
+                <h1 className="mt-2 text-3xl font-medium tracking-[-0.04em] text-neutral-950 sm:text-4xl">
+                  Laminados
+                </h1>
+              </div>
+
+              <p className="text-sm text-neutral-400">
+                {responsiveLaminateTotalProducts}{" "}
+                {responsiveLaminateTotalProducts === 1
+                  ? "producto"
+                  : "productos"}
+              </p>
+            </div>
+          </div>
+        ) : null}
+
+        <div className={`mb-8 sm:mb-10 ${
+          useResponsiveLaminateCatalog
+            ? "hidden lg:block"
+            : ""
+        }`}>
           <nav className="flex flex-wrap items-center gap-2 text-xs text-neutral-400">
             <Link
               href="/"
@@ -1396,6 +1618,114 @@ export default async function ProductsPage({
             </div>
           )}
 
+        {useResponsiveLaminateCatalog ? (
+          <div className="lg:hidden">
+            {responsiveLaminateError ? (
+              <div className="rounded-2xl border border-red-100 bg-red-50 px-5 py-5 text-sm text-red-700">
+                {responsiveLaminateError}
+              </div>
+            ) : responsiveLaminateProducts.length === 0 ? (
+              <div className="rounded-2xl border border-black/5 bg-neutral-50 px-6 py-12 text-center">
+                <p className="text-sm font-medium text-neutral-700">
+                  No hay laminados disponibles.
+                </p>
+
+                <p className="mt-2 text-xs leading-5 text-neutral-400">
+                  Los productos deben estar activos y publicados para aparecer
+                  en el catálogo público.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="space-y-12 sm:space-y-14">
+                  {responsiveLaminateGroups.map(
+                    (group) => (
+                      <section
+                        key={group.slug}
+                      >
+                        <div className="mb-5 flex items-end justify-between gap-4">
+                          <div>
+                            <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
+                              Colección
+                            </p>
+
+                            <h2 className="mt-1 text-2xl font-semibold tracking-[-0.04em] text-neutral-950 sm:text-3xl">
+                              {group.name}
+                            </h2>
+                          </div>
+
+                          <p className="shrink-0 text-xs text-neutral-400">
+                            {group.products.length}{" "}
+                            {group.products.length === 1
+                              ? "producto"
+                              : "productos"}
+                          </p>
+                        </div>
+
+                        <div
+                          className="
+                            -mx-5
+                            overflow-x-auto
+                            overscroll-x-contain
+                            px-5
+                            pb-3
+                            sm:-mx-8
+                            sm:px-8
+                            [scrollbar-width:none]
+                            [&::-webkit-scrollbar]:hidden
+                          "
+                        >
+                          <div className="flex snap-x snap-mandatory gap-4 sm:gap-5">
+                            {group.products.map(
+                              (product) => (
+                                <div
+                                  key={product.id}
+                                  className="
+                                    w-[46vw]
+                                    min-w-[46vw]
+                                    max-w-[220px]
+                                    snap-start
+                                    sm:w-[30vw]
+                                    sm:min-w-[30vw]
+                                    sm:max-w-[240px]
+                                  "
+                                >
+                                  <ProductCatalogCard
+                                    product={product}
+                                  />
+                                </div>
+                              )
+                            )}
+                          </div>
+                        </div>
+
+                        {group.products.length > 2 ? (
+                          <div className="mt-2 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400">
+                            <span>Desliza</span>
+                            <span aria-hidden="true">
+                              ←
+                            </span>
+                            <span aria-hidden="true">
+                              →
+                            </span>
+                          </div>
+                        ) : null}
+                      </section>
+                    )
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        ) : null}
+
+        <div
+          className={
+            useResponsiveLaminateCatalog
+              ? "hidden lg:block"
+              : ""
+          }
+        >
         {errorMessage ? (
           <div className="rounded-2xl border border-red-100 bg-red-50 px-5 py-5 text-sm text-red-700">
             {errorMessage}
@@ -1730,6 +2060,7 @@ export default async function ProductsPage({
             )}
           </>
         )}
+        </div>
       </div>
       </main>
     </>
