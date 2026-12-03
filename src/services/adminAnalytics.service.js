@@ -88,7 +88,6 @@ export const getAdminAnalyticsDevices = (
     signal
   );
 
-
 export const getAdminAnalyticsVisitors = (
   days = 30,
   signal
@@ -107,4 +106,14 @@ export const getAdminAnalyticsVisitorDetail = (
   apiRequest(
     `/admin/analytics/visitors/${encodeURIComponent(sessionId)}?days=${normalizeDays(days)}`,
     { signal }
+  );
+
+export const getAdminAnalyticsFeedback = (
+  days = 30,
+  signal
+) =>
+  get(
+    "/admin/analytics/feedback",
+    days,
+    signal
   );
