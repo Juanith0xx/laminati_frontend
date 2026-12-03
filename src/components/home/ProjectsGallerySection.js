@@ -59,6 +59,11 @@ function ProjectTile({
       <img
         src={image}
         alt={project.title || "Proyecto Laminati"}
+        width="900"
+        height="1200"
+        loading="lazy"
+        fetchPriority="low"
+        decoding="async"
         className="
           absolute
           inset-0
@@ -158,7 +163,7 @@ function LoadingTile({
 }) {
   return (
     <div
-      className={`animate-pulse rounded-[1.5rem] bg-black/[0.06] ${className}`}
+      className={`rounded-[1.5rem] bg-black/[0.06] ${className}`}
     />
   );
 }
@@ -252,7 +257,13 @@ export default function ProjectsGallerySection() {
     );
 
   return (
-    <section className="bg-white py-16 sm:py-20 lg:py-24">
+    <section
+      className="bg-white py-16 sm:py-20 lg:py-24"
+      style={{
+        contentVisibility: "auto",
+        containIntrinsicSize: "720px",
+      }}
+    >
       <div className="site-container">
         <div
           className="

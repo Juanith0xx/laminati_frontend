@@ -66,7 +66,7 @@ export default function HeroLaminateMotion({
         }
         .hero-laminate-enter {
           opacity: 0;
-          animation: laminate-enter .8s cubic-bezier(.22,1,.36,1) forwards;
+          animation: laminate-enter .72s cubic-bezier(.22,1,.36,1) forwards;
         }
         .hero-laminate-float {
           animation: laminate-float 5.2s ease-in-out infinite alternate;
@@ -77,6 +77,18 @@ export default function HeroLaminateMotion({
         .hero-laminate-shadow {
           animation: laminate-shadow 5.2s ease-in-out infinite alternate;
         }
+        @media (max-width: 639px) {
+          .hero-laminate-float,
+          .hero-laminate-sheen,
+          .hero-laminate-shadow {
+            animation: none !important;
+          }
+
+          .hero-laminate-sheen {
+            display: none !important;
+          }
+        }
+
         @media (prefers-reduced-motion: reduce) {
           .hero-laminate-enter,
           .hero-laminate-float,
@@ -124,7 +136,7 @@ export default function HeroLaminateMotion({
                       width="900"
                       height="1200"
                       loading={index === 0 ? "eager" : "lazy"}
-                      fetchPriority={index === 0 ? "high" : "auto"}
+                      fetchPriority={index === 0 ? "high" : "low"}
                       decoding="async"
                       className="absolute inset-0 h-full w-full object-cover"
                     />
