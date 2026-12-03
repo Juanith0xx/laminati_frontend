@@ -1,6 +1,6 @@
 import HolidayClosureModal from "@/components/public/HolidayClosureModal";
 import Hero from "@/components/home/Hero";
-import CategoriesSection from "@/components/home/CategoriesSection";
+import ProjectsGallerySection from "@/components/home/ProjectsGallerySection";
 import DigitalCollectionsCarousel from "@/components/home/DigitalCollectionsCarousel";
 import CollectionsSection from "@/components/home/CollectionsSection";
 import OffersSection from "@/components/home/OffersSection";
@@ -19,7 +19,7 @@ export default function HomePage() {
 
       <DigitalCollectionsCarousel />
 
-      <CategoriesSection />
+      <ProjectsGallerySection />
 
       <OffersSection />
 
