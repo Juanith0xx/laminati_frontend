@@ -5,6 +5,7 @@ import {
 } from "@/services/products.service";
 
 import HeroLaminateMotion from "./HeroLaminateMotion";
+import HeroScrambleTitle from "./HeroScrambleTitle";
 
 
 /* =========================================
@@ -654,15 +655,7 @@ export default async function Hero() {
             Diseño · Arquitectura · Superficies
           </p>
 
-          <h1 className="text-[clamp(2.8rem,7vw,6.8rem)] font-medium leading-[0.95] tracking-[-0.045em] text-neutral-950">
-
-            Materiales que
-
-            <span className="block text-neutral-600">
-              transforman.
-            </span>
-
-          </h1>
+          <HeroScrambleTitle />
 
           <p className="mt-7 max-w-xl text-base leading-7 text-neutral-700 sm:text-lg sm:leading-8">
             Laminados y soluciones pensadas para proyectos de arquitectura, mobiliario y diseño de interiores.
