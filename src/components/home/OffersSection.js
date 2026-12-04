@@ -6,9 +6,7 @@ import {
 
 import OffersCarousel from "@/components/home/OffersCarousel";
 
-function toNumber(
-  value
-) {
+function toNumber(value) {
   if (
     value === null ||
     value === undefined ||
@@ -17,19 +15,14 @@ function toNumber(
     return null;
   }
 
-  const number =
-    Number(value);
+  const number = Number(value);
 
-  return Number.isFinite(
-    number
-  )
+  return Number.isFinite(number)
     ? number
     : null;
 }
 
-function normalizePromotions(
-  product
-) {
+function normalizePromotions(product) {
   let promotions =
     product?.active_promotions;
 
@@ -39,19 +32,68 @@ function normalizePromotions(
   ) {
     try {
       promotions =
-        JSON.parse(
-          promotions
-        );
+        JSON.parse(promotions);
     } catch {
       promotions = [];
     }
   }
 
-  return Array.isArray(
-    promotions
-  )
+  return Array.isArray(promotions)
     ? promotions
     : [];
+}
+
+function getPromotionEndDate(
+  promotions
+) {
+  const dates =
+    promotions
+      .map(
+        (promotion) =>
+          promotion?.ends_at ||
+          promotion?.end_date ||
+          null
+      )
+      .filter(Boolean);
+
+  if (
+    dates.length === 0
+  ) {
+    return null;
+  }
+
+  return dates.sort()[0];
+}
+
+function getPercentageValue(
+  promotion
+) {
+  const candidates = [
+    promotion?.percentage,
+    promotion?.discount_percentage,
+    promotion?.discount_percent,
+    promotion?.discount_value,
+    promotion?.percentage_value,
+    promotion?.value,
+  ];
+
+  for (
+    const candidate
+    of candidates
+  ) {
+    const value =
+      toNumber(candidate);
+
+    if (
+      value !== null &&
+      value > 0 &&
+      value <= 100
+    ) {
+      return value;
+    }
+  }
+
+  return null;
 }
 
 function getOfferDisplay(
@@ -67,20 +109,26 @@ function getOfferDisplay(
       product?.base_price
     );
 
+  const finalPrice =
+    toNumber(
+      product?.final_price
+    );
+
   const quantityCandidates =
     [];
 
   const fixedCandidates =
     [];
 
+  const percentageCandidates =
+    [];
+
   promotions.forEach(
-    (
-      promotion
-    ) => {
+    (promotion) => {
       const type =
         String(
           promotion?.promotion_type ||
-            ""
+          ""
         )
           .trim()
           .toUpperCase();
@@ -100,23 +148,17 @@ function getOfferDisplay(
         ) {
           try {
             tiers =
-              JSON.parse(
-                tiers
-              );
+              JSON.parse(tiers);
           } catch {
             tiers = [];
           }
         }
 
         if (
-          Array.isArray(
-            tiers
-          )
+          Array.isArray(tiers)
         ) {
           tiers.forEach(
-            (
-              tier
-            ) => {
+            (tier) => {
               const minQuantity =
                 toNumber(
                   tier?.min_quantity
@@ -128,11 +170,10 @@ function getOfferDisplay(
                 );
 
               if (
-                minQuantity !==
-                  null &&
+                minQuantity !== null &&
                 minQuantity > 0 &&
-                unitPrice !==
-                  null
+                unitPrice !== null &&
+                unitPrice > 0
               ) {
                 quantityCandidates.push({
                   type:
@@ -164,7 +205,8 @@ function getOfferDisplay(
           );
 
         if (
-          price !== null
+          price !== null &&
+          price > 0
         ) {
           fixedCandidates.push({
             type:
@@ -178,10 +220,55 @@ function getOfferDisplay(
               null,
           });
         }
+
+        return;
+      }
+
+      if (
+        type ===
+        "PERCENTAGE"
+      ) {
+        const percentage =
+          getPercentageValue(
+            promotion
+          );
+
+        if (
+          percentage !== null &&
+          basePrice !== null &&
+          basePrice > 0
+        ) {
+          const price =
+            Math.round(
+              basePrice *
+              (
+                1 -
+                percentage /
+                  100
+              )
+            );
+
+          percentageCandidates.push({
+            type:
+              "PERCENTAGE",
+            percentage,
+            price,
+            endsAt:
+              promotion?.ends_at ||
+              null,
+            promotionName:
+              promotion?.name ||
+              null,
+          });
+        }
       }
     }
   );
 
+  /*
+   * Se conserva la regla comercial existente:
+   * QUANTITY_TIER tiene prioridad visual.
+   */
   if (
     quantityCandidates.length >
     0
@@ -263,90 +350,217 @@ function getOfferDisplay(
     };
   }
 
+  if (
+    percentageCandidates.length >
+    0
+  ) {
+    percentageCandidates.sort(
+      (
+        left,
+        right
+      ) =>
+        right.percentage -
+        left.percentage
+    );
+
+    const offer =
+      percentageCandidates[0];
+
+    return {
+      ...offer,
+      basePrice,
+      score:
+        offer.percentage /
+        100,
+    };
+  }
+
+  /*
+   * Fallback importante:
+   * promociones PRODUCT/COLLECTION pueden venir ya resueltas
+   * por el backend mediante final_price, aunque active_promotions
+   * no tenga un formato que esta UI conozca.
+   */
+  if (
+    basePrice !== null &&
+    basePrice > 0 &&
+    finalPrice !== null &&
+    finalPrice > 0 &&
+    finalPrice <
+      basePrice
+  ) {
+    return {
+      type:
+        promotions?.[0]
+          ?.promotion_type ||
+        "PROMOTION",
+      price:
+        finalPrice,
+      basePrice,
+      endsAt:
+        getPromotionEndDate(
+          promotions
+        ),
+      promotionName:
+        promotions?.[0]
+          ?.name ||
+        null,
+      score:
+        (
+          basePrice -
+          finalPrice
+        ) /
+        basePrice,
+    };
+  }
+
   return null;
 }
 
-export async function getHomeOffers() {
-  let offers = [];
+async function getProductsForOffers({
+  pages = 1,
+} = {}) {
+  const requestedPages =
+    Math.max(
+      1,
+      Math.min(
+        Number(pages) || 1,
+        4
+      )
+    );
 
-  try {
-    const response =
-      await getPublicProducts({
-        in_stock: true,
-        limit: 60,
-        sort: "featured",
-      });
+  const responses =
+    await Promise.all(
+      Array.from({
+        length:
+          requestedPages,
+      }).map(
+        (
+          _,
+          index
+        ) =>
+          getPublicProducts({
+            in_stock:
+              true,
+            limit:
+              100,
+            page:
+              index + 1,
+          })
+      )
+    );
 
-    const candidates =
+  const byId =
+    new Map();
+
+  responses.forEach(
+    (response) => {
       (
         response?.products ||
         []
-      )
-        .filter(
-          (
-            product
-          ) =>
-            product?.commercial_mode !==
-            "PROJECT_ONLY"
-        )
-        .map(
-          (
-            product
-          ) => ({
-            product,
-            offer:
-              getOfferDisplay(
-                product
-              ),
-          })
-        )
-        .filter(
-          (
-            item
-          ) =>
-            Boolean(
-              item.offer
-            )
-        )
-        .sort(
-          (
-            left,
-            right
-          ) =>
-            (
-              right.offer.score ||
-              0
-            ) -
-            (
-              left.offer.score ||
-              0
-            )
-        );
+      ).forEach(
+        (product) => {
+          const key =
+            product?.id ||
+            product?.slug;
 
-    offers =
-      candidates.slice(
+          if (key) {
+            byId.set(
+              key,
+              product
+            );
+          }
+        }
+      );
+    }
+  );
+
+  return Array.from(
+    byId.values()
+  );
+}
+
+export async function getHomeOffers({
+  maxItems = 12,
+  pages = 1,
+} = {}) {
+  try {
+    const products =
+      await getProductsForOffers({
+        pages,
+      });
+
+    return products
+      .filter(
+        (product) =>
+          product
+            ?.commercial_mode !==
+          "PROJECT_ONLY"
+      )
+      .map(
+        (product) => ({
+          product,
+          offer:
+            getOfferDisplay(
+              product
+            ),
+        })
+      )
+      .filter(
+        (item) =>
+          Boolean(
+            item.offer
+          )
+      )
+      .sort(
+        (
+          left,
+          right
+        ) =>
+          (
+            right.offer
+              .score ||
+            0
+          ) -
+          (
+            left.offer
+              .score ||
+            0
+          )
+      )
+      .slice(
         0,
-        12
+        Math.max(
+          1,
+          Number(maxItems) ||
+          12
+        )
       );
   } catch (error) {
     console.error(
-      "Error cargando ofertas del home:",
+      "Error cargando ofertas:",
       error
     );
-  }
 
-  return offers;
+    return [];
+  }
 }
 
 export default async function OffersSection({
-  offers: providedOffers,
+  offers:
+    providedOffers,
 } = {}) {
   const offers =
     Array.isArray(
       providedOffers
     )
       ? providedOffers
-      : await getHomeOffers();
+      : await getHomeOffers({
+          maxItems:
+            12,
+          pages:
+            1,
+        });
 
   if (
     offers.length ===
@@ -386,11 +600,11 @@ export default async function OffersSection({
           </div>
 
           <Link
-            href="/productos"
+            href="/ofertas"
             prefetch={false}
             className="group inline-flex w-fit items-center gap-3 border-b border-emerald-300 pb-1 text-sm font-medium text-emerald-800 transition hover:border-emerald-700 hover:text-emerald-950"
           >
-            Ver catálogo
+            Ver todas las ofertas
 
             <span className="transition-transform duration-300 group-hover:translate-x-1">
               →

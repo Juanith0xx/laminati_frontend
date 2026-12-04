@@ -198,7 +198,7 @@ function ArrowIcon() {
   );
 }
 
-function OfferCard({
+export function OfferCard({
   product,
   offer,
 }) {
