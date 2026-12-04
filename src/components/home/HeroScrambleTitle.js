@@ -392,7 +392,7 @@ export default function HeroScrambleTitle() {
 
   return (
     <h1
-      className="text-[clamp(2.8rem,7vw,6.8rem)] font-medium leading-[0.95] tracking-[-0.045em] text-neutral-950"
+      className="text-[clamp(3rem,5.5vw,5.2rem)] font-semibold leading-[0.92] tracking-[-0.045em] text-neutral-950"
       aria-label="Materiales que transforman."
     >
       <span
