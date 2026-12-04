@@ -41,6 +41,27 @@ function money(value) {
   );
 }
 
+
+function grossToNetNumber(
+  grossValue,
+  taxRate = 19
+) {
+  const gross = Number(grossValue || 0);
+  const rate = Number(taxRate ?? 19);
+
+  if (!Number.isFinite(gross)) {
+    return 0;
+  }
+
+  if (!Number.isFinite(rate) || rate <= 0) {
+    return Math.round(gross);
+  }
+
+  return Math.round(
+    gross / (1 + rate / 100)
+  );
+}
+
 function isFexShippingItem(item) {
   return (
     item?.is_fex_shipping === true ||
@@ -2158,8 +2179,14 @@ export default function NewQuotationPage() {
                           !hasValidFexPrice(item)
                             ? "Ingresa valor"
                             : money(
-                                getCartUnitPrice(item) *
-                                  Number(item.quantity)
+                                quotationMode
+                                  ? grossToNetNumber(
+                                      getCartUnitPrice(item) *
+                                        Number(item.quantity),
+                                      19
+                                    )
+                                  : getCartUnitPrice(item) *
+                                      Number(item.quantity)
                               )}
                         </p>
                         <button
@@ -2176,7 +2203,7 @@ export default function NewQuotationPage() {
 
                 <div className="h-fit rounded-2xl bg-neutral-950 p-5 text-white">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">
-                    Total operación
+                    {quotationMode ? "Totales cotización" : "Total operación"}
                   </p>
                   <div className="mt-5 space-y-2 text-sm">
                     <div className="flex justify-between text-white/60">
@@ -2529,11 +2556,27 @@ export default function NewQuotationPage() {
                                 {item.name}
                               </p>
                               <p className="mt-1 text-xs text-neutral-500">
-                                {item.quantity} × {money(getCartUnitPrice(item))}
+                                {item.quantity} × {money(
+                                  quotationMode
+                                    ? grossToNetNumber(
+                                        getCartUnitPrice(item),
+                                        19
+                                      )
+                                    : getCartUnitPrice(item)
+                                )}
                               </p>
                             </div>
                             <p className="self-end text-sm font-semibold text-neutral-950">
-                              {money(getCartUnitPrice(item) * Number(item.quantity))}
+                              {money(
+                                quotationMode
+                                  ? grossToNetNumber(
+                                      getCartUnitPrice(item) *
+                                        Number(item.quantity),
+                                      19
+                                    )
+                                  : getCartUnitPrice(item) *
+                                      Number(item.quantity)
+                              )}
                             </p>
                           </div>
                         ))

@@ -136,6 +136,87 @@ function money(value) {
    HELPERS
 ========================================= */
 
+
+function grossToNetInput(
+  grossValue,
+  taxRate = 19
+) {
+  if (
+    grossValue === "" ||
+    grossValue === null ||
+    grossValue === undefined
+  ) {
+    return "";
+  }
+
+  const gross = Number(grossValue);
+  const rate = Number(taxRate ?? 19);
+
+  if (!Number.isFinite(gross)) {
+    return "";
+  }
+
+  if (!Number.isFinite(rate) || rate <= 0) {
+    return String(Math.round(gross));
+  }
+
+  return String(
+    Math.round(
+      gross / (1 + rate / 100)
+    )
+  );
+}
+
+function netInputToGross(
+  netValue,
+  taxRate = 19
+) {
+  if (
+    netValue === "" ||
+    netValue === null ||
+    netValue === undefined
+  ) {
+    return "";
+  }
+
+  const net = Number(netValue);
+  const rate = Number(taxRate ?? 19);
+
+  if (!Number.isFinite(net)) {
+    return "";
+  }
+
+  if (!Number.isFinite(rate) || rate <= 0) {
+    return String(Math.round(net));
+  }
+
+  return String(
+    Math.round(
+      net * (1 + rate / 100)
+    )
+  );
+}
+
+function grossToNetNumber(
+  grossValue,
+  taxRate = 19
+) {
+  const gross = Number(grossValue || 0);
+  const rate = Number(taxRate ?? 19);
+
+  if (!Number.isFinite(gross)) {
+    return 0;
+  }
+
+  if (!Number.isFinite(rate) || rate <= 0) {
+    return Math.round(gross);
+  }
+
+  return Math.round(
+    gross / (1 + rate / 100)
+  );
+}
+
 function numberValue(
   value,
   fallback = 0
@@ -3874,20 +3955,26 @@ export default function BathroomQuotationPage() {
                           />
 
                           <Field
-                            label="Valor unitario bruto"
+                            label="Valor Neto"
                             suffix="CLP"
                             value={
-                              commercial.unitPrice ??
-                              (selectedProduct?.basePrice > 0
-                                ? selectedProduct.basePrice
-                                : "")
+                              grossToNetInput(
+                                commercial.unitPrice ??
+                                  (selectedProduct?.basePrice > 0
+                                    ? selectedProduct.basePrice
+                                    : ""),
+                                19
+                              )
                             }
                             onChange={
                               (value) =>
                                 updateCommercialMaterial(
                                   material.code,
                                   "unitPrice",
-                                  value
+                                  netInputToGross(
+                                    value,
+                                    19
+                                  )
                                 )
                             }
                           />
@@ -3906,19 +3993,29 @@ export default function BathroomQuotationPage() {
 
                           <div className="rounded-2xl border border-neutral-200 bg-white p-4">
                             <p className="text-xs text-neutral-400">
-                              Valor unitario
+                              Valor Neto
                             </p>
                             <p className="mt-1 font-semibold">
-                              {money(unitPrice)}
+                              {money(
+                                grossToNetNumber(
+                                  unitPrice,
+                                  19
+                                )
+                              )}
                             </p>
                           </div>
 
                           <div className="rounded-2xl border border-neutral-200 bg-white p-4">
                             <p className="text-xs text-neutral-400">
-                              Total línea
+                              Total Neto
                             </p>
                             <p className="mt-1 font-semibold">
-                              {money(lineTotal)}
+                              {money(
+                                grossToNetNumber(
+                                  lineTotal,
+                                  19
+                                )
+                              )}
                             </p>
                           </div>
                         </div>
@@ -3987,7 +4084,7 @@ export default function BathroomQuotationPage() {
                   </div>
 
                   <Field
-                    label="Valor por corte"
+                    label="Valor Neto por corte"
                     suffix="CLP"
                     value={cutService.unitPrice}
                     onChange={(value) => {
@@ -4001,7 +4098,7 @@ export default function BathroomQuotationPage() {
 
                   <div className="rounded-2xl border border-neutral-200 bg-neutral-100 p-4">
                     <p className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-400">
-                      Total servicio
+                      Total Neto servicio
                     </p>
                     <p className="mt-2 text-2xl font-semibold text-black">
                       {money(
@@ -4235,11 +4332,14 @@ export default function BathroomQuotationPage() {
                               </label>
 
                               <Field
-                                label="Valor unitario"
+                                label="Valor Neto"
                                 suffix="CLP"
                                 min="0"
                                 value={
-                                  service.unitPrice
+                                  grossToNetInput(
+                                    service.unitPrice,
+                                    19
+                                  )
                                 }
                                 onChange={(
                                   value
@@ -4247,7 +4347,10 @@ export default function BathroomQuotationPage() {
                                   updateAdditionalService(
                                     service.id,
                                     "unitPrice",
-                                    value
+                                    netInputToGross(
+                                      value,
+                                      19
+                                    )
                                   )
                                 }
                               />
@@ -4260,7 +4363,10 @@ export default function BathroomQuotationPage() {
                                 </p>
                                 <p className="mt-1 text-xl font-semibold text-black">
                                   {money(
-                                    lineTotal
+                                    grossToNetNumber(
+                                      lineTotal,
+                                      19
+                                    )
                                   )}
                                 </p>
                               </div>
@@ -4273,11 +4379,14 @@ export default function BathroomQuotationPage() {
                     <div className="flex justify-end">
                       <div className="min-w-[260px] rounded-2xl bg-black px-5 py-4 text-white">
                         <p className="text-xs font-semibold uppercase tracking-[0.12em] text-white/50">
-                          Total servicios adicionales
+                          Total Neto servicios adicionales
                         </p>
                         <p className="mt-1 text-2xl font-semibold">
                           {money(
-                            additionalServicesTotal
+                            grossToNetNumber(
+                              additionalServicesTotal,
+                              19
+                            )
                           )}
                         </p>
                       </div>

@@ -134,6 +134,87 @@ const numberOrNull = (
     : null;
 };
 
+
+const grossToNetInput = (
+  grossValue,
+  taxRate = 19
+) => {
+  if (
+    grossValue === "" ||
+    grossValue === null ||
+    grossValue === undefined
+  ) {
+    return "";
+  }
+
+  const gross = Number(grossValue);
+  const rate = Number(taxRate ?? 19);
+
+  if (!Number.isFinite(gross)) {
+    return "";
+  }
+
+  if (!Number.isFinite(rate) || rate <= 0) {
+    return String(Math.round(gross));
+  }
+
+  return String(
+    Math.round(
+      gross / (1 + rate / 100)
+    )
+  );
+};
+
+const netInputToGross = (
+  netValue,
+  taxRate = 19
+) => {
+  if (
+    netValue === "" ||
+    netValue === null ||
+    netValue === undefined
+  ) {
+    return "";
+  }
+
+  const net = Number(netValue);
+  const rate = Number(taxRate ?? 19);
+
+  if (!Number.isFinite(net)) {
+    return "";
+  }
+
+  if (!Number.isFinite(rate) || rate <= 0) {
+    return String(Math.round(net));
+  }
+
+  return String(
+    Math.round(
+      net * (1 + rate / 100)
+    )
+  );
+};
+
+const grossToNetNumber = (
+  grossValue,
+  taxRate = 19
+) => {
+  const gross = Number(grossValue || 0);
+  const rate = Number(taxRate ?? 19);
+
+  if (!Number.isFinite(gross)) {
+    return 0;
+  }
+
+  if (!Number.isFinite(rate) || rate <= 0) {
+    return Math.round(gross);
+  }
+
+  return Math.round(
+    gross / (1 + rate / 100)
+  );
+};
+
 const money = (
   value
 ) =>
@@ -1622,22 +1703,27 @@ function LineEditor({
 
         {line.pricing_mode ===
         "AREA" ? (
-          <Field label="Valor m²">
+          <Field label="Valor Neto m²">
             <input
               className={INPUT}
               type="number"
               step="1"
               min="0"
               value={
-                line.price_m2_gross
+                grossToNetInput(
+                  line.price_m2_gross,
+                  line.tax_rate
+                )
               }
               onChange={(
                 event
               ) =>
                 update(
                   "price_m2_gross",
-                  event.target
-                    .value
+                  netInputToGross(
+                    event.target.value,
+                    line.tax_rate
+                  )
                 )
               }
             />
@@ -1646,22 +1732,27 @@ function LineEditor({
 
         {line.pricing_mode ===
         "UNIT" ? (
-          <Field label="Valor unitario">
+          <Field label="Valor Neto">
             <input
               className={INPUT}
               type="number"
               step="1"
               min="0"
               value={
-                line.unit_price_gross
+                grossToNetInput(
+                  line.unit_price_gross,
+                  line.tax_rate
+                )
               }
               onChange={(
                 event
               ) =>
                 update(
                   "unit_price_gross",
-                  event.target
-                    .value
+                  netInputToGross(
+                    event.target.value,
+                    line.tax_rate
+                  )
                 )
               }
             />
@@ -1670,22 +1761,27 @@ function LineEditor({
 
         {line.pricing_mode ===
         "TOTAL" ? (
-          <Field label="Total manual">
+          <Field label="Total Neto manual">
             <input
               className={INPUT}
               type="number"
               step="1"
               min="0"
               value={
-                line.line_total_gross
+                grossToNetInput(
+                  line.line_total_gross,
+                  line.tax_rate
+                )
               }
               onChange={(
                 event
               ) =>
                 update(
                   "line_total_gross",
-                  event.target
-                    .value
+                  netInputToGross(
+                    event.target.value,
+                    line.tax_rate
+                  )
                 )
               }
             />
@@ -1733,10 +1829,13 @@ function LineEditor({
           />
         </Field>
 
-        <Field label="Total línea">
+        <Field label="Total Neto">
           <div className="flex min-h-11 items-center rounded-2xl border border-black/10 bg-white px-3.5 text-sm font-semibold text-neutral-900">
             {money(
-              total
+              grossToNetNumber(
+                total,
+                line.tax_rate
+              )
             )}
           </div>
         </Field>
@@ -1992,6 +2091,28 @@ export default function ProjectQuotationEditor({
             total +
             calculateLineTotal(
               line
+            ),
+          0
+        ),
+      [
+        lines,
+      ]
+    );
+
+  const netTotal =
+    useMemo(
+      () =>
+        lines.reduce(
+          (
+            total,
+            line
+          ) =>
+            total +
+            grossToNetNumber(
+              calculateLineTotal(
+                line
+              ),
+              line.tax_rate
             ),
           0
         ),
@@ -3794,12 +3915,12 @@ export default function ProjectQuotationEditor({
               <div className="space-y-4">
                 <div>
                   <span className="text-xs text-neutral-500">
-                    Total bruto cotización
+                    Total neto cotización
                   </span>
 
                   <strong className="mt-1 block text-2xl text-neutral-950">
                     {money(
-                      grossTotal
+                      netTotal
                     )}
                   </strong>
                 </div>
