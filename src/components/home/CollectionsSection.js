@@ -329,28 +329,33 @@ export default async function CollectionsSection() {
   }
 
   return (
-    <section style={{ contentVisibility: "auto", containIntrinsicSize: "900px" }} className="bg-[#111111] py-16 text-white sm:py-20 lg:py-28">
+    <section style={{ contentVisibility: "auto", containIntrinsicSize: "900px" }} className="bg-white py-16 text-neutral-950 sm:py-20 lg:py-24">
 
       <div className="site-container">
 
-        <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between lg:mb-14">
+        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between lg:mb-10">
 
           <div>
 
-            <p className="mb-3 text-xs font-medium uppercase tracking-[0.28em] text-neutral-300">
+            <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-neutral-500">
               Colecciones
             </p>
 
-            <h2 className="max-w-3xl text-3xl font-medium tracking-[-0.03em] sm:text-4xl lg:text-5xl">
-              Diseñadas para crear espacios únicos.
+            <h2 className="max-w-4xl text-[clamp(2.6rem,5vw,5.4rem)] font-semibold leading-[0.95] tracking-[-0.055em] text-neutral-950">
+              Explora nuestras colecciones.
             </h2>
+
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-neutral-500 sm:text-base">
+              Laminados de alta calidad en una amplia variedad de diseños,
+              texturas y acabados para arquitectura, mobiliario y diseño de interiores.
+            </p>
 
           </div>
 
           <Link
             href="/colecciones"
             prefetch={false}
-            className="group flex w-fit items-center gap-2 text-sm font-medium text-neutral-200 transition hover:text-white"
+            className="group flex w-fit items-center gap-2 border-b border-black/20 pb-1 text-sm font-medium text-neutral-900 transition hover:border-black"
           >
             Ver todas las colecciones
 

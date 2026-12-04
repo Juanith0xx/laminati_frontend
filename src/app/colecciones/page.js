@@ -910,7 +910,7 @@ export default async function CollectionsPage() {
           HERO / INTRO
       ===================================== */}
 
-      <section className="border-b border-black/[0.05] bg-[#f7f6f2]">
+      <section className="border-b border-black/[0.06] bg-[#faf9f6]">
 
         <div className="site-container py-14 sm:py-16 lg:py-20">
 
@@ -929,33 +929,54 @@ export default async function CollectionsPage() {
             </span>
           </nav>
 
-          <div className="mt-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="mt-8 grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-end">
 
             <div>
 
-              <p className="text-xs font-semibold uppercase tracking-[0.26em] text-neutral-400">
-                Laminati
+              <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-neutral-500">
+                Abet Laminati
               </p>
 
-              <h1 className="mt-3 max-w-4xl text-4xl font-medium tracking-[-0.045em] text-neutral-950 sm:text-5xl lg:text-6xl">
-                Colecciones para transformar espacios.
+              <h1 className="mt-3 max-w-4xl text-[clamp(3rem,6vw,6.2rem)] font-semibold leading-[0.9] tracking-[-0.06em] text-neutral-950">
+                Colecciones
               </h1>
 
-              <p className="mt-5 max-w-2xl text-sm leading-7 text-neutral-500 sm:text-base">
-                Explora nuestras colecciones de laminados, colores, maderas, texturas y superficies para proyectos de arquitectura, mobiliario e interiorismo.
+              <p className="mt-4 text-lg font-medium tracking-[-0.02em] text-neutral-700 sm:text-xl">
+                Diseño, color y superficies.
               </p>
+
+              <p className="mt-4 max-w-xl text-sm leading-7 text-neutral-500 sm:text-base">
+                Explora las colecciones de Abet Laminati y encuentra inspiración
+                para proyectos de arquitectura, mobiliario e interiorismo.
+              </p>
+
+              <span className="mt-6 block h-1 w-16 bg-[#75a928]" />
 
             </div>
 
-            <Link
-              href="/productos?category=laminados"
-              className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-neutral-700 transition hover:text-black"
-            >
-              Ver todos los laminados
-              <span>
-                →
-              </span>
-            </Link>
+            <div className="flex items-end justify-between gap-4 border-t border-black/[0.08] pt-5 lg:border-t-0 lg:pt-0">
+
+              <div>
+                <p className="text-3xl font-semibold tracking-[-0.04em] text-neutral-950">
+                  {collections.length}
+                </p>
+
+                <p className="mt-1 text-xs uppercase tracking-[0.16em] text-neutral-400">
+                  colecciones
+                </p>
+              </div>
+
+              <Link
+                href="/productos?category=laminados"
+                className="inline-flex items-center gap-2 border-b border-black/20 pb-1 text-sm font-semibold text-neutral-900 transition hover:border-black"
+              >
+                Ver todos los laminados
+                <span>
+                  →
+                </span>
+              </Link>
+
+            </div>
 
           </div>
 
@@ -964,10 +985,10 @@ export default async function CollectionsPage() {
       </section>
 
       {/* =====================================
-          GRID DE COLECCIONES
+          LISTADO EDITORIAL
       ===================================== */}
 
-      <section className="site-container py-12 sm:py-16 lg:py-20">
+      <section className="site-container py-10 sm:py-14 lg:py-16">
 
         {collections.length ===
         0 ? (
@@ -977,7 +998,7 @@ export default async function CollectionsPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-6">
+          <div className="divide-y divide-black/[0.08] border-y border-black/[0.08]">
 
             {collections.map(
               (
@@ -1005,221 +1026,74 @@ export default async function CollectionsPage() {
                     collectionProducts
                   );
 
+                const {
+                  background,
+                  sampleOne,
+                } =
+                  getVisualData(
+                    collection,
+                    collectionProducts
+                  );
+
+                const visual =
+                  background ||
+                  sampleOne ||
+                  null;
+
+                const reversed =
+                  index % 2 ===
+                  1;
+
                 return (
-                  <Link
+                  <article
                     key={
                       collection.id
                     }
-                    href={`/productos?collection=${encodeURIComponent(
-                      collection.slug
-                    )}`}
                     className="
-                      group
-                      relative
-                      block
-
-                      rounded-[2rem]
-
-                      !border-0
-                      !outline-none
-                      !ring-0
-                      !shadow-none
-
-                      focus:!outline-none
-                      focus:!ring-0
-                      focus-visible:!outline-none
-                      focus-visible:!ring-0
+                      grid
+                      gap-6
+                      py-8
+                      sm:py-10
+                      lg:grid-cols-2
+                      lg:items-center
+                      lg:gap-12
+                      lg:py-12
                     "
-                    style={{
-                      border: "none",
-                      outline: "none",
-                      boxShadow: "none",
-                      background: "transparent",
-                    }}
                   >
 
-                    <article
-                      style={{
-                        border: "none",
-                        outline: "none",
-                      }}
-                      className="
-                        relative
-
-                        aspect-[4/5]
-                        sm:aspect-[3/4]
-
-                        overflow-hidden
-
-                        rounded-[2rem]
-
-                        !border-0
-                        !outline-none
-                        !ring-0
-
-                        bg-neutral-900
-
-                        shadow-[0_14px_34px_rgba(0,0,0,0.07)]
-
-                        transition-all
-                        duration-500
-                        ease-out
-
-                        group-hover:
-                        -translate-y-1.5
-
-                        group-hover:
-                        shadow-[0_24px_56px_rgba(0,0,0,0.12)]
-                      "
+                    {/* INFO */}
+                    <div
+                      className={`
+                        ${reversed
+                          ? "lg:order-2"
+                          : "lg:order-1"}
+                      `}
                     >
 
-                      <CollectionVisual
-                        collection={
-                          collection
-                        }
-                        collectionProducts={
-                          collectionProducts
-                        }
-                        index={
-                          index
-                        }
-                      />
+                      <div className="flex items-start gap-4 sm:gap-5">
 
-                      {/* NÚMERO */}
-                      <div
-                        className="
-                          absolute
-                          left-5
-                          top-5
-
-                          z-20
-
-                          text-[10px]
-                          font-semibold
-
-                          tracking-[0.2em]
-
-                          text-white/65
-                        "
-                      >
-                        {String(
-                          index + 1
-                        ).padStart(
-                          2,
-                          "0"
-                        )}
-                      </div>
-
-                      {/* CTA */}
-                      <div
-                        className="
-                          absolute
-                          right-5
-                          top-5
-
-                          z-20
-
-                          flex
-                          h-10
-                          w-10
-
-                          items-center
-                          justify-center
-
-                          rounded-full
-
-                          border
-                          border-white/25
-
-                          bg-white/10
-
-                          text-white
-
-                          backdrop-blur-md
-
-                          transition-all
-                          duration-300
-
-                          group-hover:
-                          scale-110
-
-                          group-hover:
-                          border-white
-
-                          group-hover:
-                          bg-white
-
-                          group-hover:
-                          text-black
-                        "
-                      >
-                        ↗
-                      </div>
-
-                      {/* TEXTO */}
-                      <div
-                        className="
-                          absolute
-                          bottom-0
-                          left-0
-                          right-0
-
-                          z-20
-
-                          p-5
-                          sm:p-6
-                        "
-                      >
-
-                        <p
-                          className="
-                            text-[10px]
-                            font-semibold
-
-                            uppercase
-
-                            tracking-[0.2em]
-
-                            text-white/60
-                          "
-                        >
-                          Colección
+                        <p className="min-w-[2.5rem] pt-1 text-2xl font-light tracking-[-0.04em] text-neutral-400 sm:text-3xl">
+                          {String(
+                            index + 1
+                          ).padStart(
+                            2,
+                            "0"
+                          )}
                         </p>
 
-                        <h2
-                          className="
-                            mt-2
+                        <div className="min-w-0 flex-1 border-l border-black/[0.12] pl-4 sm:pl-5">
 
-                            max-w-[95%]
+                          <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
+                            Colección
+                          </p>
 
-                            text-[1.35rem]
-                            font-medium
+                          <h2 className="mt-1 text-[clamp(1.9rem,3.2vw,3.8rem)] font-semibold leading-[0.95] tracking-[-0.055em] text-neutral-950">
+                            {
+                              collection.name
+                            }
+                          </h2>
 
-                            leading-[1.12]
-
-                            tracking-[-0.04em]
-
-                            text-white
-
-                            sm:text-2xl
-                          "
-                        >
-                          {
-                            collection.name
-                          }
-                        </h2>
-
-                        <div className="mt-3 flex items-center justify-between gap-4">
-
-                          <p
-                            className="
-                              truncate
-
-                              text-xs
-
-                              text-white/60
-                            "
-                          >
+                          <p className="mt-3 text-sm font-medium text-neutral-600">
                             {
                               brand
                             }
@@ -1227,32 +1101,7 @@ export default async function CollectionsPage() {
 
                           {collectionProducts.length >
                             0 && (
-                            <span
-                              className="
-                                shrink-0
-
-                                rounded-full
-
-                                border
-                                border-white/15
-
-                                bg-white/[0.08]
-
-                                px-2.5
-                                py-1
-
-                                text-[9px]
-                                font-medium
-
-                                uppercase
-
-                                tracking-[0.12em]
-
-                                text-white/60
-
-                                backdrop-blur
-                              "
-                            >
+                            <p className="mt-1 text-sm text-neutral-400">
                               {
                                 collectionProducts.length
                               }{" "}
@@ -1262,16 +1111,143 @@ export default async function CollectionsPage() {
                                   ? "producto"
                                   : "productos"
                               }
-                            </span>
+                            </p>
                           )}
+
+                          <Link
+                            href={`/productos?collection=${encodeURIComponent(
+                              collection.slug
+                            )}`}
+                            className="
+                              mt-6
+                              inline-flex
+                              min-h-11
+                              items-center
+                              gap-3
+                              rounded-full
+                              bg-black
+                              px-5
+                              text-sm
+                              font-semibold
+                              !text-white
+                              transition
+                              hover:translate-x-0.5
+                            "
+                          >
+                            Explorar colección
+                            <span>
+                              →
+                            </span>
+                          </Link>
 
                         </div>
 
                       </div>
 
-                    </article>
+                    </div>
 
-                  </Link>
+                    {/* VISUAL */}
+                    <Link
+                      href={`/productos?collection=${encodeURIComponent(
+                        collection.slug
+                      )}`}
+                      aria-label={`Explorar colección ${collection.name}`}
+                      className={`
+                        group
+                        relative
+                        block
+                        overflow-hidden
+                        rounded-[1.4rem]
+                        bg-neutral-100
+                        ${reversed
+                          ? "lg:order-1"
+                          : "lg:order-2"}
+                      `}
+                    >
+
+                      <div className="relative aspect-[16/8] sm:aspect-[16/7] lg:aspect-[16/8]">
+
+                        {visual ? (
+                          <img
+                            src={
+                              visual
+                            }
+                            alt={
+                              collection.name
+                            }
+                            loading={
+                              index <
+                              2
+                                ? "eager"
+                                : "lazy"
+                            }
+                            fetchPriority={
+                              index ===
+                              0
+                                ? "high"
+                                : "low"
+                            }
+                            decoding="async"
+                            className="
+                              absolute
+                              inset-0
+                              h-full
+                              w-full
+                              object-cover
+                              transition-transform
+                              duration-700
+                              ease-out
+                              group-hover:scale-[1.025]
+                            "
+                          />
+                        ) : (
+                          <div
+                            className={`
+                              absolute
+                              inset-0
+                              bg-gradient-to-br
+                              ${
+                                fallbackGradients[
+                                  index %
+                                  fallbackGradients.length
+                                ]
+                              }
+                            `}
+                          />
+                        )}
+
+                        <div className="absolute inset-0 bg-gradient-to-r from-black/[0.04] via-transparent to-black/[0.04]" />
+
+                        <span
+                          className="
+                            absolute
+                            right-4
+                            top-4
+                            flex
+                            h-10
+                            w-10
+                            items-center
+                            justify-center
+                            rounded-full
+                            border
+                            border-black/[0.08]
+                            bg-white/90
+                            text-lg
+                            text-neutral-900
+                            backdrop-blur
+                            transition
+                            group-hover:bg-black
+                            group-hover:text-white
+                          "
+                        >
+                          →
+                        </span>
+
+                      </div>
+
+                    </Link>
+
+                  </article>
                 );
               }
             )}
