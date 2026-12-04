@@ -150,6 +150,11 @@ export default function Navbar() {
     const sessionRole = String(sessionUser?.role || "")
         .trim()
         .toUpperCase();
+
+    const isStaffSession = [
+        "ADMIN",
+        "VENDEDOR",
+    ].includes(sessionRole);
     const accountHref = sessionRole ===
         "GERENCIA_ITALIA"
         ? "/gerencia/perfil"
@@ -1588,6 +1593,90 @@ export default function Navbar() {
       </header>
 
       {/* =====================================
+          ACCIONES STAFF RESPONSIVE PERSISTENTES
+          ADMIN / VENDEDOR también en "Ver tienda".
+          Buscar · Notificaciones · Menú.
+      ===================================== */}
+      {isStaffSession && (
+        <div className="fixed right-3 top-[14px] z-[94] flex items-center gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setSearchOpen(true);
+              setMenuOpen(false);
+              setProductsOpen(false);
+              setAccountMenuOpen(false);
+            }}
+            aria-label="Buscar productos"
+            aria-expanded={searchOpen}
+            title="Buscar productos"
+            className={`flex h-10 w-10 items-center justify-center rounded-full border bg-white transition-all duration-200 ${
+              searchOpen
+                ? "border-black bg-black !text-white shadow-[0_8px_24px_rgba(0,0,0,.12)]"
+                : "border-black/10 !text-neutral-900 shadow-[0_4px_14px_rgba(0,0,0,.05)] hover:border-black hover:bg-black hover:!text-white"
+            }`}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="10.5"
+                cy="10.5"
+                r="5.5"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              />
+              <path
+                d="m15 15 4.5 4.5"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+
+          <AdminNotificationCenter />
+
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(true);
+              setSearchOpen(false);
+              setProductsOpen(false);
+              setAccountMenuOpen(false);
+            }}
+            aria-label="Abrir menú"
+            aria-expanded={menuOpen}
+            title="Menú"
+            className={`flex h-10 w-10 items-center justify-center rounded-full border bg-white transition-all duration-200 ${
+              menuOpen
+                ? "border-black bg-black !text-white shadow-[0_8px_24px_rgba(0,0,0,.12)]"
+                : "border-black/10 !text-neutral-900 shadow-[0_4px_14px_rgba(0,0,0,.05)] hover:border-black hover:bg-black hover:!text-white"
+            }`}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 7h16M4 12h16M4 17h16"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+      )}
+
+      {/* =====================================
           TAB BAR RESPONSIVE
           Solo visible bajo lg.
           Desktop/tablet grande se mantiene intacto.
@@ -1630,6 +1719,7 @@ export default function Navbar() {
             </svg>
           </Link>
 
+{!isStaffSession && (
           <button
             type="button"
             onClick={() => {
@@ -1651,6 +1741,7 @@ export default function Navbar() {
               <path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
             </svg>
           </button>
+          )}
 
           {WHATSAPP_NUMBER ? (
             <a
@@ -1699,6 +1790,7 @@ export default function Navbar() {
             </span>
           </Link>
 
+{!isStaffSession && (
           <button
             type="button"
             onClick={() => {
@@ -1719,6 +1811,7 @@ export default function Navbar() {
               <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
             </svg>
           </button>
+          )}
 
         </nav>
       </div>
@@ -1787,7 +1880,7 @@ export default function Navbar() {
             className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
           />
 
-          <section className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[30px] bg-white pb-[calc(104px+env(safe-area-inset-bottom))] shadow-[0_-24px_70px_rgba(0,0,0,0.22)]">
+          <section className="absolute inset-x-0 top-0 max-h-[88dvh] overflow-y-auto rounded-b-[30px] bg-white pb-6 pt-[calc(10px+env(safe-area-inset-top))] shadow-[0_24px_70px_rgba(0,0,0,0.22)]">
             <div className="sticky top-0 z-10 border-b border-black/[0.06] bg-white/95 px-5 pb-4 pt-3 backdrop-blur-xl">
               <div className="mx-auto h-1.5 w-12 rounded-full bg-neutral-300" />
 

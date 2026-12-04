@@ -9,6 +9,8 @@ import {
 import Link from "next/link";
 import dynamic from "next/dynamic";
 
+import AdminNotificationCenter from "@/components/admin/AdminNotificationCenter";
+
 import {
   usePathname,
   useRouter,
@@ -1445,6 +1447,71 @@ export default function AdminSidebar() {
         </div>
       </div>
 
+      {/* =========================================
+          ACCIONES ADMIN RESPONSIVE · SUPERIOR DERECHA
+          Solo móvil + tablet (< lg).
+          Buscar · Notificaciones · Menú.
+      ========================================= */}
+      <div className="fixed right-3 top-[14px] z-[94] flex items-center gap-2 lg:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            setMobileOpen(false);
+            setAdminSearchOpen(true);
+          }}
+          aria-label="Buscar productos"
+          aria-expanded={adminSearchOpen}
+          title="Buscar productos"
+          className={`flex h-10 w-10 items-center justify-center rounded-full border bg-white transition-all duration-200 ${
+            adminSearchOpen
+              ? "border-black bg-black !text-white shadow-[0_8px_24px_rgba(0,0,0,.12)]"
+              : "border-black/10 !text-neutral-900 shadow-[0_4px_14px_rgba(0,0,0,.05)] hover:border-black hover:bg-black hover:!text-white"
+          }`}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="10.5"
+              cy="10.5"
+              r="5.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            />
+            <path
+              d="m15 15 4.5 4.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+
+        <AdminNotificationCenter />
+
+        <button
+          type="button"
+          onClick={() => {
+            setAdminSearchOpen(false);
+            setMobileOpen(true);
+          }}
+          aria-label="Abrir menú de administración"
+          aria-expanded={mobileOpen}
+          title="Menú"
+          className={`flex h-10 w-10 items-center justify-center rounded-full border bg-white transition-all duration-200 ${
+            mobileOpen
+              ? "border-black bg-black !text-white shadow-[0_8px_24px_rgba(0,0,0,.12)]"
+              : "border-black/10 !text-neutral-900 shadow-[0_4px_14px_rgba(0,0,0,.05)] hover:border-black hover:bg-black hover:!text-white"
+          }`}
+        >
+          <IconMenu className="h-5 w-5" />
+        </button>
+      </div>
+
       {mobileOpen && (
         <div className="fixed inset-0 z-[80] lg:hidden">
           <button
@@ -1458,7 +1525,7 @@ export default function AdminSidebar() {
             className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
           />
 
-          <aside className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-hidden rounded-t-[30px] bg-white pb-[calc(94px+env(safe-area-inset-bottom))] shadow-[0_-24px_70px_rgba(0,0,0,0.22)]">
+          <aside className="absolute inset-x-0 top-0 max-h-[88dvh] overflow-hidden rounded-b-[30px] bg-white pb-6 pt-[calc(10px+env(safe-area-inset-top))] shadow-[0_24px_70px_rgba(0,0,0,0.22)]">
             <div className="relative border-b border-black/[0.06] bg-white/95 px-5 pb-4 pt-3 backdrop-blur-xl">
               <div className="mx-auto h-1.5 w-12 rounded-full bg-neutral-300" />
 
@@ -1578,19 +1645,20 @@ export default function AdminSidebar() {
           TAB BAR ADMIN RESPONSIVE
           Móvil + tablet (< lg).
 
-          Orden operativo:
+          Accesos operativos inferiores:
           1. Showroom
           2. Lector QR
-          3. Buscador de productos
-          4. Cotizaciones
-          5. Menú
+          3. Cotizaciones
+
+          Buscar, Notificaciones y Menú
+          viven arriba a la derecha.
 
           Desktop conserva el sidebar actual.
       ========================================= */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] px-3 pb-[calc(10px+env(safe-area-inset-bottom))] lg:hidden">
         <nav
           aria-label="Navegación administrativa"
-          className="pointer-events-auto mx-auto flex max-w-[560px] items-center justify-between gap-1 rounded-[26px] border border-black/[0.07] bg-white/95 p-2 shadow-[0_18px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl"
+          className="pointer-events-auto mx-auto flex max-w-[360px] items-center justify-between gap-1 rounded-[26px] border border-black/[0.07] bg-white/95 p-2 shadow-[0_18px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl"
         >
           {/* 1 · SHOWROOM */}
           <Link
@@ -1668,46 +1736,7 @@ export default function AdminSidebar() {
             </svg>
           </Link>
 
-          {/* 3 · BUSCADOR PÚBLICO DE PRODUCTOS */}
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              setAdminSearchOpen(true);
-            }}
-            aria-label="Buscar productos"
-            aria-expanded={adminSearchOpen}
-            title="Buscar productos"
-            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
-              adminSearchOpen
-                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
-                : "!text-neutral-700"
-            }`}
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle
-                cx="10.5"
-                cy="10.5"
-                r="5.5"
-                stroke="currentColor"
-                strokeWidth="1.8"
-              />
-              <path
-                d="m15 15 4.5 4.5"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-
-          {/* 4 · COTIZACIONES */}
+          {/* 3 · COTIZACIONES */}
           <Link
             href="/admin/showroom/cotizaciones"
             onClick={() => setMobileOpen(false)}
@@ -1741,37 +1770,6 @@ export default function AdminSidebar() {
             </svg>
           </Link>
 
-          {/* 5 · MENÚ */}
-          <button
-            type="button"
-            onClick={() => {
-              setAdminSearchOpen(false);
-              setMobileOpen(true);
-            }}
-            aria-label="Abrir menú de administración"
-            aria-expanded={mobileOpen}
-            title="Menú"
-            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
-              mobileOpen
-                ? "bg-black text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
-                : "text-neutral-700"
-            }`}
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M4 7h16M4 12h16M4 17h16"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
         </nav>
       </div>
     </>

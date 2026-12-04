@@ -1173,20 +1173,20 @@ export default function AdminNotificationCenter() {
 
       {open && (
         <div className="fixed left-4 right-4 top-[78px] z-[210] overflow-hidden rounded-[26px] border border-black/[0.08] bg-white shadow-[0_28px_90px_rgba(0,0,0,.16)] sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-[430px]">
-          <div className="flex items-start justify-between gap-5 border-b border-black/[0.07] px-6 py-5">
+          <div className="flex items-start justify-between gap-4 border-b border-black/[0.07] px-5 py-5 sm:px-6">
             <div>
               <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-neutral-400">
                 Laminati · Backoffice
               </p>
 
-              <div className="mt-1 flex items-center gap-2">
-                <h2 className="text-[1.55rem] font-semibold leading-none tracking-[-0.04em] text-neutral-950">
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <h2 className="text-[1.65rem] font-bold leading-none tracking-[-0.045em] text-neutral-950">
                   Notificaciones
                 </h2>
 
                 {unreadCount >
                   0 && (
-                  <span className="rounded-full bg-[#fff1f0] px-2 py-0.5 text-[10px] font-bold text-[#e6312b]">
+                  <span className="rounded-full bg-[#fff1f0] px-2 py-1 text-[10px] font-bold leading-none text-[#e6312b]">
                     {
                       unreadCount
                     }{" "}
@@ -1206,7 +1206,7 @@ export default function AdminNotificationCenter() {
                   0 ||
                 actionBusy
               }
-              className="pt-1 text-[12px] font-medium text-neutral-400 transition hover:text-black disabled:cursor-default disabled:opacity-40"
+              className="shrink-0 whitespace-nowrap pt-1 text-[12px] font-semibold text-neutral-500 transition hover:text-black disabled:cursor-default disabled:opacity-40"
             >
               Marcar leídas
             </button>
@@ -1280,7 +1280,7 @@ export default function AdminNotificationCenter() {
                             notification
                           )
                         }
-                        className={`relative flex w-full items-start gap-4 px-6 py-4 text-left transition hover:bg-neutral-50 ${
+                        className={`relative flex w-full items-start gap-4 px-5 py-4 text-left transition hover:bg-neutral-50 sm:px-6 ${
                           notification.is_read
                             ? "bg-white"
                             : "bg-[#fcfcfb]"
@@ -1300,9 +1300,9 @@ export default function AdminNotificationCenter() {
                         <span className="min-w-0 flex-1">
                           <span className="flex items-start justify-between gap-3">
                             <span
-                              className={`block truncate text-[13px] tracking-[-0.01em] ${
+                              className={`block line-clamp-2 text-[14px] leading-[1.25] tracking-[-0.015em] ${
                                 notification.is_read
-                                  ? "font-medium text-neutral-700"
+                                  ? "font-semibold text-neutral-800"
                                   : "font-semibold text-neutral-950"
                               }`}
                             >
@@ -1311,14 +1311,14 @@ export default function AdminNotificationCenter() {
                               }
                             </span>
 
-                            <span className="shrink-0 pt-0.5 text-[10px] text-neutral-400">
+                            <span className="shrink-0 pt-0.5 text-[10px] font-medium text-neutral-400">
                               {timeAgo(
                                 notification.created_at
                               )}
                             </span>
                           </span>
 
-                          <span className="mt-1.5 block text-[12px] leading-[1.5] text-neutral-500">
+                          <span className="mt-2 block text-[13px] font-medium leading-[1.5] text-neutral-600">
                             {
                               notification.message
                             }
@@ -1332,7 +1332,7 @@ export default function AdminNotificationCenter() {
           </div>
 
           <div className="border-t border-black/[0.07] bg-[#fafafa] px-6 py-3.5">
-            <p className="text-center text-[10px] leading-4 text-neutral-400">
+            <p className="text-center text-[10px] font-medium leading-4 text-neutral-400">
               Las notificaciones se guardan en Laminatiword y no se pierden al recargar.
             </p>
           </div>
