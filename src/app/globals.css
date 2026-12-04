@@ -84,3 +84,53 @@ a {
     width: min(100% - 64px, var(--container-max));
   }
 }
+
+/* ========================================
+   HERO · SCRAMBLE OPTIMIZADO
+   El texto correcto existe desde el HTML inicial.
+   Solo se animan transform/opacity: sin timers,
+   setInterval ni re-renders de React.
+======================================== */
+
+@keyframes hero-scramble-settle {
+  0% {
+    transform:
+      translate3d(
+        var(--scramble-x),
+        var(--scramble-y),
+        0
+      )
+      rotate(var(--scramble-r));
+    opacity: 0.72;
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  100% {
+    transform:
+      translate3d(0, 0, 0)
+      rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.hero-scramble-char {
+  animation:
+    hero-scramble-settle
+    5s
+    cubic-bezier(0.16, 1, 0.3, 1)
+    var(--scramble-delay)
+    both;
+  transform-origin: 50% 60%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scramble-char {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+

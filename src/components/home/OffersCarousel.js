@@ -292,7 +292,7 @@ export function OfferCard({
             fill
             sizes="(max-width: 639px) 78vw, (max-width: 1023px) 44vw, 23vw"
             loading="lazy"
-            unoptimized
+            unoptimized={!String(imageUrl).startsWith("/")}
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
           />
         ) : (
@@ -369,7 +369,7 @@ export function OfferCard({
             <div>
               {offer.basePrice !==
               null ? (
-                <p className="text-xs text-neutral-400 line-through">
+                <p className="text-xs text-neutral-600 line-through">
                   {
                     formatPrice(
                       offer.basePrice
@@ -404,7 +404,7 @@ export function OfferCard({
             <div>
               {offer.basePrice !==
               null ? (
-                <p className="text-xs text-neutral-400 line-through">
+                <p className="text-xs text-neutral-600 line-through">
                   {
                     formatPrice(
                       offer.basePrice
@@ -734,13 +734,18 @@ export default function OffersCarousel({
                       ? "true"
                       : undefined
                   }
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    activePage ===
-                    index
-                      ? "w-7 bg-emerald-700"
-                      : "w-2 bg-emerald-900/15 hover:bg-emerald-700/40"
-                  }`}
-                />
+                  className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/70"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      activePage ===
+                      index
+                        ? "w-7 bg-emerald-700"
+                        : "w-2 bg-emerald-900/30"
+                    }`}
+                  />
+                </button>
               )
             )}
           </div>

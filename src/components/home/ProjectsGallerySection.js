@@ -95,8 +95,8 @@ function ProjectTile({
           top-4
           z-20
           flex
-          h-9
-          w-9
+          h-11
+          w-11
           items-center
           justify-center
           rounded-full
@@ -146,7 +146,7 @@ function ProjectTile({
             line-clamp-1
             text-xs
             leading-5
-            text-white/75
+            text-white/90
           "
         >
           {project.category ||

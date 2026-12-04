@@ -275,7 +275,7 @@ function FeaturedCard({
             fill
             sizes="(max-width: 639px) 78vw, (max-width: 1023px) 44vw, 23vw"
             loading="lazy"
-            unoptimized
+            unoptimized={!String(imageUrl).startsWith("/")}
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
           />
         ) : (
@@ -345,7 +345,7 @@ function FeaturedCard({
         <div className="mt-5 border-t border-black/[0.08] pt-4">
           <div>
             {pricing.hasDiscount ? (
-              <p className="text-xs text-neutral-400 line-through">
+              <p className="text-xs text-neutral-600 line-through">
                 {
                   formatPrice(
                     pricing.basePrice
@@ -660,13 +660,18 @@ export default function FeaturedProductsCarousel({
                       ? "true"
                       : undefined
                   }
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    activePage ===
-                    index
-                      ? "w-7 bg-black"
-                      : "w-2 bg-black/15 hover:bg-black/35"
-                  }`}
-                />
+                  className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/60"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      activePage ===
+                      index
+                        ? "w-7 bg-black"
+                        : "w-2 bg-black/25"
+                    }`}
+                  />
+                </button>
               )
             )}
           </div>

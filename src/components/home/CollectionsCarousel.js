@@ -134,7 +134,7 @@ function CollectionCard({
               ? "eager"
               : "lazy"
           }
-          unoptimized
+          unoptimized={!String(image).startsWith("/")}
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
         />
       ) : (
@@ -413,7 +413,6 @@ export default function CollectionsCarousel({
     >
       <CollectionCard
         collection={featured}
-        priority
         large
         className="
           col-span-2
