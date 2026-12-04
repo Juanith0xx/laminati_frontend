@@ -1153,10 +1153,10 @@ export default function AdminNotificationCenter() {
         aria-expanded={
           open
         }
-        className={`relative flex h-10 w-10 items-center justify-center rounded-full border bg-white transition-all duration-200 ${
+        className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-200 ${
           open
-            ? "border-black bg-black text-white shadow-[0_8px_24px_rgba(0,0,0,.12)]"
-            : "border-black/10 text-black shadow-[0_4px_14px_rgba(0,0,0,.04)] hover:border-black hover:bg-black hover:text-white"
+            ? "!border-black !bg-black !text-white shadow-[0_8px_24px_rgba(0,0,0,.14)]"
+            : "border-black/10 bg-white !text-black shadow-[0_4px_14px_rgba(0,0,0,.04)] hover:!border-black hover:!bg-black hover:!text-white"
         }`}
       >
         <BellIcon />

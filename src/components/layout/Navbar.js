@@ -1983,7 +1983,8 @@ export default function Navbar() {
                     </svg>
                   </span>
 
-                      </span>
+                  <span>Carrito</span>
+                </span>
 
                 <span className="flex items-center gap-2">
                   {totalProducts > 0 && (
