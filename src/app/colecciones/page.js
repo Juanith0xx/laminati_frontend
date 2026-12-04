@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import CollectionRotatingVisual from "@/components/collections/CollectionRotatingVisual";
+
 import {
   getCatalogFilters,
   getProducts,
@@ -143,37 +145,70 @@ function buildProductsByCollection(
   return map;
 }
 
-function getCollectionVisual(
+function getCollectionVisuals(
   collection,
-  collectionProducts
+  collectionProducts,
+  maxImages = 4
 ) {
-  const explicit =
+  const images = [];
+
+  const pushImage = (
+    image
+  ) => {
+    const value =
+      String(
+        image ||
+          ""
+      ).trim();
+
+    if (
+      !value ||
+      images.includes(
+        value
+      )
+    ) {
+      return;
+    }
+
+    images.push(
+      value
+    );
+  };
+
+  pushImage(
     getCollectionImage(
       collection
-    );
-
-  if (explicit) {
-    return explicit;
-  }
+    )
+  );
 
   for (
     const product
     of collectionProducts
   ) {
-    const image =
+    pushImage(
       getProductImage(
         product
-      ) ||
+      )
+    );
+
+    pushImage(
       getSecondaryProductImage(
         product
-      );
+      )
+    );
 
-    if (image) {
-      return image;
+    if (
+      images.length >=
+      maxImages
+    ) {
+      break;
     }
   }
 
-  return null;
+  return images.slice(
+    0,
+    maxImages
+  );
 }
 
 const fallbackGradients = [
@@ -354,8 +389,8 @@ export default async function CollectionsPage() {
                     collectionProducts
                   );
 
-                const visual =
-                  getCollectionVisual(
+                const visuals =
+                  getCollectionVisuals(
                     collection,
                     collectionProducts
                   );
@@ -484,38 +519,23 @@ export default async function CollectionsPage() {
                       `}
                     >
                       <div className="relative aspect-[16/8] sm:aspect-[16/7] lg:aspect-[16/8]">
-                        {visual ? (
-                          <img
-                            src={
-                              visual
+                        {visuals.length >
+                        0 ? (
+                          <CollectionRotatingVisual
+                            images={
+                              visuals
                             }
                             alt={
                               collection.name
                             }
-                            loading={
+                            eager={
                               index <
                               2
-                                ? "eager"
-                                : "lazy"
                             }
-                            fetchPriority={
+                            highPriority={
                               index ===
                               0
-                                ? "high"
-                                : "low"
                             }
-                            decoding="async"
-                            className="
-                              absolute
-                              inset-0
-                              h-full
-                              w-full
-                              object-cover
-                              transition-transform
-                              duration-700
-                              ease-out
-                              group-hover:scale-[1.025]
-                            "
                           />
                         ) : (
                           <div
