@@ -434,7 +434,6 @@ export default function CollectionsCarousel({
             key={`${collection?.id || collection?.slug || index}-${offset}-${index}`}
             className="
               min-h-[260px]
-              animate-[fadeCollection_.38s_ease-out]
               sm:min-h-[320px]
               lg:min-h-0
             "
@@ -448,26 +447,6 @@ export default function CollectionsCarousel({
           </div>
         )
       )}
-
-      <style jsx>{`
-        @keyframes fadeCollection {
-          from {
-            opacity: 0;
-            transform: translateY(6px);
-          }
-
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          div {
-            animation: none !important;
-          }
-        }
-      `}</style>
-    </div>
+</div>
   );
 }
