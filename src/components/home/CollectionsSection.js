@@ -164,6 +164,36 @@ function buildProductsByCollection(
 }
 
 
+function isAzurroLago486(
+  product
+) {
+  const haystack =
+    [
+      product?.slug,
+      product?.name,
+      product?.title,
+      product?.sku,
+      product?.internal_code,
+      product?.code,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+  return (
+    haystack.includes(
+      "azurro lago"
+    ) ||
+    haystack.includes(
+      "azurro-lago"
+    ) ||
+    /(^|[^0-9])486([^0-9]|$)/.test(
+      haystack
+    )
+  );
+}
+
+
 function buildCollectionVisual(
   collection,
   collectionProducts
@@ -194,7 +224,36 @@ function buildCollectionVisual(
       )
     );
 
+  const collectionSlug =
+    String(
+      collection?.slug ||
+      ""
+    )
+      .trim()
+      .toLowerCase();
+
+  const azurroLagoProduct =
+    collectionSlug ===
+    "colours-mate"
+      ? collectionProducts.find(
+          isAzurroLago486
+        )
+      : null;
+
+  const azurroLagoImage =
+    azurroLagoProduct
+      ? (
+          getProductImage(
+            azurroLagoProduct
+          ) ||
+          getSecondaryProductImage(
+            azurroLagoProduct
+          )
+        )
+      : null;
+
   const background =
+    azurroLagoImage ||
     explicitImage ||
     uniqueImages[0] ||
     null;
