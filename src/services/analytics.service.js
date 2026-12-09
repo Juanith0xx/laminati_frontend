@@ -400,109 +400,61 @@ const getClientInfo = () => {
     navigator.userAgent ||
     "";
 
-  let osName =
-    "Unknown";
+  const platform =
+    navigator.userAgentData?.platform ||
+    navigator.platform ||
+    "";
 
-  if (
-    /iPhone/i.test(ua)
-  ) {
-    osName =
-      "iPhone";
+  let osName = null;
+  let browserName = null;
+
+  const isIPadOS =
+    /iPad/i.test(ua) ||
+    (/Macintosh|MacIntel/i.test(ua) &&
+      Number(navigator.maxTouchPoints || 0) > 1);
+
+  if (/iPhone/i.test(ua)) {
+    osName = "iPhone";
+  } else if (isIPadOS) {
+    osName = "iPad";
+  } else if (/Android/i.test(ua)) {
+    osName = "Android";
   } else if (
-    /iPad/i.test(ua)
+    /Windows/i.test(ua) ||
+    /Win/i.test(platform)
   ) {
-    osName =
-      "iPad";
+    osName = "Windows";
+  } else if (/CrOS/i.test(ua)) {
+    osName = "Chrome OS";
   } else if (
-    /Android/i.test(ua)
+    /Mac OS X|Macintosh/i.test(ua) ||
+    /Mac/i.test(platform)
   ) {
-    osName =
-      "Android";
+    osName = "macOS";
   } else if (
-    /Windows NT/i.test(ua)
+    /Linux/i.test(ua) ||
+    /Linux/i.test(platform)
   ) {
-    osName =
-      "Windows";
-  } else if (
-    /CrOS/i.test(ua)
-  ) {
-    osName =
-      "Chrome OS";
-  } else if (
-    /Mac OS X|Macintosh/i.test(
-      ua
-    )
-  ) {
-    osName =
-      "macOS";
-  } else if (
-    /Linux/i.test(ua)
-  ) {
-    osName =
-      "Linux";
+    osName = "Linux";
   }
 
-  let browserName =
-    "Unknown";
-
-  if (
-    /SamsungBrowser\//i.test(
-      ua
-    )
-  ) {
-    browserName =
-      "Samsung Internet";
-  } else if (
-    /EdgA\//i.test(ua) ||
-    /EdgiOS\//i.test(ua) ||
-    /Edg\//i.test(ua)
-  ) {
-    browserName =
-      "Edge";
-  } else if (
-    /OPR\//i.test(ua) ||
-    /Opera/i.test(ua)
-  ) {
-    browserName =
-      "Opera";
-  } else if (
-    /CriOS\//i.test(ua)
-  ) {
-    browserName =
-      "Chrome";
-  } else if (
-    /FxiOS\//i.test(ua)
-  ) {
-    browserName =
-      "Firefox";
-  } else if (
-    /Chrome\//i.test(ua)
-  ) {
-    browserName =
-      "Chrome";
-  } else if (
-    /Firefox\//i.test(ua)
-  ) {
-    browserName =
-      "Firefox";
-  } else if (
-    /Safari\//i.test(ua)
-  ) {
-    browserName =
-      "Safari";
+  if (/EdgA?\/|EdgiOS\//i.test(ua)) {
+    browserName = "Edge";
+  } else if (/OPR\/|Opera Mini|Opera Mobi/i.test(ua)) {
+    browserName = "Opera";
+  } else if (/SamsungBrowser\//i.test(ua)) {
+    browserName = "Samsung Internet";
+  } else if (/FxiOS\/|Firefox\//i.test(ua)) {
+    browserName = "Firefox";
+  } else if (/CriOS\/|Chrome\//i.test(ua)) {
+    browserName = "Chrome";
+  } else if (/Safari\//i.test(ua)) {
+    browserName = "Safari";
   }
 
   return {
-    os_name:
-      osName ===
-      "Unknown"
-        ? null
-        : osName,
-    browser_name:
-      browserName ===
-      "Unknown"
-        ? null
-        : browserName,
+    os_name: osName,
+    browser_name: browserName,
   };
 };
 
