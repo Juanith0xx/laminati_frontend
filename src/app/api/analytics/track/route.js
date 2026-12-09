@@ -372,6 +372,10 @@ export async function POST(
       body.search_term,
     device_type:
       body.device_type,
+    os_name:
+      body.os_name,
+    browser_name:
+      body.browser_name,
     landing_page:
       body.landing_page,
     referrer:
