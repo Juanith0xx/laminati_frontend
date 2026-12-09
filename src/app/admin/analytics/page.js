@@ -678,6 +678,218 @@ function Icon({ type }) {
   );
 }
 
+
+const formatAnalyticsPeriod = (
+  days
+) => {
+  const end =
+    new Date();
+
+  end.setHours(
+    12,
+    0,
+    0,
+    0
+  );
+
+  const start =
+    new Date(end);
+
+  start.setDate(
+    end.getDate() -
+      Math.max(
+        0,
+        Number(days || 1) -
+          1
+      )
+  );
+
+  const formatDay =
+    (date) =>
+      new Intl.DateTimeFormat(
+        "es-CL",
+        {
+          day: "2-digit",
+        }
+      ).format(date);
+
+  const formatMonthYear =
+    (date) =>
+      new Intl.DateTimeFormat(
+        "es-CL",
+        {
+          month: "short",
+          year: "numeric",
+        }
+      )
+        .format(date)
+        .replace(".", "");
+
+  if (
+    Number(days) === 1
+  ) {
+    return `${formatDay(
+      end
+    )} ${formatMonthYear(
+      end
+    )} · Hoy`;
+  }
+
+  const sameMonth =
+    start.getMonth() ===
+      end.getMonth() &&
+    start.getFullYear() ===
+      end.getFullYear();
+
+  if (sameMonth) {
+    return `${formatDay(
+      start
+    )}–${formatDay(
+      end
+    )} ${formatMonthYear(
+      end
+    )}`;
+  }
+
+  return `${formatDay(
+    start
+  )} ${formatMonthYear(
+    start
+  )} – ${formatDay(
+    end
+  )} ${formatMonthYear(
+    end
+  )}`;
+};
+
+function ProductMetricIcon({
+  type,
+  className = "h-4 w-4",
+}) {
+  const base = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke:
+      "currentColor",
+    strokeWidth: "1.7",
+    strokeLinecap:
+      "round",
+    strokeLinejoin:
+      "round",
+    className,
+    "aria-hidden": true,
+  };
+
+  if (type === "clicks") {
+    return (
+      <svg {...base}>
+        <path d="m5 3 5.6 15.2 2.8-5.4 5.4-2.8L5 3Z" />
+        <path d="m14.5 14.5 4 4" />
+      </svg>
+    );
+  }
+
+  if (type === "views") {
+    return (
+      <svg {...base}>
+        <path d="M2.8 12s3.2-5 9.2-5 9.2 5 9.2 5-3.2 5-9.2 5-9.2-5-9.2-5Z" />
+        <circle
+          cx="12"
+          cy="12"
+          r="2.4"
+        />
+      </svg>
+    );
+  }
+
+  if (
+    type === "sessions"
+  ) {
+    return (
+      <svg {...base}>
+        <circle
+          cx="9"
+          cy="9"
+          r="3"
+        />
+        <circle
+          cx="17"
+          cy="10"
+          r="2.3"
+        />
+        <path d="M3.5 19c.7-3.2 2.6-4.8 5.5-4.8s4.8 1.6 5.5 4.8M14 15.2c2.8-.5 4.8.8 5.8 3.8" />
+      </svg>
+    );
+  }
+
+  if (type === "search") {
+    return (
+      <svg {...base}>
+        <circle
+          cx="10.5"
+          cy="10.5"
+          r="6"
+        />
+        <path d="m15 15 5 5" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...base}>
+      <path d="M20 11.5a8 8 0 0 1-11.8 7l-4.2 1.1 1.1-4A8 8 0 1 1 20 11.5Z" />
+      <path d="M8.5 8.5c.4 2.9 2.1 4.6 5 5" />
+    </svg>
+  );
+}
+
+function ProductMetric({
+  type,
+  label,
+  value,
+  featured = false,
+}) {
+  return (
+    <div
+      className={`flex min-w-0 items-center gap-2 ${
+        featured
+          ? "justify-center"
+          : ""
+      }`}
+    >
+      <span
+        className={`flex shrink-0 items-center justify-center rounded-xl ${
+          featured
+            ? "h-9 w-9 bg-white text-neutral-700"
+            : "h-7 w-7 bg-white text-neutral-600"
+        }`}
+      >
+        <ProductMetricIcon
+          type={type}
+        />
+      </span>
+
+      <div className="min-w-0">
+        <p
+          className={`font-semibold leading-none text-neutral-950 ${
+            featured
+              ? "text-base"
+              : "text-xs"
+          }`}
+        >
+          {formatCount(
+            value
+          )}
+        </p>
+
+        <p className="mt-1 truncate text-[8px] uppercase tracking-[0.08em] text-neutral-500">
+          {label}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function KpiCard({
   label,
   value,
@@ -3719,36 +3931,200 @@ export default function AdminAnalyticsPage() {
               <DashboardCard
                 eyebrow="03.1 · Productos"
                 title="Productos más clickeados"
-                description="Ranking ordenado exclusivamente por clicks reales. Muestra código, nombre del producto y las señales asociadas."
+                description="Ranking según clicks reales del período seleccionado. Compara vistas, sesiones, búsquedas y contactos por WhatsApp."
+                action={
+                  <div className="flex shrink-0 items-center gap-3 rounded-[16px] border border-black/[0.06] bg-[#f7f6f4] px-3.5 py-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-neutral-600">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-4 w-4"
+                        aria-hidden="true"
+                      >
+                        <rect
+                          x="3"
+                          y="5"
+                          width="18"
+                          height="16"
+                          rx="2.5"
+                        />
+                        <path d="M8 3v4M16 3v4M3 10h18" />
+                      </svg>
+                    </span>
+
+                    <div>
+                      <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                        Período
+                      </p>
+                      <p className="mt-0.5 text-[10px] font-semibold text-neutral-800">
+                        {formatAnalyticsPeriod(
+                          days
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                }
               >
                 {mostClickedProducts.length ? (
-                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-                    {mostClickedProducts.map((row, index) => (
-                      <div
-                        key={`${row.code}-${index}`}
-                        className="rounded-[20px] border border-black/[0.05] bg-[#f7f6f4] p-4"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
-                              #{index + 1} · {row.code}
-                            </p>
-                            <p className="mt-1 line-clamp-2 text-xs font-semibold leading-5 text-neutral-900">
-                              {row.name}
-                            </p>
+                  <div className="space-y-3">
+                    {mostClickedProducts[0] ? (
+                      <article className="overflow-hidden rounded-[22px] border border-emerald-600/15 bg-gradient-to-r from-emerald-50/70 via-white to-white shadow-[0_4px_18px_rgba(16,185,129,0.06)]">
+                        <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(420px,1fr)] lg:items-center">
+                          <div className="flex min-w-0 items-center gap-4">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-emerald-600 text-white shadow-sm">
+                              <span className="text-lg font-semibold">
+                                #1
+                              </span>
+                            </div>
+
+                            <div className="min-w-0">
+                              <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+                                {mostClickedProducts[0].code}
+                              </p>
+
+                              <h3 className="mt-1 truncate text-lg font-semibold tracking-[-0.035em] text-neutral-950 sm:text-xl">
+                                {mostClickedProducts[0].name}
+                              </h3>
+
+                              <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[10px] font-semibold text-emerald-700 shadow-sm">
+                                <ProductMetricIcon
+                                  type="clicks"
+                                  className="h-3.5 w-3.5"
+                                />
+                                {formatCount(
+                                  mostClickedProducts[0].clicks
+                                )}{" "}
+                                {mostClickedProducts[0].clicks === 1
+                                  ? "click"
+                                  : "clicks"}
+                              </div>
+                            </div>
                           </div>
-                          <p className="shrink-0 text-2xl font-semibold tracking-[-0.05em] text-neutral-950">
-                            {formatCount(row.clicks)}
-                          </p>
+
+                          <div className="grid grid-cols-2 gap-3 rounded-[18px] border border-black/[0.04] bg-white/80 p-3 sm:grid-cols-4">
+                            <ProductMetric
+                              type="views"
+                              label="Vistas"
+                              value={
+                                mostClickedProducts[0].views
+                              }
+                              featured
+                            />
+                            <ProductMetric
+                              type="sessions"
+                              label="Sesiones"
+                              value={
+                                mostClickedProducts[0].uniqueSessions
+                              }
+                              featured
+                            />
+                            <ProductMetric
+                              type="search"
+                              label="Búsquedas"
+                              value={
+                                mostClickedProducts[0].searchClicks
+                              }
+                              featured
+                            />
+                            <ProductMetric
+                              type="whatsapp"
+                              label="WhatsApp"
+                              value={
+                                mostClickedProducts[0].whatsapp
+                              }
+                              featured
+                            />
+                          </div>
                         </div>
-                        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-neutral-200 pt-3 text-[9px] text-neutral-500">
-                          <span>{formatCount(row.views)} vistas</span>
-                          <span>{formatCount(row.uniqueSessions)} sesiones</span>
-                          <span>{formatCount(row.searchClicks)} desde búsqueda</span>
-                          <span>{formatCount(row.whatsapp)} WhatsApp</span>
-                        </div>
+                      </article>
+                    ) : null}
+
+                    {mostClickedProducts.length > 1 ? (
+                      <div className="grid gap-3 md:grid-cols-2">
+                        {mostClickedProducts
+                          .slice(1)
+                          .map(
+                            (
+                              row,
+                              index
+                            ) => (
+                              <article
+                                key={`${row.code}-${index + 1}`}
+                                className="group rounded-[20px] border border-black/[0.055] bg-[#f7f6f4] p-4 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-black/[0.09] hover:shadow-[0_8px_22px_rgba(0,0,0,0.05)]"
+                              >
+                                <div className="flex items-start justify-between gap-4">
+                                  <div className="flex min-w-0 gap-3">
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-neutral-900 text-[11px] font-semibold text-white">
+                                      #{index + 2}
+                                    </div>
+
+                                    <div className="min-w-0">
+                                      <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-neutral-500">
+                                        {row.code}
+                                      </p>
+                                      <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-5 tracking-[-0.02em] text-neutral-950">
+                                        {row.name}
+                                      </h3>
+                                    </div>
+                                  </div>
+
+                                  <div className="shrink-0 rounded-[13px] bg-white px-3 py-2 text-right shadow-sm">
+                                    <div className="flex items-center gap-1.5 text-neutral-500">
+                                      <ProductMetricIcon
+                                        type="clicks"
+                                        className="h-3.5 w-3.5"
+                                      />
+                                      <span className="text-[8px] font-semibold uppercase tracking-[0.1em]">
+                                        Clicks
+                                      </span>
+                                    </div>
+                                    <p className="mt-1 text-lg font-semibold leading-none text-emerald-700">
+                                      {formatCount(
+                                        row.clicks
+                                      )}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-black/[0.055] pt-3 sm:grid-cols-4">
+                                  <ProductMetric
+                                    type="views"
+                                    label="Vistas"
+                                    value={
+                                      row.views
+                                    }
+                                  />
+                                  <ProductMetric
+                                    type="sessions"
+                                    label="Sesiones"
+                                    value={
+                                      row.uniqueSessions
+                                    }
+                                  />
+                                  <ProductMetric
+                                    type="search"
+                                    label="Búsquedas"
+                                    value={
+                                      row.searchClicks
+                                    }
+                                  />
+                                  <ProductMetric
+                                    type="whatsapp"
+                                    label="WhatsApp"
+                                    value={
+                                      row.whatsapp
+                                    }
+                                  />
+                                </div>
+                              </article>
+                            )
+                          )}
                       </div>
-                    ))}
+                    ) : null}
                   </div>
                 ) : (
                   <EmptyState
