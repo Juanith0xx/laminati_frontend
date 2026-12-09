@@ -384,6 +384,128 @@ const getDeviceType = () => {
   return "desktop";
 };
 
+
+const getClientInfo = () => {
+  if (
+    typeof navigator ===
+    "undefined"
+  ) {
+    return {
+      os_name: null,
+      browser_name: null,
+    };
+  }
+
+  const ua =
+    navigator.userAgent ||
+    "";
+
+  let osName =
+    "Unknown";
+
+  if (
+    /iPhone/i.test(ua)
+  ) {
+    osName =
+      "iPhone";
+  } else if (
+    /iPad/i.test(ua)
+  ) {
+    osName =
+      "iPad";
+  } else if (
+    /Android/i.test(ua)
+  ) {
+    osName =
+      "Android";
+  } else if (
+    /Windows NT/i.test(ua)
+  ) {
+    osName =
+      "Windows";
+  } else if (
+    /CrOS/i.test(ua)
+  ) {
+    osName =
+      "Chrome OS";
+  } else if (
+    /Mac OS X|Macintosh/i.test(
+      ua
+    )
+  ) {
+    osName =
+      "macOS";
+  } else if (
+    /Linux/i.test(ua)
+  ) {
+    osName =
+      "Linux";
+  }
+
+  let browserName =
+    "Unknown";
+
+  if (
+    /SamsungBrowser\//i.test(
+      ua
+    )
+  ) {
+    browserName =
+      "Samsung Internet";
+  } else if (
+    /EdgA\//i.test(ua) ||
+    /EdgiOS\//i.test(ua) ||
+    /Edg\//i.test(ua)
+  ) {
+    browserName =
+      "Edge";
+  } else if (
+    /OPR\//i.test(ua) ||
+    /Opera/i.test(ua)
+  ) {
+    browserName =
+      "Opera";
+  } else if (
+    /CriOS\//i.test(ua)
+  ) {
+    browserName =
+      "Chrome";
+  } else if (
+    /FxiOS\//i.test(ua)
+  ) {
+    browserName =
+      "Firefox";
+  } else if (
+    /Chrome\//i.test(ua)
+  ) {
+    browserName =
+      "Chrome";
+  } else if (
+    /Firefox\//i.test(ua)
+  ) {
+    browserName =
+      "Firefox";
+  } else if (
+    /Safari\//i.test(ua)
+  ) {
+    browserName =
+      "Safari";
+  }
+
+  return {
+    os_name:
+      osName ===
+      "Unknown"
+        ? null
+        : osName,
+    browser_name:
+      browserName ===
+      "Unknown"
+        ? null
+        : browserName,
+  };
+};
+
 const shouldSkipEvent = (
   eventType,
   payload
@@ -488,6 +610,9 @@ const buildEventPayload = (
       2000
     );
 
+  const clientInfo =
+    getClientInfo();
+
   const normalizedPayload = {
     session_key:
       sessionKey,
@@ -526,7 +651,23 @@ const buildEventPayload = (
         ? payload.metadata
         : {},
     device_type:
+      cleanText(
+        payload.device_type,
+        30
+      ) ||
       getDeviceType(),
+    os_name:
+      cleanText(
+        payload.os_name,
+        80
+      ) ||
+      clientInfo.os_name,
+    browser_name:
+      cleanText(
+        payload.browser_name,
+        80
+      ) ||
+      clientInfo.browser_name,
     ...context,
   };
 
