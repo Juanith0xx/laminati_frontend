@@ -430,10 +430,16 @@ const getRealtimePageMeta = (rawPath) => {
 
 function RealtimeDeviceIcon({
   deviceType,
+  osName,
 }) {
   const normalized =
     String(
       deviceType || ""
+    ).toLowerCase();
+
+  const normalizedOs =
+    String(
+      osName || ""
     ).toLowerCase();
 
   const base = {
@@ -450,6 +456,48 @@ function RealtimeDeviceIcon({
       "h-[15px] w-[15px]",
     "aria-hidden": true,
   };
+
+  if (
+    normalizedOs === "iphone" ||
+    normalizedOs === "ipad" ||
+    normalizedOs === "ios"
+  ) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        className="h-[15px] w-[15px]"
+        aria-hidden="true"
+      >
+        <path
+          fill="currentColor"
+          d="M16.7 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.6-1.7-3.1-1.7-1.3-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.9-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.1 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.9-1.1-2.9-4.1Zm-2.2-6.3c.6-.8 1.1-1.9 1-3-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2-.5 2.7-1.3Z"
+        />
+      </svg>
+    );
+  }
+
+  if (
+    normalizedOs === "android"
+  ) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        className="h-[15px] w-[15px]"
+        aria-hidden="true"
+      >
+        <g
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M7.5 9.2h9a2 2 0 0 1 2 2v5.3a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-5.3a2 2 0 0 1 2-2Z" />
+          <path d="M8.2 9.1c.4-2 1.8-3.4 3.8-3.4s3.4 1.4 3.8 3.4M9.2 5.6 8.2 4M14.8 5.6 15.8 4M8.8 12h.01M15.2 12h.01M5.5 11.5H4v4.7h1.5M18.5 11.5H20v4.7h-1.5M9 18.5V21M15 18.5V21" />
+        </g>
+      </svg>
+    );
+  }
 
   if (
     normalized === "mobile"
@@ -3153,6 +3201,9 @@ export default function AdminAnalyticsPage() {
                                       <RealtimeDeviceIcon
                                         deviceType={
                                           item.device_type
+                                        }
+                                        osName={
+                                          item.os_name
                                         }
                                       />
                                     </span>
