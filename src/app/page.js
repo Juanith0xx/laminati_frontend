@@ -1,4 +1,3 @@
-import HolidayClosureModal from "@/components/public/HolidayClosureModal";
 import Hero from "@/components/home/Hero";
 import ProjectsGallerySection from "@/components/home/ProjectsGallerySection";
 import DigitalCollectionsCarousel from "@/components/home/DigitalCollectionsCarousel";
@@ -16,8 +15,6 @@ export default async function HomePage() {
 
   return (
     <main id="home-main">
-      <HolidayClosureModal />
-
       <Hero />
 
       <DigitalCollectionsCarousel />

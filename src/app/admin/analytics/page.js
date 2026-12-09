@@ -32,14 +32,16 @@ import {
   getAdminAnalyticsSources,
   getAdminAnalyticsVisitors,
   getAdminAnalyticsVisitorDetail,
+  getAdminAnalyticsRealtime,
 } from "@/services/adminAnalytics.service";
 
 import FeedbackAnalyticsCard from "@/components/admin/analytics/FeedbackAnalyticsCard";
 
 const PERIOD_OPTIONS = [
+  { value: 1, label: "Hoy" },
   { value: 7, label: "7 días" },
+  { value: 15, label: "15 días" },
   { value: 30, label: "30 días" },
-  { value: 90, label: "90 días" },
 ];
 
 const LAMINATI_CHART_COLORS = [
@@ -433,37 +435,61 @@ function KpiCard({
   accent = "#111111",
 }) {
   return (
-    <article className="min-w-0 rounded-[26px] border border-black/[0.06] bg-white px-6 py-6 shadow-[0_2px_5px_rgba(0,0,0,0.035)]">
-      <div className="flex items-center gap-2">
-        <span
-          className="h-2.5 w-2.5 shrink-0 rounded-full"
-          style={{
-            backgroundColor:
-              accent,
-          }}
-        />
+    <article className="min-w-0 rounded-[22px] border border-black/[0.055] bg-white px-5 py-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className="h-2 w-2 shrink-0 rounded-full"
+            style={{
+              backgroundColor:
+                accent,
+            }}
+          />
 
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-500">
-          {label}
-        </p>
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-end gap-2">
-        <p className="text-[34px] font-semibold leading-none tracking-[-0.055em] text-neutral-950">
-          {value}
-        </p>
+          <p className="truncate text-[9px] font-semibold uppercase tracking-[0.17em] text-neutral-500">
+            {label}
+          </p>
+        </div>
 
         {badge ? (
-          <span className="mb-0.5 rounded-full bg-neutral-100 px-2 py-1 text-[9px] font-semibold text-neutral-500">
+          <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-1 text-[9px] font-semibold text-neutral-500">
             {badge}
           </span>
         ) : null}
       </div>
 
-      <p className="mt-4 min-h-5 text-[11px] leading-5 text-neutral-400">
+      <p className="mt-4 text-[32px] font-semibold leading-none tracking-[-0.055em] text-neutral-950">
+        {value}
+      </p>
+
+      <p className="mt-3 text-[10px] leading-[1.55] text-neutral-500">
         {helper}
       </p>
     </article>
+  );
+}
+
+function SummaryMetric({
+  label,
+  value,
+  helper,
+}) {
+  return (
+    <div className="rounded-[18px] border border-black/[0.05] bg-white px-4 py-4">
+      <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-neutral-400">
+        {label}
+      </p>
+
+      <div className="mt-2 flex items-end justify-between gap-3">
+        <p className="text-xl font-semibold tracking-[-0.045em] text-neutral-950">
+          {value}
+        </p>
+
+        <p className="max-w-[150px] text-right text-[9px] leading-4 text-neutral-400">
+          {helper}
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -477,9 +503,9 @@ function DashboardCard({
 }) {
   return (
     <section
-      className={`min-w-0 overflow-hidden rounded-[28px] border border-black/[0.06] bg-white shadow-[0_2px_5px_rgba(0,0,0,0.03)] ${className}`}
+      className={`min-w-0 overflow-hidden rounded-[24px] border border-black/[0.055] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.025)] ${className}`}
     >
-      <div className="flex flex-col gap-4 border-b border-black/[0.045] px-6 py-6 sm:flex-row sm:items-start sm:justify-between sm:px-8">
+      <div className="flex flex-col gap-4 border-b border-black/[0.045] px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-7">
         <div>
           {eyebrow ? (
             <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
@@ -501,7 +527,7 @@ function DashboardCard({
         {action}
       </div>
 
-      <div className="px-6 py-6 sm:px-8 sm:py-7">
+      <div className="px-5 py-5 sm:px-7 sm:py-6">
         {children}
       </div>
     </section>
@@ -1340,7 +1366,7 @@ export default function AdminAnalyticsPage() {
   const [
     days,
     setDays,
-  ] = useState(30);
+  ] = useState(1);
 
   const [
     loading,
@@ -1356,6 +1382,16 @@ export default function AdminAnalyticsPage() {
     updatedAt,
     setUpdatedAt,
   ] = useState(null);
+
+  const [
+    realtimeData,
+    setRealtimeData,
+  ] = useState(null);
+
+  const [
+    realtimeError,
+    setRealtimeError,
+  ] = useState("");
 
 
   const [selectedVisitorId, setSelectedVisitorId] = useState(null);
@@ -1375,6 +1411,45 @@ export default function AdminAnalyticsPage() {
     devices: null,
     visitors: null,
   });
+
+  const loadRealtime =
+    useCallback(
+      async (
+        signal
+      ) => {
+        try {
+          const response =
+            await getAdminAnalyticsRealtime(
+              signal
+            );
+
+          if (
+            signal?.aborted
+          ) {
+            return;
+          }
+
+          setRealtimeData(
+            response
+          );
+          setRealtimeError(
+            ""
+          );
+        } catch (loadError) {
+          if (
+            signal?.aborted
+          ) {
+            return;
+          }
+
+          setRealtimeError(
+            loadError?.message ||
+              "No fue posible cargar la actividad en tiempo real."
+          );
+        }
+      },
+      []
+    );
 
   const loadAnalytics =
     useCallback(
@@ -1511,6 +1586,94 @@ export default function AdminAnalyticsPage() {
       controller.abort();
     };
   }, [loadAnalytics]);
+
+  useEffect(() => {
+    const controller =
+      new AbortController();
+
+    loadRealtime(
+      controller.signal
+    );
+
+    const intervalId =
+      window.setInterval(
+        () => {
+          void loadRealtime();
+        },
+        15_000
+      );
+
+    return () => {
+      controller.abort();
+      window.clearInterval(
+        intervalId
+      );
+    };
+  }, [loadRealtime]);
+
+  const realtime =
+    unwrap(
+      realtimeData
+    );
+
+  const realtimeSummary =
+    realtime?.summary || {};
+
+  const realtimePages =
+    Array.isArray(
+      realtime?.pages
+    )
+      ? realtime.pages
+      : [];
+
+  const realtimeRecent =
+    Array.isArray(
+      realtime?.recent
+    )
+      ? realtime.recent
+      : [];
+
+  const realtimeActivity =
+    Array.isArray(
+      realtime?.activity
+    )
+      ? realtime.activity
+      : [];
+
+  const realtimeActivityMax =
+    Math.max(
+      1,
+      ...realtimeActivity.map(
+        (item) =>
+          toNumber(
+            item.sessions
+          )
+      )
+    );
+
+  const formatSecondsAgo =
+    (value) => {
+      const seconds =
+        Math.max(
+          0,
+          toNumber(value)
+        );
+
+      if (seconds < 5) {
+        return "Ahora";
+      }
+
+      if (seconds < 60) {
+        return `Hace ${Math.round(seconds)} s`;
+      }
+
+      return `Hace ${Math.max(
+        1,
+        Math.round(
+          seconds / 60
+        )
+      )} min`;
+    };
 
   const overview =
     unwrap(data.overview);
@@ -2235,45 +2398,65 @@ export default function AdminAnalyticsPage() {
       metrics.productViews
     );
 
+  const periodEndDate =
+    new Date();
+
+  const periodStartDate =
+    new Date(
+      periodEndDate
+    );
+
+  periodStartDate.setDate(
+    periodEndDate.getDate() -
+      Math.max(
+        days - 1,
+        0
+      )
+  );
+
   const periodStartLabel =
-    timeline?.[0]?.date
-      ? new Date(
-          `${timeline[0].date}T12:00:00`
-        ).toLocaleDateString(
-          "es-CL"
-        )
-      : "-";
+    periodStartDate.toLocaleDateString(
+      "es-CL"
+    );
 
   const periodEndLabel =
-    timeline?.[
-      timeline.length - 1
-    ]?.date
-      ? new Date(
-          `${timeline[
-            timeline.length - 1
-          ].date}T12:00:00`
-        ).toLocaleDateString(
-          "es-CL"
-        )
-      : "-";
+    periodEndDate.toLocaleDateString(
+      "es-CL"
+    );
 
   return (
-    <div className="min-h-screen bg-[#f5f4f2] px-4 py-5 sm:px-6 lg:px-7 lg:py-6">
-      <div className="mx-auto w-full max-w-[1680px]">
+    <div className="min-h-screen bg-[#f4f3f1] px-4 py-5 sm:px-6 lg:px-7 lg:py-7">
+      <div className="mx-auto w-full max-w-[1560px]">
         {/* ======================================
-            BARRA DE CONTEXTO / PERÍODO
+            RESUMEN EJECUTIVO / PERÍODO
         ====================================== */}
-        <div className="mb-6 flex flex-col gap-3 px-1 lg:flex-row lg:items-center lg:justify-between">
-          <p className="text-xs font-medium text-neutral-500">
-            Período:{" "}
-            <span className="font-semibold text-neutral-600">
-              {periodStartLabel} — {periodEndLabel}
-            </span>
-            {" · "}Datos: Sitio público
-            {" · "}Geografía: Aproximada
-          </p>
+        <header className="mb-6 rounded-[26px] border border-black/[0.045] bg-white px-5 py-5 shadow-[0_1px_2px_rgba(0,0,0,0.025)] sm:px-7 sm:py-6">
+          <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+            <div>
+              <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
+                Analytics interno
+              </p>
 
-          <div className="flex flex-wrap items-center gap-3">
+              <h1 className="mt-2 text-[clamp(2rem,3vw,3.25rem)] font-semibold leading-none tracking-[-0.055em] text-neutral-950">
+                Rendimiento del sitio
+              </h1>
+
+              <p className="mt-3 max-w-2xl text-xs leading-5 text-neutral-500">
+                Tráfico, comportamiento, conversión y catálogo del sitio público.
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-neutral-400">
+                <span>
+                  {periodStartLabel} — {periodEndLabel}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>Sitio público</span>
+                <span aria-hidden="true">·</span>
+                <span>Geografía aproximada</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
             <div className="inline-flex rounded-full border border-black/[0.06] bg-white p-1 shadow-sm">
               {PERIOD_OPTIONS.map(
                 (option) => {
@@ -2343,11 +2526,9 @@ export default function AdminAnalyticsPage() {
               Actualizar
             </button>
 
-            <span className="rounded-full border border-black/[0.06] bg-white px-3 py-2 text-[10px] font-medium text-neutral-500">
-              Analytics interno
-            </span>
+            </div>
           </div>
-        </div>
+        </header>
 
         {error ? (
           <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
@@ -2357,14 +2538,14 @@ export default function AdminAnalyticsPage() {
 
         {loading &&
         !data.overview ? (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
             {Array.from({
               length: 5,
             }).map(
               (_, index) => (
                 <div
                   key={index}
-                  className="h-[168px] animate-pulse rounded-[26px] border border-black/[0.04] bg-white"
+                  className="h-[142px] animate-pulse rounded-[22px] border border-black/[0.04] bg-white"
                 />
               )
             )}
@@ -2374,61 +2555,378 @@ export default function AdminAnalyticsPage() {
             {/* ======================================
                 KPIs PRINCIPALES
             ====================================== */}
-            <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-              <KpiCard
-                label="Visitas reales"
-                value={formatMetric(
-                  metrics.humanSessions
-                )}
-                helper="Sesiones no marcadas como automatizadas."
-                accent="#111111"
-              />
+            <section>
+              <div className="mb-3 flex items-end justify-between gap-4 px-1">
+                <div>
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
+                    Resumen ejecutivo
+                  </p>
+                  <h2 className="mt-1 text-base font-semibold tracking-[-0.03em] text-neutral-950">
+                    Indicadores principales
+                  </h2>
+                </div>
 
-              <KpiCard
-                label="Chile"
-                value={formatMetric(
-                  metrics.chileSessions
-                )}
-                helper={`${formatPercent(
-                  safePercent(
-                    metrics.chileSessions,
+                <p className="hidden text-[10px] text-neutral-400 md:block">
+                  {days === 1
+                    ? "Período seleccionado: Hoy"
+                    : `Período seleccionado: ${days} días`}
+                </p>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+                <KpiCard
+                  label="Visitas reales"
+                  value={formatMetric(
                     metrics.humanSessions
-                  )
-                )} de las visitas reales.`}
-                accent="#7A1F8A"
-              />
+                  )}
+                  helper="Sesiones humanas consideradas válidas."
+                  accent="#111111"
+                />
 
-              <KpiCard
-                label="Internacional"
-                value={formatMetric(
-                  metrics.internationalSessions
-                )}
-                helper={`${formatPercent(
-                  safePercent(
-                    metrics.internationalSessions,
-                    metrics.humanSessions
-                  )
-                )} de las visitas reales.`}
-                accent="#55A9A3"
-              />
+                <KpiCard
+                  label="Páginas vistas"
+                  value={formatMetric(
+                    metrics.pageViews
+                  )}
+                  helper="Navegación generada por sesiones reales."
+                  accent="#E4AA25"
+                />
 
-              <KpiCard
-                label="Bots filtrados"
-                value={formatMetric(
-                  metrics.suspectedBotSessions
-                )}
-                helper="Sesiones detectadas como tráfico automatizado."
-                accent="#C7423A"
-              />
+                <KpiCard
+                  label="Chile"
+                  value={formatMetric(
+                    metrics.chileSessions
+                  )}
+                  helper={`${formatPercent(
+                    safePercent(
+                      metrics.chileSessions,
+                      metrics.humanSessions
+                    )
+                  )} de las visitas reales.`}
+                  accent="#7A1F8A"
+                />
 
-              <KpiCard
-                label="Páginas vistas"
-                value={formatMetric(
-                  metrics.pageViews
-                )}
-                helper="Navegación de sesiones consideradas reales."
-                accent="#E4AA25"
-              />
+                <KpiCard
+                  label="Internacional"
+                  value={formatMetric(
+                    metrics.internationalSessions
+                  )}
+                  helper={`${formatPercent(
+                    safePercent(
+                      metrics.internationalSessions,
+                      metrics.humanSessions
+                    )
+                  )} de las visitas reales.`}
+                  accent="#55A9A3"
+                />
+
+                <KpiCard
+                  label="Bots filtrados"
+                  value={formatMetric(
+                    metrics.suspectedBotSessions
+                  )}
+                  helper="Tráfico automatizado excluido del análisis."
+                  accent="#C7423A"
+                />
+              </div>
+
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <SummaryMetric
+                  label="Inicio de checkout"
+                  value={formatPercent(
+                    checkoutRate
+                  )}
+                  helper={`${formatCount(
+                    metrics.checkoutStarts
+                  )} inicios registrados`}
+                />
+
+                <SummaryMetric
+                  label="CTR producto"
+                  value={formatPercent(
+                    productCtr
+                  )}
+                  helper={`${formatCount(
+                    metrics.productClicks
+                  )} clicks en productos`}
+                />
+
+                <SummaryMetric
+                  label="Éxito búsqueda"
+                  value={formatPercent(
+                    searchSuccess
+                  )}
+                  helper={`${formatCount(
+                    metrics.searches
+                  )} búsquedas registradas`}
+                />
+
+                <SummaryMetric
+                  label="WhatsApp"
+                  value={formatCount(
+                    metrics.whatsapp
+                  )}
+                  helper="Interacciones comerciales"
+                />
+              </div>
+            </section>
+
+            {/* ======================================
+                TIEMPO REAL
+            ====================================== */}
+            <section className="mt-6 overflow-hidden rounded-[24px] border border-black/[0.055] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.025)]">
+              <div className="grid xl:grid-cols-[1.05fr_0.78fr_1.15fr]">
+                <div className="border-b border-black/[0.05] px-5 py-5 sm:px-7 sm:py-6 xl:border-b-0 xl:border-r">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2.5">
+                        <span className="relative flex h-3 w-3">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-40" />
+                          <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500" />
+                        </span>
+
+                        <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
+                          Tiempo real
+                        </p>
+
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-700">
+                          En vivo
+                        </span>
+                      </div>
+
+                      <h2 className="mt-2 text-xl font-semibold tracking-[-0.04em] text-neutral-950">
+                        Visitantes conectados
+                      </h2>
+
+                      <p className="mt-1 text-[10px] leading-5 text-neutral-500">
+                        Sesiones activas durante los últimos 90 segundos.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex items-end gap-5">
+                    <div>
+                      <p className="text-[52px] font-semibold leading-none tracking-[-0.065em] text-neutral-950">
+                        {formatCount(
+                          realtimeSummary.online
+                        )}
+                      </p>
+
+                      <p className="mt-1 text-xs font-medium text-neutral-600">
+                        conectados ahora
+                      </p>
+                    </div>
+
+                    <div className="mb-1 flex h-12 flex-1 items-end gap-1.5">
+                      {realtimeActivity.map(
+                        (
+                          item,
+                          index
+                        ) => {
+                          const value =
+                            toNumber(
+                              item.sessions
+                            );
+
+                          const height =
+                            Math.max(
+                              12,
+                              Math.round(
+                                (
+                                  value /
+                                  realtimeActivityMax
+                                ) *
+                                  100
+                              )
+                            );
+
+                          return (
+                            <span
+                              key={
+                                item.bucket_start ||
+                                index
+                              }
+                              className="min-w-2 flex-1 rounded-t-md bg-emerald-300/80"
+                              style={{
+                                height:
+                                  `${height}%`,
+                              }}
+                              title={`${formatCount(
+                                value
+                              )} sesiones`}
+                            />
+                          );
+                        }
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-2 2xl:grid-cols-4">
+                    {[
+                      [
+                        "Chile",
+                        realtimeSummary.chile,
+                      ],
+                      [
+                        "Internacional",
+                        realtimeSummary.international,
+                      ],
+                      [
+                        "Desktop",
+                        realtimeSummary.desktop,
+                      ],
+                      [
+                        "Móvil",
+                        realtimeSummary.mobile,
+                      ],
+                    ].map(
+                      (
+                        [
+                          label,
+                          value,
+                        ]
+                      ) => (
+                        <div
+                          key={
+                            label
+                          }
+                          className="rounded-[16px] border border-black/[0.05] bg-[#faf9f7] px-3.5 py-3"
+                        >
+                          <p className="text-[8px] font-semibold uppercase tracking-[0.13em] text-neutral-400">
+                            {
+                              label
+                            }
+                          </p>
+                          <p className="mt-1 text-lg font-semibold tracking-[-0.04em] text-neutral-950">
+                            {formatCount(
+                              value
+                            )}
+                          </p>
+                        </div>
+                      )
+                    )}
+                  </div>
+
+                  {realtimeError ? (
+                    <p className="mt-4 text-[10px] text-amber-700">
+                      {realtimeError}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="border-b border-black/[0.05] px-5 py-5 sm:px-7 sm:py-6 xl:border-b-0 xl:border-r">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
+                    Páginas activas ahora
+                  </p>
+
+                  <div className="mt-4 space-y-1">
+                    {realtimePages.length ? (
+                      realtimePages.map(
+                        (
+                          item,
+                          index
+                        ) => (
+                          <div
+                            key={`${item.path}-${index}`}
+                            className="flex items-center justify-between gap-3 border-b border-black/[0.045] py-2.5 last:border-b-0"
+                          >
+                            <p className="min-w-0 truncate text-[11px] font-medium text-neutral-700">
+                              {
+                                item.path ||
+                                "/"
+                              }
+                            </p>
+
+                            <span className="shrink-0 rounded-full bg-neutral-100 px-2.5 py-1 text-[9px] font-semibold text-neutral-600">
+                              {formatCount(
+                                item.active
+                              )}
+                            </span>
+                          </div>
+                        )
+                      )
+                    ) : (
+                      <p className="py-8 text-center text-[10px] text-neutral-400">
+                        Sin páginas activas en este momento.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="px-5 py-5 sm:px-7 sm:py-6">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
+                    Actividad de visitantes recientes
+                  </p>
+
+                  <div className="mt-4 overflow-x-auto">
+                    <table className="w-full min-w-[430px] border-collapse">
+                      <thead>
+                        <tr className="border-b border-black/[0.06] text-left">
+                          <th className="pb-2 text-[8px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                            Página actual
+                          </th>
+                          <th className="pb-2 text-[8px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                            Dispositivo
+                          </th>
+                          <th className="pb-2 text-right text-[8px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                            Última actividad
+                          </th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {realtimeRecent.length ? (
+                          realtimeRecent.map(
+                            (
+                              item,
+                              index
+                            ) => (
+                              <tr
+                                key={`${item.current_path}-${item.last_seen_at}-${index}`}
+                                className="border-b border-black/[0.04] last:border-b-0"
+                              >
+                                <td className="py-2.5 pr-3">
+                                  <div className="flex min-w-0 items-center gap-2">
+                                    <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                                    <span className="max-w-[230px] truncate text-[10px] font-medium text-neutral-700">
+                                      {
+                                        item.current_path ||
+                                        "/"
+                                      }
+                                    </span>
+                                  </div>
+                                </td>
+
+                                <td className="py-2.5 pr-3 text-[10px] capitalize text-neutral-500">
+                                  {
+                                    item.device_type ||
+                                    "—"
+                                  }
+                                </td>
+
+                                <td className="py-2.5 text-right text-[10px] font-medium text-neutral-500">
+                                  {formatSecondsAgo(
+                                    item.seconds_ago
+                                  )}
+                                </td>
+                              </tr>
+                            )
+                          )
+                        ) : (
+                          <tr>
+                            <td
+                              colSpan={3}
+                              className="py-10 text-center text-[10px] text-neutral-400"
+                            >
+                              No hay visitantes activos en este momento.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
             </section>
 
             {/* ======================================
@@ -2438,14 +2936,14 @@ export default function AdminAnalyticsPage() {
               <DashboardCard
                 eyebrow="01 · Tráfico del sitio"
                 title="Visitas por día"
-                description="Sesiones reales separadas entre Chile e internacional, con bots filtrados como referencia."
+                description="Evolución diaria de sesiones humanas, origen geográfico y tráfico automatizado filtrado."
                 action={
                   <span className="rounded-full bg-neutral-100 px-3 py-2 text-[10px] font-semibold text-neutral-500">
                     Diaria
                   </span>
                 }
               >
-                <div className="h-[380px] w-full lg:h-[430px]">
+                <div className="h-[340px] w-full lg:h-[400px]">
                   <ResponsiveContainer
                     width="100%"
                     height="100%"
@@ -2482,12 +2980,13 @@ export default function AdminAnalyticsPage() {
                           fontSize: 10,
                         }}
                         interval={
-                          days === 7
+                          days === 1
                             ? 0
-                            : days ===
-                                30
-                              ? 4
-                              : 14
+                            : days === 7
+                              ? 0
+                              : days === 15
+                                ? 1
+                                : 4
                         }
                         minTickGap={
                           12
@@ -2589,8 +3088,8 @@ export default function AdminAnalyticsPage() {
             ====================================== */}
             <section className="mt-6 grid gap-5 xl:grid-cols-[.78fr_1.22fr]">
               <DashboardCard
-                eyebrow="02 · Conversión"
-                title="Funnel comercial"
+                eyebrow="02 · Negocio"
+                title="Conversión comercial"
                 description="Cómo avanzan las visitas desde el sitio hasta la creación de un pedido."
               >
                 <Funnel
@@ -2803,7 +3302,7 @@ export default function AdminAnalyticsPage() {
 
             <div className="mt-6">
               <DashboardCard
-                eyebrow="03B · Productos"
+                eyebrow="03.1 · Productos"
                 title="Productos más clickeados"
                 description="Ranking ordenado exclusivamente por clicks reales. Muestra código, nombre del producto y las señales asociadas."
               >

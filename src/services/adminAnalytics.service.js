@@ -3,7 +3,7 @@ import { apiRequest } from "@/services/api";
 const normalizeDays = (days) => {
   const parsed = Number(days);
 
-  if ([7, 30, 90].includes(parsed)) {
+  if ([1, 7, 15, 30].includes(parsed)) {
     return parsed;
   }
 
@@ -116,4 +116,13 @@ export const getAdminAnalyticsFeedback = (
     "/admin/analytics/feedback",
     days,
     signal
+  );
+
+
+export const getAdminAnalyticsRealtime = (
+  signal
+) =>
+  apiRequest(
+    "/admin/analytics/realtime?activeSeconds=90&limit=8",
+    { signal }
   );
