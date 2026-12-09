@@ -1,11 +1,8 @@
-import { Suspense } from "react";
 import { Poppins } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import WhatsAppBubble from "@/components/public/WhatsAppBubble";
-import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
-import SiteFeedback from "@/components/feedback/SiteFeedback";
+import DeferredGlobalExtras from "@/components/performance/DeferredGlobalExtras";
 import "./globals.css";
 
 const SITE_URL = "https://laminati.cl";
@@ -207,17 +204,19 @@ export default function RootLayout({ children }) {
 
         <Navbar />
 
-        <Suspense fallback={null}>
-          <AnalyticsTracker />
-        </Suspense>
-
         <div id="site-content">
           {children}
         </div>
 
         <Footer />
-        <WhatsAppBubble />
-        <SiteFeedback />
+
+        {/*
+          Componentes globales no críticos:
+          - Analytics se carga después del primer render.
+          - WhatsApp y Feedback esperan a que el navegador quede libre.
+          Esto evita competir con el LCP del Home.
+        */}
+        <DeferredGlobalExtras />
 
         {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ? (
           <GoogleAnalytics
