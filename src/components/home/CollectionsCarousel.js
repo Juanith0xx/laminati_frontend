@@ -123,17 +123,23 @@ function CollectionCard({
           fill
           sizes={
             large
-              ? "(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) 100vw, 42vw"
-              : "(max-width: 639px) 50vw, (max-width: 1023px) 50vw, 28vw"
+              ? "(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), 42vw"
+              : "(max-width: 639px) 46vw, (max-width: 1023px) 47vw, 28vw"
           }
           priority={
             priority
+          }
+          fetchPriority={
+            priority
+              ? "high"
+              : "low"
           }
           loading={
             priority
               ? "eager"
               : "lazy"
           }
+          quality={62}
           unoptimized={!String(image).startsWith("/")}
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
         />

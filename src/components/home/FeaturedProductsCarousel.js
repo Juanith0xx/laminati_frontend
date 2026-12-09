@@ -273,14 +273,16 @@ function FeaturedCard({
               "Producto Laminati"
             }
             fill
-            sizes="(max-width: 639px) 78vw, (max-width: 1023px) 44vw, 23vw"
+            sizes="(max-width: 639px) 76vw, (max-width: 1023px) 44vw, 23vw"
             loading="lazy"
+            fetchPriority="low"
+            quality={60}
             unoptimized={!String(imageUrl).startsWith("/")}
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
           />
         ) : (
           <div className="flex h-full items-center justify-center">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-600">
               Laminati
             </span>
           </div>
@@ -298,7 +300,7 @@ function FeaturedCard({
       </TrackedProductLink>
 
       <div className="flex flex-1 flex-col px-0.5 pt-4">
-        <p className="min-h-[1rem] truncate text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-500">
+        <p className="min-h-[1rem] truncate text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-600">
           {
             getCollectionLabel(
               product
@@ -333,7 +335,7 @@ function FeaturedCard({
           </TrackedProductLink>
 
           {product?.finish ? (
-            <p className="mt-1 text-sm text-neutral-500">
+            <p className="mt-1 text-sm text-neutral-600">
               acabado{" "}
               {product.finish}
             </p>
