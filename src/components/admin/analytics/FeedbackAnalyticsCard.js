@@ -43,6 +43,28 @@ const formatDate = (
     return "—";
   }
 
+  let dateValue = value;
+
+  if (
+    typeof value === "string" &&
+    /^\\d{4}-\\d{2}-\\d{2}$/.test(value)
+  ) {
+    dateValue = `${value}T12:00:00-03:00`;
+  }
+
+  const date =
+    value instanceof Date
+      ? value
+      : new Date(dateValue);
+
+  if (
+    Number.isNaN(
+      date.getTime()
+    )
+  ) {
+    return "—";
+  }
+
   return new Intl.DateTimeFormat(
     "es-CL",
     {
@@ -50,9 +72,7 @@ const formatDate = (
         "America/Santiago",
       ...options,
     }
-  ).format(
-    new Date(value)
-  );
+  ).format(date);
 };
 
 const periodLabel = (
@@ -204,7 +224,7 @@ function TrendChart({
         <span>
           {data[0]?.date
             ? formatDate(
-                `${data[0].date}T12:00:00`,
+                data[0].date,
                 {
                   day: "2-digit",
                   month: "short",
@@ -218,12 +238,10 @@ function TrendChart({
             data.length - 1
           ]?.date
             ? formatDate(
-                `${
-                  data[
-                    data.length -
-                      1
-                  ].date
-                }T12:00:00`,
+                data[
+                  data.length -
+                    1
+                ].date,
                 {
                   day: "2-digit",
                   month: "short",
