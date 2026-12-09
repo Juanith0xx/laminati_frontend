@@ -94,6 +94,82 @@ function getCollectionSlug(
   return null;
 }
 
+
+function getClientInfo() {
+  if (typeof navigator === "undefined") {
+    return {
+      os_name: "unknown",
+      browser_name: "unknown",
+    };
+  }
+
+  const ua =
+    navigator.userAgent || "";
+
+  const platform =
+    navigator.userAgentData?.platform ||
+    navigator.platform ||
+    "";
+
+  let osName = "unknown";
+  let browserName = "unknown";
+
+  // iPadOS moderno puede anunciarse como macOS; maxTouchPoints permite
+  // distinguirlo sin solicitar permisos adicionales.
+  const isIPadOS =
+    /iPad/i.test(ua) ||
+    (/Macintosh|MacIntel/i.test(ua) &&
+      Number(navigator.maxTouchPoints || 0) > 1);
+
+  if (/iPhone/i.test(ua)) {
+    osName = "iPhone";
+  } else if (isIPadOS) {
+    osName = "iPad";
+  } else if (/Android/i.test(ua)) {
+    osName = "Android";
+  } else if (
+    /Windows/i.test(ua) ||
+    /Win/i.test(platform)
+  ) {
+    osName = "Windows";
+  } else if (
+    /CrOS/i.test(ua)
+  ) {
+    osName = "Chrome OS";
+  } else if (
+    /Mac OS X|Macintosh/i.test(ua) ||
+    /Mac/i.test(platform)
+  ) {
+    osName = "macOS";
+  } else if (
+    /Linux/i.test(ua) ||
+    /Linux/i.test(platform)
+  ) {
+    osName = "Linux";
+  }
+
+  // El orden importa: Edge, Opera y Samsung Internet incluyen tokens
+  // Chromium/Chrome en su User-Agent.
+  if (/EdgA?\/|EdgiOS\//i.test(ua)) {
+    browserName = "Edge";
+  } else if (/OPR\/|Opera Mini|Opera Mobi/i.test(ua)) {
+    browserName = "Opera";
+  } else if (/SamsungBrowser\//i.test(ua)) {
+    browserName = "Samsung Internet";
+  } else if (/FxiOS\/|Firefox\//i.test(ua)) {
+    browserName = "Firefox";
+  } else if (/CriOS\/|Chrome\//i.test(ua)) {
+    browserName = "Chrome";
+  } else if (/Safari\//i.test(ua)) {
+    browserName = "Safari";
+  }
+
+  return {
+    os_name: osName,
+    browser_name: browserName,
+  };
+}
+
 export default function AnalyticsTracker() {
   const pathname =
     usePathname();
@@ -103,6 +179,9 @@ export default function AnalyticsTracker() {
 
   const queryString =
     searchParams.toString();
+
+  const clientInfo =
+    getClientInfo();
 
   useEffect(() => {
     // Filtra navegadores automatizados declarados; no sustituye la
@@ -137,6 +216,10 @@ export default function AnalyticsTracker() {
       {
         page_path:
           pagePath,
+        os_name:
+          clientInfo.os_name,
+        browser_name:
+          clientInfo.browser_name,
       }
     );
 
@@ -204,6 +287,10 @@ export default function AnalyticsTracker() {
           {
             page_path:
               pagePath,
+            os_name:
+              clientInfo.os_name,
+            browser_name:
+              clientInfo.browser_name,
           }
         );
       };
