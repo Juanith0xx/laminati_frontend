@@ -314,6 +314,209 @@ const getCountryName = (code) => {
   }
 };
 
+
+const getRealtimePageMeta = (rawPath) => {
+  const raw =
+    String(rawPath || "/");
+
+  let pathname = raw;
+  let search = "";
+
+  try {
+    const parsed =
+      new URL(
+        raw,
+        "https://laminati.cl"
+      );
+
+    pathname =
+      parsed.pathname || "/";
+    search =
+      parsed.search || "";
+  } catch {
+    const [pathPart, queryPart] =
+      raw.split("?");
+
+    pathname =
+      pathPart || "/";
+    search =
+      queryPart
+        ? `?${queryPart}`
+        : "";
+  }
+
+  const params =
+    new URLSearchParams(search);
+
+  const collection =
+    params.get("collection");
+
+  const utmSource =
+    params.get("utm_source");
+
+  const knownPages = {
+    "/": "Inicio",
+    "/productos": "Productos",
+    "/proyectos": "Proyectos",
+    "/contacto": "Contacto",
+    "/nosotros": "Nosotros",
+  };
+
+  let label =
+    knownPages[pathname] ||
+    null;
+
+  let context = "";
+
+  if (
+    !label &&
+    pathname.startsWith(
+      "/productos/"
+    )
+  ) {
+    const slug =
+      pathname
+        .split("/")
+        .filter(Boolean)
+        .at(-1);
+
+    label =
+      humanizeSlug(slug);
+
+    context =
+      "Producto";
+  }
+
+  if (!label) {
+    const parts =
+      pathname
+        .split("/")
+        .filter(Boolean);
+
+    const lastPart =
+      parts.at(-1);
+
+    label =
+      lastPart
+        ? humanizeSlug(
+            lastPart
+          )
+        : "Inicio";
+  }
+
+  if (collection) {
+    context =
+      `Colección: ${humanizeSlug(
+        collection
+      )}`;
+  } else if (utmSource) {
+    context =
+      `Origen: ${humanizeSlug(
+        utmSource
+      )}`;
+  } else if (!context) {
+    context =
+      pathname === "/"
+        ? "Página principal"
+        : pathname;
+  }
+
+  return {
+    label,
+    context,
+    raw,
+  };
+};
+
+function RealtimeDeviceIcon({
+  deviceType,
+}) {
+  const normalized =
+    String(
+      deviceType || ""
+    ).toLowerCase();
+
+  const base = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke:
+      "currentColor",
+    strokeWidth: "1.7",
+    strokeLinecap:
+      "round",
+    strokeLinejoin:
+      "round",
+    className:
+      "h-[15px] w-[15px]",
+    "aria-hidden": true,
+  };
+
+  if (
+    normalized === "mobile"
+  ) {
+    return (
+      <svg {...base}>
+        <rect
+          x="7"
+          y="2.5"
+          width="10"
+          height="19"
+          rx="2.2"
+        />
+        <path d="M10 5h4M11 18.5h2" />
+      </svg>
+    );
+  }
+
+  if (
+    normalized === "tablet"
+  ) {
+    return (
+      <svg {...base}>
+        <rect
+          x="5"
+          y="2.5"
+          width="14"
+          height="19"
+          rx="2.3"
+        />
+        <path d="M11 18.5h2" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...base}>
+      <rect
+        x="3"
+        y="4"
+        width="18"
+        height="12"
+        rx="2"
+      />
+      <path d="M8 20h8M12 16v4" />
+    </svg>
+  );
+}
+
+function RealtimePageIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-[14px] w-[14px]"
+      aria-hidden="true"
+    >
+      <path d="M6 3h9l3 3v15H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+      <path d="M14 3v4h4" />
+    </svg>
+  );
+}
+
 function Icon({ type }) {
   const base = {
     viewBox: "0 0 24 24",
@@ -2819,31 +3022,55 @@ export default function AdminAnalyticsPage() {
                     Páginas activas ahora
                   </p>
 
-                  <div className="mt-4 space-y-1">
+                  <div className="mt-4 space-y-2">
                     {realtimePages.length ? (
                       realtimePages.map(
                         (
                           item,
                           index
-                        ) => (
-                          <div
-                            key={`${item.path}-${index}`}
-                            className="flex items-center justify-between gap-3 border-b border-black/[0.045] py-2.5 last:border-b-0"
-                          >
-                            <p className="min-w-0 truncate text-[11px] font-medium text-neutral-700">
-                              {
-                                item.path ||
-                                "/"
-                              }
-                            </p>
+                        ) => {
+                          const pageMeta =
+                            getRealtimePageMeta(
+                              item.path ||
+                              "/"
+                            );
 
-                            <span className="shrink-0 rounded-full bg-neutral-100 px-2.5 py-1 text-[9px] font-semibold text-neutral-600">
-                              {formatCount(
-                                item.active
-                              )}
-                            </span>
-                          </div>
-                        )
+                          return (
+                            <div
+                              key={`${item.path}-${index}`}
+                              title={
+                                pageMeta.raw
+                              }
+                              className="group flex items-center justify-between gap-3 rounded-[14px] border border-black/[0.045] bg-[#faf9f7] px-3 py-2.5 transition-colors hover:bg-neutral-50"
+                            >
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] border border-black/[0.055] bg-white text-neutral-500">
+                                  <RealtimePageIcon />
+                                </span>
+
+                                <div className="min-w-0">
+                                  <p className="truncate text-[10px] font-semibold text-neutral-800">
+                                    {
+                                      pageMeta.label
+                                    }
+                                  </p>
+
+                                  <p className="mt-0.5 max-w-[220px] truncate text-[8px] text-neutral-400">
+                                    {
+                                      pageMeta.context
+                                    }
+                                  </p>
+                                </div>
+                              </div>
+
+                              <span className="flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full border border-black/[0.045] bg-white px-2 text-[9px] font-semibold text-neutral-700">
+                                {formatCount(
+                                  item.active
+                                )}
+                              </span>
+                            </div>
+                          );
+                        }
                       )
                     ) : (
                       <p className="py-8 text-center text-[10px] text-neutral-400">
@@ -2886,22 +3113,73 @@ export default function AdminAnalyticsPage() {
                                 className="border-b border-black/[0.04] last:border-b-0"
                               >
                                 <td className="py-2.5 pr-3">
-                                  <div className="flex min-w-0 items-center gap-2">
-                                    <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-                                    <span className="max-w-[230px] truncate text-[10px] font-medium text-neutral-700">
-                                      {
+                                  {(() => {
+                                    const pageMeta =
+                                      getRealtimePageMeta(
                                         item.current_path ||
                                         "/"
-                                      }
-                                    </span>
-                                  </div>
+                                      );
+
+                                    return (
+                                      <div
+                                        className="flex min-w-0 items-center gap-2"
+                                        title={
+                                          pageMeta.raw
+                                        }
+                                      >
+                                        <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+
+                                        <div className="min-w-0">
+                                          <p className="max-w-[210px] truncate text-[10px] font-medium text-neutral-700">
+                                            {
+                                              pageMeta.label
+                                            }
+                                          </p>
+
+                                          <p className="mt-0.5 max-w-[210px] truncate text-[8px] text-neutral-400">
+                                            {
+                                              pageMeta.context
+                                            }
+                                          </p>
+                                        </div>
+                                      </div>
+                                    );
+                                  })()}
                                 </td>
 
-                                <td className="py-2.5 pr-3 text-[10px] capitalize text-neutral-500">
-                                  {
-                                    item.device_type ||
-                                    "—"
-                                  }
+                                <td className="py-2.5 pr-3">
+                                  <div className="flex items-center gap-2">
+                                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] border border-black/[0.055] bg-neutral-50 text-neutral-600">
+                                      <RealtimeDeviceIcon
+                                        deviceType={
+                                          item.device_type
+                                        }
+                                      />
+                                    </span>
+
+                                    <div className="min-w-0">
+                                      <p className="text-[10px] font-medium capitalize text-neutral-700">
+                                        {
+                                          item.device_type ||
+                                          "—"
+                                        }
+                                      </p>
+
+                                      <p className="mt-0.5 max-w-[150px] truncate text-[8px] text-neutral-400">
+                                        {[
+                                          item.os_name,
+                                          item.browser_name,
+                                        ]
+                                          .filter(
+                                            Boolean
+                                          )
+                                          .join(
+                                            " · "
+                                          ) ||
+                                          "Sin identificar"}
+                                      </p>
+                                    </div>
+                                  </div>
                                 </td>
 
                                 <td className="py-2.5 text-right text-[10px] font-medium text-neutral-500">
