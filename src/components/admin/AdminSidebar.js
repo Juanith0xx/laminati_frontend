@@ -1452,7 +1452,7 @@ export default function AdminSidebar() {
           Solo móvil + tablet (< lg).
           Buscar · Notificaciones · Menú.
       ========================================= */}
-      <div className="fixed right-3 top-[14px] z-[94] flex items-center gap-2 lg:hidden">
+      <div className="fixed right-3 top-[calc(10px+env(safe-area-inset-top))] z-[94] flex items-center gap-2 lg:hidden">
         <button
           type="button"
           onClick={() => {
@@ -1655,10 +1655,10 @@ export default function AdminSidebar() {
 
           Desktop conserva el sidebar actual.
       ========================================= */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] px-3 pb-[calc(10px+env(safe-area-inset-bottom))] lg:hidden">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] px-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:hidden">
         <nav
           aria-label="Navegación administrativa"
-          className="pointer-events-auto mx-auto flex max-w-[360px] items-center justify-between gap-1 rounded-[26px] border border-black/[0.07] bg-white/95 p-2 shadow-[0_18px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl"
+          className="pointer-events-auto mx-auto flex max-w-[390px] items-stretch justify-between gap-1.5 rounded-[28px] border border-black/[0.07] bg-white/95 p-2.5 shadow-[0_18px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl"
         >
           {/* 1 · SHOWROOM */}
           <Link
@@ -1666,7 +1666,7 @@ export default function AdminSidebar() {
             onClick={() => setMobileOpen(false)}
             aria-label="Showroom"
             title="Showroom"
-            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+            className={`flex min-h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[20px] px-1.5 py-2 transition ${
               isAdminTabActive("/admin/showroom")
                 ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
                 : "!text-neutral-700"
@@ -1699,6 +1699,7 @@ export default function AdminSidebar() {
                 strokeLinecap="round"
               />
             </svg>
+            <span className="text-[9px] font-semibold leading-none">Showroom</span>
           </Link>
 
           {/* 2 · LECTOR QR */}
@@ -1707,7 +1708,7 @@ export default function AdminSidebar() {
             onClick={() => setMobileOpen(false)}
             aria-label="Lector de QR"
             title="Lector de QR"
-            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+            className={`flex min-h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[20px] px-1.5 py-2 transition ${
               isAdminTabActive("/admin/retiros")
                 ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
                 : "!text-neutral-700"
@@ -1734,6 +1735,7 @@ export default function AdminSidebar() {
                 strokeLinejoin="round"
               />
             </svg>
+            <span className="text-[9px] font-semibold leading-none">QR</span>
           </Link>
 
           {/* 3 · COTIZACIONES */}
@@ -1742,7 +1744,7 @@ export default function AdminSidebar() {
             onClick={() => setMobileOpen(false)}
             aria-label="Cotizaciones"
             title="Cotizaciones"
-            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+            className={`flex min-h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[20px] px-1.5 py-2 transition ${
               isAdminTabActive("/admin/showroom/cotizaciones")
                 ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
                 : "!text-neutral-700"

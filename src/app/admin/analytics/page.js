@@ -2676,7 +2676,7 @@ export default function AdminAnalyticsPage() {
     );
 
   return (
-    <div className="min-h-screen bg-[#f4f3f1] px-4 py-5 sm:px-6 lg:px-7 lg:py-7">
+    <div className="min-h-screen bg-[#f4f3f1] px-3 pb-[calc(112px+env(safe-area-inset-bottom))] pt-[72px] sm:px-5 sm:pt-[76px] lg:px-7 lg:py-7 lg:pb-7">
       <div className="mx-auto w-full max-w-[1560px]">
         {/* ======================================
             RESUMEN EJECUTIVO / PERÍODO
@@ -2925,9 +2925,9 @@ export default function AdminAnalyticsPage() {
             {/* ======================================
                 TIEMPO REAL
             ====================================== */}
-            <section className="mt-6 overflow-hidden rounded-[24px] border border-black/[0.055] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.025)]">
+            <section className="mt-5 overflow-hidden rounded-[28px] border border-black/[0.055] bg-white shadow-[0_8px_30px_rgba(0,0,0,0.035)] sm:mt-6 sm:rounded-[24px] sm:shadow-[0_1px_2px_rgba(0,0,0,0.025)]">
               <div className="grid xl:grid-cols-[1.05fr_0.78fr_1.15fr]">
-                <div className="border-b border-black/[0.05] px-5 py-5 sm:px-7 sm:py-6 xl:border-b-0 xl:border-r">
+                <div className="border-b border-black/[0.05] px-4 py-6 sm:px-7 sm:py-6 xl:border-b-0 xl:border-r">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2.5">
@@ -2945,30 +2945,30 @@ export default function AdminAnalyticsPage() {
                         </span>
                       </div>
 
-                      <h2 className="mt-2 text-xl font-semibold tracking-[-0.04em] text-neutral-950">
+                      <h2 className="mt-3 text-[28px] font-semibold leading-[1.02] tracking-[-0.05em] text-neutral-950 sm:text-2xl xl:text-xl">
                         Visitantes conectados
                       </h2>
 
-                      <p className="mt-1 text-[10px] leading-5 text-neutral-500">
+                      <p className="mt-2 max-w-[340px] text-[12px] leading-5 text-neutral-500 sm:text-[10px]">
                         Sesiones activas durante los últimos 90 segundos.
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-6 flex items-end gap-5">
+                  <div className="mt-7 flex min-w-0 items-end gap-4 sm:gap-5">
                     <div>
-                      <p className="text-[52px] font-semibold leading-none tracking-[-0.065em] text-neutral-950">
+                      <p className="text-[64px] font-semibold leading-none tracking-[-0.07em] text-neutral-950 sm:text-[56px] xl:text-[52px]">
                         {formatCount(
                           realtimeSummary.online
                         )}
                       </p>
 
-                      <p className="mt-1 text-xs font-medium text-neutral-600">
+                      <p className="mt-1 whitespace-nowrap text-[13px] font-medium text-neutral-600 sm:text-xs">
                         conectados ahora
                       </p>
                     </div>
 
-                    <div className="mb-1 flex h-12 flex-1 items-end gap-1.5">
+                    <div className="mb-1 flex h-14 min-w-0 flex-1 items-end gap-1.5 overflow-hidden sm:h-12">
                       {realtimeActivity.map(
                         (
                           item,
@@ -3012,7 +3012,7 @@ export default function AdminAnalyticsPage() {
                     </div>
                   </div>
 
-                  <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-2 2xl:grid-cols-4">
+                  <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-2 xl:grid-cols-2 2xl:grid-cols-4">
                     {[
                       [
                         "Chile",
@@ -3041,7 +3041,7 @@ export default function AdminAnalyticsPage() {
                           key={
                             label
                           }
-                          className="rounded-[16px] border border-black/[0.05] bg-[#faf9f7] px-3.5 py-3"
+                          className="min-h-[86px] rounded-[20px] border border-black/[0.05] bg-[#faf9f7] px-4 py-4 sm:min-h-0 sm:rounded-[16px] sm:px-3.5 sm:py-3"
                         >
                           <p className="text-[8px] font-semibold uppercase tracking-[0.13em] text-neutral-400">
                             {
@@ -3065,7 +3065,7 @@ export default function AdminAnalyticsPage() {
                   ) : null}
                 </div>
 
-                <div className="border-b border-black/[0.05] px-5 py-5 sm:px-7 sm:py-6 xl:border-b-0 xl:border-r">
+                <div className="border-b border-black/[0.05] px-4 py-6 sm:px-7 sm:py-6 xl:border-b-0 xl:border-r">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
                     Páginas activas ahora
                   </p>
@@ -3089,21 +3089,21 @@ export default function AdminAnalyticsPage() {
                               title={
                                 pageMeta.raw
                               }
-                              className="group flex items-center justify-between gap-3 rounded-[14px] border border-black/[0.045] bg-[#faf9f7] px-3 py-2.5 transition-colors hover:bg-neutral-50"
+                              className="group flex items-center justify-between gap-3 rounded-[18px] border border-black/[0.045] bg-[#faf9f7] px-3.5 py-3 transition-colors hover:bg-neutral-50 sm:rounded-[14px] sm:px-3 sm:py-2.5"
                             >
                               <div className="flex min-w-0 items-center gap-2.5">
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] border border-black/[0.055] bg-white text-neutral-500">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-emerald-100 bg-emerald-50 text-emerald-700 sm:h-7 sm:w-7 sm:rounded-[9px] sm:border-black/[0.055] sm:bg-white sm:text-neutral-500">
                                   <RealtimePageIcon />
                                 </span>
 
                                 <div className="min-w-0">
-                                  <p className="truncate text-[10px] font-semibold text-neutral-800">
+                                  <p className="truncate text-[13px] font-semibold text-neutral-900 sm:text-[10px]">
                                     {
                                       pageMeta.label
                                     }
                                   </p>
 
-                                  <p className="mt-0.5 max-w-[220px] truncate text-[8px] text-neutral-400">
+                                  <p className="mt-0.5 max-w-[245px] truncate text-[10px] text-neutral-400 sm:max-w-[220px] sm:text-[8px]">
                                     {
                                       pageMeta.context
                                     }
@@ -3128,12 +3128,98 @@ export default function AdminAnalyticsPage() {
                   </div>
                 </div>
 
-                <div className="px-5 py-5 sm:px-7 sm:py-6">
+                <div className="px-4 py-6 sm:px-7 sm:py-6">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
                     Actividad de visitantes recientes
                   </p>
 
-                  <div className="mt-4 overflow-x-auto">
+                  <div className="mt-4 space-y-2.5 md:hidden">
+                    {realtimeRecent.length ? (
+                      realtimeRecent.map(
+                        (
+                          item,
+                          index
+                        ) => {
+                          const pageMeta =
+                            getRealtimePageMeta(
+                              item.current_path ||
+                              "/"
+                            );
+
+                          const clientLabel = [
+                            item.os_name,
+                            item.browser_name,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ");
+
+                          return (
+                            <div
+                              key={`${item.current_path}-${item.last_seen_at}-${index}`}
+                              className="rounded-[20px] border border-black/[0.05] bg-[#faf9f7] p-3.5"
+                            >
+                              <div className="flex items-center gap-3">
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-black/[0.05] bg-white text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
+                                  <RealtimeDeviceIcon
+                                    deviceType={
+                                      item.device_type
+                                    }
+                                    osName={
+                                      item.os_name
+                                    }
+                                  />
+                                </span>
+
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex min-w-0 items-center justify-between gap-3">
+                                    <p className="truncate text-[14px] font-semibold text-neutral-900">
+                                      {clientLabel ||
+                                        item.device_type ||
+                                        "Dispositivo"}
+                                    </p>
+
+                                    <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[9px] font-medium text-neutral-500 shadow-sm">
+                                      {formatSecondsAgo(
+                                        item.seconds_ago
+                                      )}
+                                    </span>
+                                  </div>
+
+                                  <div
+                                    className="mt-1.5 flex min-w-0 items-center gap-2"
+                                    title={
+                                      pageMeta.raw
+                                    }
+                                  >
+                                    <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+
+                                    <div className="min-w-0">
+                                      <p className="truncate text-[12px] font-medium text-neutral-700">
+                                        {
+                                          pageMeta.label
+                                        }
+                                      </p>
+                                      <p className="truncate text-[9px] text-neutral-400">
+                                        {
+                                          pageMeta.context
+                                        }
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        }
+                      )
+                    ) : (
+                      <p className="py-8 text-center text-[10px] text-neutral-400">
+                        No hay visitantes activos en este momento.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mt-4 hidden overflow-x-auto md:block">
                     <table className="w-full min-w-[430px] border-collapse">
                       <thead>
                         <tr className="border-b border-black/[0.06] text-left">

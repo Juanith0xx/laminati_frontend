@@ -130,6 +130,7 @@ const getUserInitials = (user) => {
 };
 export default function Navbar() {
     const pathname = usePathname();
+    const isAdminArea = pathname?.startsWith("/admin");
     const [menuOpen, setMenuOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     /* =========================================
@@ -1597,8 +1598,8 @@ export default function Navbar() {
           ADMIN / VENDEDOR también en "Ver tienda".
           Buscar · Notificaciones · Menú.
       ===================================== */}
-      {isStaffSession && (
-        <div className="fixed right-3 top-[14px] z-[94] flex items-center gap-2 lg:hidden">
+      {isStaffSession && !isAdminArea && (
+        <div className="fixed right-3 top-[calc(10px+env(safe-area-inset-top))] z-[94] flex items-center gap-2 lg:hidden">
           <button
             type="button"
             onClick={() => {
@@ -1682,6 +1683,7 @@ export default function Navbar() {
           Desktop/tablet grande se mantiene intacto.
       ===================================== */}
 
+      {!isAdminArea && (
       <div
         className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] px-3 pb-[calc(10px+env(safe-area-inset-bottom))] lg:hidden"
         aria-label="Navegación móvil"
@@ -1815,6 +1817,7 @@ export default function Navbar() {
 
         </nav>
       </div>
+      )}
 
       {/* =====================================
           BUSCADOR RESPONSIVE
