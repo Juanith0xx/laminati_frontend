@@ -184,14 +184,14 @@ export default function StockMovementModal({ product, onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="stock-modal-title" className="max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] bg-[#f7f6f3] p-5 shadow-2xl sm:p-8">
-        <div className="mb-6 flex items-start justify-between gap-4">
+      <section role="dialog" aria-modal="true" aria-labelledby="stock-modal-title" className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-[2rem] bg-[#f7f6f3] p-5 shadow-2xl sm:p-8">
+        <div className="mb-6 flex items-start justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">Inventario · Relbase</p>
             <h2 id="stock-modal-title" className="mt-2 text-2xl font-semibold tracking-tight text-neutral-950">Gestionar stock</h2>
             <p className="mt-2 text-sm text-neutral-500">{product.name} · SKU {product.sku}</p>
           </div>
-          <button type="button" onClick={onClose} disabled={submitting} aria-label="Cerrar" className="rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm text-neutral-600 disabled:opacity-50">Cerrar</button>
+          <button type="button" onClick={onClose} disabled={submitting} aria-label="Cerrar" title="Cerrar" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-600 disabled:opacity-50"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         </div>
         {error && <div role="alert" className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
         {result ? (
@@ -261,7 +261,7 @@ export default function StockMovementModal({ product, onClose, onSuccess }) {
                           disabled
                             ? "cursor-not-allowed border-neutral-200 bg-neutral-100 opacity-45"
                             : operation === option.id
-                              ? "cursor-pointer border-black bg-white"
+                              ? "cursor-pointer border-black bg-black text-white"
                               : "cursor-pointer border-neutral-200 bg-neutral-50"
                         }`}
                       >
@@ -294,7 +294,7 @@ export default function StockMovementModal({ product, onClose, onSuccess }) {
                           }
                         </span>
 
-                        <p className="mt-1 text-xs text-neutral-500">
+                        <p className={`mt-1 text-xs ${operation === option.id && !disabled ? "text-neutral-300" : "text-neutral-500"}`}>
                           {
                             option.description
                           }
@@ -371,7 +371,7 @@ export default function StockMovementModal({ product, onClose, onSuccess }) {
                 </div>
               )}
             <label className="flex items-start gap-3 rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-700"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-1"/>Confirmo que el producto, la bodega, las cantidades y el motivo son correctos. Este movimiento modificará inventario REAL en Relbase.</label>
-            <button type="submit" disabled={!canSubmit} className="w-full rounded-full bg-black px-6 py-4 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-35">{submitting ? "Registrando movimiento..." : "Confirmar movimiento en Relbase"}</button>
+            <button type="submit" disabled={!canSubmit} className="w-full rounded-xl bg-black px-6 py-4 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-35">{submitting ? "Registrando movimiento..." : "Confirmar movimiento en Relbase"}</button>
             <p className="break-all text-[10px] text-neutral-400">Identificador único: {requestId || "No disponible (requiere HTTPS o localhost)"}. Si aparece un error tras confirmar, no ejecutes otra vez hasta verificar el movimiento.</p>
           </form>
         )}

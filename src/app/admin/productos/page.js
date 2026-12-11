@@ -1823,6 +1823,19 @@ function Toggle({
    PAGE
 ========================================= */
 
+function CatalogIcon({ name }) {
+  const paths = { search: "M21 21l-4.3-4.3M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z", refresh: "M20 11a8 8 0 1 0-2 7M20 4v7h-7", globe: "M21 12a9 9 0 1 0-18 0 9 9 0 0 0 18 0ZM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18", tag: "M3 3h8l10 10-8 8L3 11V3Zm4 4h.01", grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z", list: "M4 5h16M4 12h16M4 19h16", box: "M4 4h16v16H4zM4 4l16 16M20 4 4 20" };
+  if (name === "package") return <InventoryIcon className="h-5 w-5" />;
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d={paths[name] || paths.box}/></svg>;
+}
+function CatalogProductThumbnail({ product }) {
+  const images = Array.isArray(product.images) ? product.images : [];
+  const primary = images.find(image => image.is_primary) || images[0];
+  const url = getProductImageUrl(primary) || getProductImageUrl(product) || product.primary_image_url || null;
+  const [failedUrl, setFailedUrl] = useState(null);
+  return <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/5 bg-neutral-100 text-neutral-400">{url && failedUrl !== url ? <img src={url} alt={product.name || "Producto"} loading="lazy" decoding="async" className="h-full w-full object-cover" onError={()=>setFailedUrl(url)} /> : <InventoryIcon className="h-7 w-7" />}</div>;
+}
+
 export default function AdminProductsPage() {
 
   const router =
@@ -3371,6 +3384,34 @@ export default function AdminProductsPage() {
       ]
 
     );
+
+  const [catalogView, setCatalogView] = useState("list");
+  const [catalogFilters, setCatalogFilters] = useState({ brand: "", collection: "", publication: "", stock: "", promotion: "", status: "" });
+  const [catalogPage, setCatalogPage] = useState(1);
+  const catalogPageSize = 24;
+  const catalogOptions = useMemo(() => ({
+    brands: [...new Set(products.map(p => p.brand).filter(Boolean))].sort((a,b) => String(a).localeCompare(String(b), "es")),
+    collections: [...new Set(products.map(p => p.collection || p.category).filter(Boolean))].sort((a,b) => String(a).localeCompare(String(b), "es")),
+  }), [products]);
+  const catalogStats = useMemo(() => ({
+    total: products.length,
+    published: products.filter(p => p.is_published).length,
+    offers: products.filter(p => p.has_promotion).length,
+    noStock: products.filter(p => Number(p.available_web || 0) <= 0).length,
+  }), [products]);
+  const catalogResults = useMemo(() => filteredProducts.filter(p => {
+    const f = catalogFilters;
+    return (!f.brand || p.brand === f.brand)
+      && (!f.collection || (p.collection || p.category) === f.collection)
+      && (!f.publication || Boolean(p.is_published) === (f.publication === "yes"))
+      && (!f.stock || (Number(p.available_web || 0) > 0) === (f.stock === "yes"))
+      && (!f.promotion || Boolean(p.has_promotion) === (f.promotion === "yes"))
+      && (!f.status || Boolean(p.is_active) === (f.status === "yes"));
+  }), [filteredProducts, catalogFilters]);
+  useEffect(() => { setCatalogPage(1); }, [debouncedSearch, catalogFilters]);
+  const catalogPages = Math.max(1, Math.ceil(catalogResults.length / catalogPageSize));
+  const currentCatalogPage = Math.min(catalogPage, catalogPages);
+  const visibleCatalogProducts = catalogResults.slice((currentCatalogPage - 1) * catalogPageSize, currentCatalogPage * catalogPageSize);
 
   /* =========================================
      FORM FIELD
@@ -6753,7 +6794,7 @@ export default function AdminProductsPage() {
 
             >
 
-              Crear producto
+              + Crear producto
 
             </button>
 
@@ -6789,107 +6830,25 @@ export default function AdminProductsPage() {
 
         )}
 
-        <section className="rounded-[26px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:p-6">
-
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-
-            <div>
-
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-
-                Catálogo registrado
-
-              </p>
-
-              <p className="mt-1 text-sm text-neutral-500">
-
-                <strong className="font-semibold text-neutral-950">
-
-                  {
-
-                    products.length
-
-                  }
-
-                </strong>{" "}
-
-                productos
-
-              </p>
-
+        <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Indicadores del catálogo">
+          {[["Catálogo registrado", catalogStats.total, "package"], ["Publicados", catalogStats.published, "globe"], ["En oferta", catalogStats.offers, "tag"], ["Sin stock web", catalogStats.noStock, "box"]].map(([label,value,icon]) => (
+            <div key={label} className="min-w-0 rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
+              <div className="flex items-center justify-between gap-2"><p className="text-xs font-medium text-neutral-500">{label}</p><span className="rounded-lg bg-neutral-100 p-2"><CatalogIcon name={icon} /></span></div>
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-black">{value.toLocaleString("es-CL")}</p>
+              <p className="mt-1 text-[11px] text-neutral-500">Catálogo cargado</p>
             </div>
-
-            <div className="flex w-full gap-2 md:w-auto">
-
-              <input
-
-                type="search"
-
-                value={
-
-                  search
-
-                }
-
-                onChange={(
-
-                  event
-
-                ) =>
-
-                  setSearch(
-
-                    event
-
-                      .target
-
-                      .value
-
-                  )
-
-                }
-
-                placeholder="Escribe un código (ej. 410) o busca por SKU, familia, nombre o marca..."
-
-                className="h-11 min-w-0 flex-1 rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition placeholder:text-neutral-400 focus:border-black md:w-[340px]"
-
-              />
-
-              <button
-
-                type="button"
-
-                onClick={
-
-                  loadData
-
-                }
-
-                disabled={
-
-                  loading
-
-                }
-
-                className="h-11 shrink-0 rounded-xl border border-neutral-200 px-4 text-sm font-medium text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-40"
-
-              >
-
-                {loading
-
-                  ? "Actualizando..."
-
-                  : "Actualizar"}
-
-              </button>
-
-            </div>
-
+          ))}
+        </section>
+        <section className="rounded-[26px] border border-black/5 bg-white p-4 shadow-sm sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center gap-2"><div className="relative min-w-0 flex-1"><span className="pointer-events-none absolute left-3 top-3.5 text-neutral-400"><CatalogIcon name="search" /></span><input type="search" aria-label="Buscar productos" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar código, SKU, familia, nombre o marca..." className="h-11 w-full rounded-xl border border-neutral-200 bg-white pl-10 pr-3 text-sm outline-none focus:border-black" /></div>
+          <button type="button" onClick={loadData} disabled={loading} aria-label="Actualizar catálogo" title="Actualizar catálogo" className="h-11 w-11 shrink-0 rounded-xl bg-black text-white inline-flex items-center justify-center disabled:opacity-50"><CatalogIcon name="refresh" /></button></div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {[["brand","Marca",catalogOptions.brands.map(v=>[v,v])],["collection","Colección",catalogOptions.collections.map(v=>[v,v])],["publication","Publicación",[["yes","Publicado"],["no","No publicado"]]],["stock","Stock web",[["yes","Disponible"],["no","Sin stock"]]],["promotion","Promociones",[["yes","En oferta"],["no","Sin oferta"]]],["status","Estado",[["yes","Activo"],["no","Inactivo"]]]].map(([key,label,options]) => <label key={key} className="min-w-0 space-y-1 text-xs font-medium text-neutral-600"><span>{label}</span><select value={catalogFilters[key]} onChange={e=>setCatalogFilters(old=>({...old,[key]:e.target.value}))} className="block h-11 w-full min-w-0 rounded-xl border border-neutral-200 bg-white px-3 text-sm text-black"><option value="">Todos</option>{options.map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>)}
           </div>
-
+          <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-neutral-500">{catalogResults.length.toLocaleString("es-CL")} resultados</p><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={()=>{setSearch("");setCatalogFilters({brand:"",collection:"",publication:"",stock:"",promotion:"",status:""});setCatalogPage(1);}} className="rounded-xl border border-neutral-200 px-3 py-2 text-sm">Limpiar filtros</button>{[["list","Listado"],["grid","Mosaico"]].map(([v,label])=><button key={v} type="button" aria-pressed={catalogView===v} title={label} aria-label={label} onClick={()=>setCatalogView(v)} className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border ${catalogView===v?"border-black bg-black text-white":"border-neutral-200 bg-white text-neutral-700"}`}><CatalogIcon name={v}/></button>)}</div></div>
         </section>
 
-        <section className="overflow-hidden rounded-[26px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.04)]">
+        <section className="min-w-0 space-y-3">
 
           {loading ? (
 
@@ -6899,7 +6858,7 @@ export default function AdminProductsPage() {
 
             </div>
 
-          ) : filteredProducts.length ===
+          ) : catalogResults.length ===
 
             0 ? (
 
@@ -6921,84 +6880,13 @@ export default function AdminProductsPage() {
 
           ) : (
 
-            <div className="overflow-x-auto">
-
-              <table className="min-w-[1180px] w-full">
-
-                <thead>
-
-                  <tr className="border-b border-neutral-100 text-left">
-
-                    <th className="px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-
-                      Producto
-
-                    </th>
-
-                    <th className="px-5 py-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-
-                      Marca / Colección
-
-                    </th>
-
-                    <th className="px-5 py-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-
-                      Precio
-
-                    </th>
-
-                    <th className="px-5 py-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-
-                      Disponible web
-
-                    </th>
-
-                    <th className="px-5 py-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-
-                      Publicación
-
-                    </th>
-
-                    <th className="px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-
-                      Estado
-
-                    </th>
-
-
-                    <th className="px-6 py-4 text-right text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-
-                      Acciones
-
-                    </th>
-
-                  </tr>
-
-                </thead>
-
-                <tbody>
-
-                  {filteredProducts.map(
-
-                    (
-
-                      product
-
-                    ) => (
-
-                      <tr
-
-                        key={
-
-                          product.id
-
-                        }
-
-                        className="border-b border-neutral-100 last:border-b-0"
-
-                      >
-
-                        <td className="px-6 py-5">
+            <div className={catalogView === "grid" ? "grid gap-3 sm:grid-cols-2 xl:grid-cols-3" : "space-y-3"}>
+              {visibleCatalogProducts.map(product => (
+                <article key={product.id} className={`min-w-0 rounded-2xl border p-4 shadow-sm sm:p-5 ${product.has_promotion ? "border-emerald-300 bg-emerald-50/60" : product.is_active ? "border-neutral-200 bg-white" : "border-neutral-200 bg-neutral-50"}`}>
+                  <div className={catalogView === "grid" ? "grid grid-cols-2 gap-4" : "grid grid-cols-2 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1.15fr)_minmax(0,0.65fr)]"}>
+                    <div className="col-span-2 flex min-w-0 items-start gap-3 lg:col-span-1" style={catalogView === "grid" ? {gridColumn: "1 / -1"} : undefined}>
+                      <CatalogProductThumbnail product={product} />
+                      <div className="min-w-0 break-words">
 
                           <p className="font-medium text-neutral-950">
 
@@ -7028,9 +6916,7 @@ export default function AdminProductsPage() {
 
                           </p>
 
-                        </td>
-
-                        <td className="px-5 py-5">
+                        
 
                           <p className="text-sm font-medium text-neutral-800">
 
@@ -7058,9 +6944,9 @@ export default function AdminProductsPage() {
 
                           </p>
 
-                        </td>
-
-                        <td className="px-5 py-5">
+                        </div>
+                    </div>
+                    <div className="min-w-0"><p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Precio web</p>
 
                           {product.has_promotion ? (
                             <>
@@ -7070,7 +6956,7 @@ export default function AdminProductsPage() {
                                 )}
                               </p>
 
-                              <p className="mt-0.5 text-sm font-semibold text-emerald-700">
+                              <p className="mt-0.5 text-xl font-semibold text-emerald-700">
                                 {formatPrice(
                                   product.final_price ??
                                     product.base_price
@@ -7082,20 +6968,19 @@ export default function AdminProductsPage() {
                               </p>
                             </>
                           ) : (
-                            <p className="text-sm font-medium text-neutral-950">
+                            <p className="text-xl font-semibold text-neutral-950">
                               {formatPrice(
                                 product.base_price
                               )}
                             </p>
                           )}
 
-                        </td>
-
-                        <td className="px-5 py-5">
+                        </div>
+                    <div className="min-w-0"><p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Stock web</p>
 
                           <div className="flex items-center gap-3">
 
-                            <p className="min-w-8 text-sm font-medium text-neutral-950">
+                            <p className={`min-w-8 text-xl font-semibold tabular-nums ${Number(product.available_web || 0) > 0 ? "text-emerald-700" : "text-neutral-500"}`}>
 
                               {Number(
 
@@ -7119,23 +7004,14 @@ export default function AdminProductsPage() {
 
                             </p>
 
-                            <button
-                              type="button"
-                              onClick={() => setStockProduct(product)}
-                              aria-label={`Gestionar stock de ${product.name}`}
-                              title="Gestionar stock"
-                              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-600 shadow-sm transition hover:border-black hover:bg-black hover:text-white focus:outline-none focus:ring-2 focus:ring-black/15"
-                            >
-                              <InventoryIcon className="h-5 w-5" />
-                            </button>
+                            
 
                           </div>
 
-                        </td>
+                        </div>
+                    <div className="min-w-0"><p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Publicación</p>
 
-                        <td className="px-5 py-5">
-
-                          <div className="flex items-center gap-3">
+                          <div className="flex flex-wrap items-center gap-2">
 
                             <button
 
@@ -7239,9 +7115,8 @@ export default function AdminProductsPage() {
 
                           </div>
 
-                        </td>
-
-                        <td className="px-6 py-5">
+                        </div>
+                    <div className="min-w-0"><p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Estado</p>
 
                           <span
 
@@ -7265,12 +7140,20 @@ export default function AdminProductsPage() {
 
                           </span>
 
-                        </td>
+                        </div>
+                  </div>
+                  <div className="mt-4 border-t border-black/5 pt-3">
 
-
-                        <td className="px-6 py-5">
-
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="flex flex-wrap items-center justify-end gap-2">
+<button
+                              type="button"
+                              onClick={() => setStockProduct(product)}
+                              aria-label={`Gestionar stock de ${product.name}`}
+                              title="Gestionar stock"
+                              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-600 shadow-sm transition hover:border-black hover:bg-black hover:text-white focus:outline-none focus:ring-2 focus:ring-black/15"
+                            >
+                              <InventoryIcon className="h-5 w-5" />
+                            </button>
 
                             <button
                               type="button"
@@ -7309,7 +7192,7 @@ export default function AdminProductsPage() {
                                     }`
                                   : "Crear oferta"
                               }
-                              className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl border transition focus:outline-none focus:ring-2 ${
+                              className={`relative inline-flex h-11 w-11 items-center justify-center rounded-xl border transition focus:outline-none focus:ring-2 ${
                                 getProductPromotionCount(
                                   product
                                 ) > 0
@@ -7374,7 +7257,7 @@ export default function AdminProductsPage() {
 
                               title="Editar producto"
 
-                              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-600 transition hover:border-black hover:bg-black hover:text-white focus:outline-none focus:ring-2 focus:ring-black/15"
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-black bg-black text-white transition hover:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-black/15"
 
                             >
 
@@ -7400,7 +7283,7 @@ export default function AdminProductsPage() {
 
                               title="Eliminar producto"
 
-                              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-red-100 bg-white text-red-500 transition hover:border-red-500 hover:bg-red-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500/15"
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-red-100 bg-white text-red-500 transition hover:border-red-500 hover:bg-red-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500/15"
 
                             >
 
@@ -7410,21 +7293,13 @@ export default function AdminProductsPage() {
 
                           </div>
 
-                        </td>
-
-                      </tr>
-
-                    )
-
-                  )}
-
-                </tbody>
-
-              </table>
-
+                        </div>
+                </article>
+              ))}
             </div>
-
           )}
+
+          {!loading && catalogResults.length > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">Página {currentCatalogPage} de {catalogPages} · {catalogResults.length} resultados</p><div className="flex gap-2"><button type="button" disabled={currentCatalogPage <= 1} onClick={()=>setCatalogPage(currentCatalogPage-1)} className="rounded-xl border border-neutral-200 px-4 py-2 text-sm disabled:opacity-40">Anterior</button><button type="button" disabled={currentCatalogPage >= catalogPages} onClick={()=>setCatalogPage(currentCatalogPage+1)} className="rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">Siguiente</button></div></div>}
 
         </section>
 
@@ -8253,9 +8128,13 @@ export default function AdminProductsPage() {
 
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/45 p-3 backdrop-blur-sm sm:p-5">
 
-          <div className="max-h-[94vh] w-full max-w-6xl overflow-y-auto rounded-[2rem] bg-[#f7f6f3] shadow-2xl">
+          <div className="flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border border-white/20 bg-[#f7f6f3] shadow-2xl">
 
             <form
+              className="flex min-h-0 flex-1 flex-col"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="product-crm-title"
 
               onSubmit={
 
@@ -8265,11 +8144,12 @@ export default function AdminProductsPage() {
 
             >
 
-              <div className="sticky top-0 z-10 flex items-start justify-between gap-6 border-b border-black/5 bg-white px-6 py-6 sm:px-8">
+              <div className="relative z-10 flex shrink-0 items-start justify-between gap-4 border-b border-neutral-200 bg-white px-4 py-4 before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-gradient-to-r before:from-rose-400 before:via-pink-500 before:to-violet-600 sm:px-6">
 
-                <div>
-
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
+                <div className="flex min-w-0 items-start gap-3">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-900"><InventoryIcon className="h-6 w-6" /></span>
+                  <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-600">
 
                     {editingProduct
 
@@ -8279,7 +8159,7 @@ export default function AdminProductsPage() {
 
                   </p>
 
-                  <h2 className="mt-2 text-2xl font-medium tracking-[-0.035em] text-neutral-950">
+                  <h2 id="product-crm-title" className="mt-1 text-2xl font-semibold tracking-[-0.035em] text-neutral-950">
 
                     {editingProduct
 
@@ -8289,7 +8169,7 @@ export default function AdminProductsPage() {
 
                   </h2>
 
-                  <p className="mt-2 text-xs leading-6 text-neutral-400">
+                  <p className="mt-2 text-xs leading-6 text-neutral-500">
 
                     {editingProduct
 
@@ -8299,6 +8179,7 @@ export default function AdminProductsPage() {
 
                   </p>
 
+                  </div>
                 </div>
 
                 <button
@@ -8317,7 +8198,7 @@ export default function AdminProductsPage() {
 
                   }
 
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white text-lg text-neutral-500 transition hover:bg-neutral-50 disabled:opacity-40"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-xl text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-40"
 
                   aria-label="Cerrar"
 
@@ -8329,7 +8210,12 @@ export default function AdminProductsPage() {
 
               </div>
 
-              <div className="space-y-6 p-5 sm:p-8">
+              <nav aria-label="Secciones del producto" className="flex shrink-0 gap-2 overflow-x-auto border-b border-neutral-200 bg-white px-4 py-3 sm:px-6">
+                {[["identificacion", "Identificación"], ["clasificacion", "Clasificación"], ...(technicalPreset ? [["tecnica", "Configuración técnica"]] : []), ["comercial", "Precios"], ["caracteristicas", "Características"], ["imagenes", "Imágenes"], ["visibilidad", "Visibilidad"]].map(([id, label]) => (
+                  <button key={id} type="button" onClick={() => document.getElementById(`product-crm-${id}`)?.scrollIntoView({block: "start", behavior: "auto"})} className="shrink-0 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:border-violet-300 hover:text-violet-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600">{label}</button>
+                ))}
+              </nav>
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-6">
 
                 {formError && (
 
@@ -8345,13 +8231,9 @@ export default function AdminProductsPage() {
 
                 )}
 
-                <section className="rounded-[1.6rem] border border-black/5 bg-white p-5 sm:p-6">
+                <section id="product-crm-identificacion" className="rounded-2xl border border-neutral-200 bg-white shadow-sm p-5 sm:p-6">
 
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-
-                    Identificación
-
-                  </p>
+                  <h3 className="flex items-center gap-3 text-base font-semibold tracking-tight text-neutral-900"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-xs font-bold text-violet-700" aria-hidden="true">01</span><span>Identificación</span></h3>
 
                   <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
@@ -8433,7 +8315,7 @@ export default function AdminProductsPage() {
 
                           autoComplete="off"
 
-                          className="h-12 w-full rounded-2xl border border-neutral-200 bg-white px-4 pr-12 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-300 focus:border-black disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-400"
+                          className="h-12 w-full rounded-2xl border border-neutral-200 bg-white px-4 pr-12 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-500 focus:border-black disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-500"
 
                         />
 
@@ -8567,7 +8449,7 @@ export default function AdminProductsPage() {
 
                           </p>
 
-                          <p className="mt-0.5 truncate text-[10px] text-neutral-400">
+                          <p className="mt-0.5 truncate text-[10px] text-neutral-500">
 
                             {form
                               .relbase_product_id
@@ -8608,7 +8490,7 @@ export default function AdminProductsPage() {
                                   Validando producto en Relbase
                                 </p>
 
-                                <p className="mt-1 text-[11px] text-neutral-400">
+                                <p className="mt-1 text-[11px] text-neutral-500">
                                   Buscando SKU {form.sku.trim()}...
                                 </p>
 
@@ -8681,7 +8563,7 @@ export default function AdminProductsPage() {
 
                                   <div className="shrink-0 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-right">
 
-                                    <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                                    <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
                                       Stock Relbase
                                     </p>
 
@@ -8689,7 +8571,7 @@ export default function AdminProductsPage() {
                                       {stockLabel.quantity}
                                     </p>
 
-                                    <p className="mt-0.5 text-[9px] text-neutral-400">
+                                    <p className="mt-0.5 text-[9px] text-neutral-500">
                                       {stockLabel.warehouseName}
                                     </p>
 
@@ -8767,7 +8649,7 @@ export default function AdminProductsPage() {
 
                             <div className="border-b border-black/5 px-5 py-3">
 
-                              <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                              <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
                                 Coincidencias Relbase
                               </p>
 
@@ -8798,13 +8680,13 @@ export default function AdminProductsPage() {
                                         "Producto Relbase"}
                                     </p>
 
-                                    <p className="mt-1 text-[10px] text-neutral-400">
+                                    <p className="mt-1 text-[10px] text-neutral-500">
                                       SKU {product.code || "—"} · ID {product.id || "—"}
                                     </p>
 
                                   </div>
 
-                                  <span className="shrink-0 text-[10px] font-medium text-neutral-400">
+                                  <span className="shrink-0 text-[10px] font-medium text-neutral-500">
                                     Seleccionar
                                   </span>
 
@@ -8871,19 +8753,15 @@ export default function AdminProductsPage() {
 
                 </section>
 
-                <section className="rounded-[1.6rem] border border-black/5 bg-white p-5 sm:p-6">
+                <section id="product-crm-clasificacion" className="rounded-2xl border border-neutral-200 bg-white shadow-sm p-5 sm:p-6">
 
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
 
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-
-                      Clasificación
-
-                    </p>
+                    <h3 className="flex items-center gap-3 text-base font-semibold tracking-tight text-neutral-900"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-xs font-bold text-violet-700" aria-hidden="true">02</span><span>Clasificación</span></h3>
 
                     {technicalPreset && (
 
-                      <span className="text-[10px] text-neutral-400">
+                      <span className="text-[10px] text-neutral-500">
 
                         Se completa automáticamente según la familia técnica.
 
@@ -9177,17 +9055,13 @@ export default function AdminProductsPage() {
 
                 {technicalPreset && (
 
-                  <section className="overflow-hidden rounded-[1.6rem] border border-black/5 bg-white">
+                  <section id="product-crm-tecnica" className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
 
                     <div className="flex flex-col gap-3 border-b border-black/5 px-5 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
 
                       <div className="flex flex-wrap items-center gap-2">
 
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-
-                          Configuración técnica · {technicalPreset.label}
-
-                        </p>
+                        <h3 className="flex items-center gap-3 text-base font-semibold tracking-tight text-neutral-900"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-xs font-bold text-violet-700" aria-hidden="true">03</span><span>Configuración técnica · {technicalPreset.label}</span></h3>
 
                         {technicalPreset.orderOnly && (
 
@@ -9202,7 +9076,7 @@ export default function AdminProductsPage() {
                       </div>
 
                       <div className="text-right">
-                        <span className="block text-[10px] font-medium text-neutral-400">
+                        <span className="block text-[10px] font-medium text-neutral-500">
                           Abet Laminati · {technicalPreset.collectionName}
                         </span>
                         {selectedProjectFamily?.id && (
@@ -9430,7 +9304,7 @@ export default function AdminProductsPage() {
 
                           </div>
 
-                          <p className="mt-3 text-[11px] leading-5 text-neutral-400">
+                          <p className="mt-3 text-[11px] leading-5 text-neutral-500">
                             Todas las opciones técnicas pertenecen a la familia de proyecto y quedan habilitadas automáticamente. La combinación final se define en la cotización del proyecto.
                           </p>
 
@@ -9466,7 +9340,7 @@ export default function AdminProductsPage() {
 
                                 </p>
 
-                                <p className="mt-1 text-[10px] leading-5 text-neutral-400">
+                                <p className="mt-1 text-[10px] leading-5 text-neutral-500">
 
                                   Al agregar una imagen del producto se mostrará aquí.
 
@@ -9482,7 +9356,7 @@ export default function AdminProductsPage() {
 
                         <div className="mt-4 rounded-2xl border border-black/5 bg-white p-4">
 
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
 
                             Disponibilidad técnica
 
@@ -9493,17 +9367,17 @@ export default function AdminProductsPage() {
                             <div className="grid grid-cols-3 gap-3">
 
                               <div>
-                                <p className="text-[10px] text-neutral-400">Formatos</p>
+                                <p className="text-[10px] text-neutral-500">Formatos</p>
                                 <p className="mt-0.5 text-lg font-semibold text-neutral-900">{technicalPreset.formats.length}</p>
                               </div>
 
                               <div>
-                                <p className="text-[10px] text-neutral-400">Acabados</p>
+                                <p className="text-[10px] text-neutral-500">Acabados</p>
                                 <p className="mt-0.5 text-lg font-semibold text-neutral-900">{technicalPreset.finishes?.length || 0}</p>
                               </div>
 
                               <div>
-                                <p className="text-[10px] text-neutral-400">Espesores</p>
+                                <p className="text-[10px] text-neutral-500">Espesores</p>
                                 <p className="mt-0.5 text-lg font-semibold text-neutral-900">{technicalPreset.thicknesses.length}</p>
                               </div>
 
@@ -9528,13 +9402,9 @@ export default function AdminProductsPage() {
 
                 )}
 
-                <section className="rounded-[1.6rem] border border-black/5 bg-white p-5 sm:p-6">
+                <section id="product-crm-comercial" className="rounded-2xl border border-neutral-200 bg-white shadow-sm p-5 sm:p-6">
 
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-
-                    Información comercial
-
-                  </p>
+                  <h3 className="flex items-center gap-3 text-base font-semibold tracking-tight text-neutral-900"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-xs font-bold text-violet-700" aria-hidden="true">04</span><span>Información comercial</span></h3>
 
                   <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
@@ -9736,7 +9606,7 @@ export default function AdminProductsPage() {
 
                         placeholder="Resumen visible en el catálogo."
 
-                        className="w-full resize-none rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-neutral-300 focus:border-black"
+                        className="w-full resize-none rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-neutral-500 focus:border-black"
 
                       />
 
@@ -9782,7 +9652,7 @@ export default function AdminProductsPage() {
 
                         placeholder="Características, aplicaciones y detalles del producto."
 
-                        className="w-full resize-none rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-neutral-300 focus:border-black"
+                        className="w-full resize-none rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-neutral-500 focus:border-black"
 
                       />
 
@@ -9792,13 +9662,9 @@ export default function AdminProductsPage() {
 
                 </section>
 
-                                <section className="rounded-[1.6rem] border border-black/5 bg-white p-5 sm:p-6">
+                                <section id="product-crm-caracteristicas" className="rounded-2xl border border-neutral-200 bg-white shadow-sm p-5 sm:p-6">
 
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-
-                    Características
-
-                  </p>
+                  <h3 className="flex items-center gap-3 text-base font-semibold tracking-tight text-neutral-900"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-xs font-bold text-violet-700" aria-hidden="true">05</span><span>Características</span></h3>
 
                   <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
@@ -10248,7 +10114,7 @@ export default function AdminProductsPage() {
 
                       {isAbetLaminati && (
 
-                        <p className="mt-2 text-[11px] leading-5 text-neutral-400">
+                        <p className="mt-2 text-[11px] leading-5 text-neutral-500">
 
                           Acabados oficiales de Abet Laminati.
 
@@ -10258,7 +10124,7 @@ export default function AdminProductsPage() {
 
                       {isKarikal && (
 
-                        <p className="mt-2 text-[11px] leading-5 text-neutral-400">
+                        <p className="mt-2 text-[11px] leading-5 text-neutral-500">
 
                           Acabados disponibles para Karikal.
 
@@ -10322,19 +10188,15 @@ export default function AdminProductsPage() {
 
                 </section>
 
-                <section className="rounded-[1.6rem] border border-black/5 bg-white p-5 sm:p-6">
+                <section id="product-crm-imagenes" className="rounded-2xl border border-neutral-200 bg-white shadow-sm p-5 sm:p-6">
 
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
 
                     <div>
 
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
+                      <h3 className="flex items-center gap-3 text-base font-semibold tracking-tight text-neutral-900"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-xs font-bold text-violet-700" aria-hidden="true">06</span><span>Imágenes del producto</span></h3>
 
-                        Imágenes del producto
-
-                      </p>
-
-                      <p className="mt-2 max-w-2xl text-xs leading-5 text-neutral-400">
+                      <p className="mt-2 max-w-2xl text-xs leading-5 text-neutral-500">
 
                         Agrega la imagen principal y las imágenes de galería directamente junto al producto. La primera imagen de un producto nuevo quedará como principal automáticamente.
 
@@ -10389,7 +10251,7 @@ export default function AdminProductsPage() {
                   {editingProduct &&
                     imagesLoading && (
 
-                    <div className="mt-5 rounded-2xl border border-dashed border-black/10 px-5 py-8 text-center text-xs text-neutral-400">
+                    <div className="mt-5 rounded-2xl border border-dashed border-black/10 px-5 py-8 text-center text-xs text-neutral-500">
 
                       Cargando imágenes guardadas...
 
@@ -10420,7 +10282,7 @@ export default function AdminProductsPage() {
                         Agregar imágenes
                       </span>
 
-                      <span className="mt-2 text-xs leading-5 text-neutral-400">
+                      <span className="mt-2 text-xs leading-5 text-neutral-500">
                         JPG, PNG, WEBP o AVIF
                       </span>
                     </button>
@@ -10475,7 +10337,7 @@ export default function AdminProductsPage() {
 
                                 ) : (
 
-                                  <div className="flex h-full items-center justify-center text-xs text-neutral-400">
+                                  <div className="flex h-full items-center justify-center text-xs text-neutral-500">
                                     Imagen guardada
                                   </div>
 
@@ -10513,7 +10375,7 @@ export default function AdminProductsPage() {
 
                                 ) : (
 
-                                  <span className="flex min-h-9 flex-1 items-center px-2 text-[10px] font-medium text-neutral-400">
+                                  <span className="flex min-h-9 flex-1 items-center px-2 text-[10px] font-medium text-neutral-500">
                                     Imagen principal
                                   </span>
 
@@ -10627,7 +10489,7 @@ export default function AdminProductsPage() {
 
                               ) : (
 
-                                <span className="flex min-h-9 flex-1 items-center px-2 text-[10px] font-medium text-neutral-400">
+                                <span className="flex min-h-9 flex-1 items-center px-2 text-[10px] font-medium text-neutral-500">
                                   Se guardará como principal
                                 </span>
 
@@ -10662,13 +10524,9 @@ export default function AdminProductsPage() {
 
                 </section>
 
-                <section className="rounded-[1.6rem] border border-black/5 bg-white p-5 sm:p-6">
+                <section id="product-crm-visibilidad" className="rounded-2xl border border-neutral-200 bg-white shadow-sm p-5 sm:p-6">
 
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-
-                    Visibilidad
-
-                  </p>
+                  <h3 className="flex items-center gap-3 text-base font-semibold tracking-tight text-neutral-900"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-xs font-bold text-violet-700" aria-hidden="true">07</span><span>Visibilidad</span></h3>
 
                   <div className="mt-5 grid gap-3 sm:grid-cols-2">
 
@@ -10798,7 +10656,7 @@ export default function AdminProductsPage() {
 
               </div>
 
-              <div className="sticky bottom-0 flex flex-col-reverse gap-3 border-t border-black/5 bg-white px-6 py-5 sm:flex-row sm:justify-end sm:px-8">
+              <div className="z-10 flex shrink-0 flex-col-reverse gap-3 border-t border-neutral-200 bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
 
                 <button
 
@@ -10816,7 +10674,7 @@ export default function AdminProductsPage() {
 
                   }
 
-                  className="h-12 rounded-full border border-black/10 px-7 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-40"
+                  className="h-12 rounded-xl border border-neutral-200 px-7 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-40"
 
                 >
 
@@ -10834,7 +10692,7 @@ export default function AdminProductsPage() {
 
                   }
 
-                  className="h-12 rounded-full bg-black px-8 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-400"
+                  className="h-12 rounded-xl bg-black px-8 text-sm font-bold !text-white disabled:cursor-not-allowed disabled:bg-neutral-400"
 
                 >
 
