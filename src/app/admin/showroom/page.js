@@ -5846,7 +5846,7 @@ function ShowroomContent() {
             }
           >
           <section className="rounded-[22px] border border-neutral-200 bg-white p-5 shadow-sm sm:p-6 lg:p-7">
-            <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_430px] xl:items-start">
+            <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px] xl:items-start">
               <div>
                 <div className="mb-3 flex items-center gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-900"><ShowroomCrmIcon name="payment" /></span><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500">Paso 04</p></div>
                 <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-neutral-950 sm:text-[28px]">
@@ -5868,7 +5868,7 @@ function ShowroomContent() {
                     onClick={() => {
                       changeClosingMode("SALE");
                     }}
-                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-2 text-xs sm:gap-2 sm:px-3 font-semibold transition ${
+                    className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-xs sm:px-3 font-semibold transition disabled:opacity-50 ${
                       !quotationMode
                         ? "bg-black text-white shadow-sm"
                         : "text-neutral-500 hover:bg-white hover:text-black"
@@ -5895,7 +5895,7 @@ function ShowroomContent() {
                     onClick={() => {
                       changeClosingMode("QUOTE");
                     }}
-                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-2 text-xs sm:gap-2 sm:px-3 font-semibold transition ${
+                    className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-xs sm:px-3 font-semibold transition disabled:opacity-50 ${
                       quotationMode
                         ? "bg-black text-white shadow-sm"
                         : "text-neutral-500 hover:bg-white hover:text-black"
@@ -5941,18 +5941,18 @@ function ShowroomContent() {
             )}
 
             {!quotationMode ? (
-              <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_430px]">
+              <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
                 <div className="rounded-2xl border border-black/10 bg-white p-4 sm:p-5">
                   <div>
-                    <h3 className="text-sm font-semibold text-neutral-950">
-                      1. Medio de pago
+                    <h3 className="flex items-center gap-2 text-base font-semibold text-neutral-950">
+                      <ShowroomCrmIcon name="payment" /> Medio de pago
                     </h3>
                     <p className="mt-1 text-[11px] leading-4 text-neutral-500">
                       Selecciona cómo realizará el pago el cliente.
                     </p>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-2 2xl:grid-cols-4">
+                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {[
                       {
                         code: "CASH",
@@ -5990,17 +5990,18 @@ function ShowroomContent() {
                             );
                           }}
                           aria-pressed={active}
-                          className={`flex min-h-[64px] items-center justify-center gap-2 rounded-xl border px-3 py-3 text-center transition focus-visible:ring-2 focus-visible:ring-black/30 ${
+                          className={`relative flex min-h-[100px] flex-col items-start justify-between gap-3 rounded-xl border p-4 text-left transition focus-visible:ring-2 focus-visible:ring-black/30 ${
                             active
                               ? "border-black bg-black text-white"
                               : "border-black/10 bg-white hover:border-black/25 hover:bg-neutral-50"
                           }`}
                         >
+                          <span className={`absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full border ${active ? "border-white text-white" : "border-neutral-300 text-transparent"}`} aria-hidden="true"><ShowroomCrmIcon name="check" className="h-3.5 w-3.5" /></span>
                           {method.icon ===
                           "cash" ? (
                             <svg
                               viewBox="0 0 24 24"
-                              className="h-4 w-4 shrink-0"
+                              className="h-6 w-6 shrink-0"
                               fill="none"
                               stroke="currentColor"
                               strokeWidth="1.8"
@@ -6023,7 +6024,7 @@ function ShowroomContent() {
                             "bank" ? (
                             <svg
                               viewBox="0 0 24 24"
-                              className="h-4 w-4 shrink-0"
+                              className="h-6 w-6 shrink-0"
                               fill="none"
                               stroke="currentColor"
                               strokeWidth="1.8"
@@ -6033,7 +6034,7 @@ function ShowroomContent() {
                           ) : (
                             <svg
                               viewBox="0 0 24 24"
-                              className="h-4 w-4 shrink-0"
+                              className="h-6 w-6 shrink-0"
                               fill="none"
                               stroke="currentColor"
                               strokeWidth="1.8"
@@ -6049,7 +6050,7 @@ function ShowroomContent() {
                             </svg>
                           )}
 
-                          <span className="text-xs font-semibold">
+                          <span className="text-sm font-semibold">
                             {method.label}
                           </span>
 
@@ -6061,8 +6062,8 @@ function ShowroomContent() {
                   <div className="my-5 h-px bg-black/5" />
 
                   <div>
-                    <h3 className="text-sm font-semibold text-neutral-950">
-                      2. Notas de la venta{" "}
+                    <h3 className="flex flex-wrap items-center gap-2 text-base font-semibold text-neutral-950">
+                      <ShowroomCrmIcon name="invoice" /> Notas de la venta{" "}
                       <span className="font-normal text-neutral-500">
                         (opcional)
                       </span>
@@ -6083,7 +6084,7 @@ function ShowroomContent() {
                           );
                         }}
                         placeholder="Ej. Detalles de la entrega, observaciones del cliente, etc."
-                        className="min-h-[122px] w-full resize-none rounded-2xl border border-black/10 px-4 py-3 pr-16 text-sm outline-none transition focus:border-black"
+                        className="min-h-[150px] w-full resize-none rounded-xl border border-neutral-200 bg-neutral-50/40 px-4 py-3 pb-8 text-sm outline-none transition focus:border-black"
                       />
                       <span className="pointer-events-none absolute bottom-3 right-4 text-[10px] text-neutral-400">
                         {String(notes || "").length}/500
@@ -6094,32 +6095,18 @@ function ShowroomContent() {
 
                 <div className="rounded-2xl border border-black/10 bg-white p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-sm font-semibold text-neutral-950">
-                      Resumen de la venta
+                    <h3 className="flex items-center gap-2 text-base font-semibold text-neutral-950">
+                      <ShowroomCrmIcon name="summary" /> Resumen de la venta
                     </h3>
 
                     <button
                       type="button"
-                      onClick={() => {
-                        if (
-                          typeof document !==
-                          "undefined"
-                        ) {
-                          document
-                            .getElementById(
-                              "showroom-step-03"
-                            )
-                            ?.scrollIntoView({
-                              behavior:
-                                "smooth",
-                              block:
-                                "start",
-                            });
-                        }
-                      }}
-                      className="inline-flex items-center gap-1.5 text-[11px] font-medium text-neutral-500 transition hover:text-black"
+                      onClick={goToPreviousStep}
+                      disabled={submitting || quotationSaving}
+                      title="Editar resumen"
+                      aria-label="Editar resumen de la venta"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-40"
                     >
-                      Editar
                       <svg
                         viewBox="0 0 24 24"
                         className="h-3.5 w-3.5"
@@ -6161,9 +6148,9 @@ function ShowroomContent() {
                               key={
                                 item.id
                               }
-                              className="grid grid-cols-[40px_minmax(0,1fr)_36px_auto] items-center gap-2.5"
+                              className={`grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border p-3 ${item.promotion_pricing_auto === true && customPricingEnabled ? "border-emerald-300 bg-emerald-50" : "border-neutral-200 bg-white"}`} 
                             >
-                              <div className="h-10 w-10 overflow-hidden rounded-xl border border-black/5 bg-neutral-100">
+                              <div className="h-12 w-12 overflow-hidden rounded-lg border border-black/5 bg-neutral-100">
                                 {imageUrl ? (
                                   <img
                                     src={
@@ -6188,7 +6175,7 @@ function ShowroomContent() {
                               </div>
 
                               <div className="min-w-0">
-                                <p className="truncate text-[11px] font-semibold text-neutral-900">
+                                <p className="break-words text-xs font-semibold text-neutral-900">
                                   {
                                     item.name
                                   }
@@ -6211,17 +6198,13 @@ function ShowroomContent() {
                                 </p>
                               </div>
 
-                              <span className="text-center text-[11px] font-medium text-neutral-600">
-                                {
-                                  item.quantity
-                                }
-                              </span>
-
-                              <span className="text-right text-[11px] font-semibold text-neutral-900">
-                                {money(
-                                  lineTotal
+                              <div className="text-right">
+                                <p className="text-[11px] text-neutral-500">Cant. {item.quantity}</p>
+                                <p className={`mt-1 text-sm font-bold tabular-nums ${item.promotion_pricing_auto === true && customPricingEnabled ? "text-emerald-700" : "text-neutral-900"}`}>{money(lineTotal)}</p>
+                                {item.promotion_pricing_auto === true && customPricingEnabled && (
+                                  <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700"><ShowroomCrmIcon name="tag" className="h-3 w-3" /> Oferta activa</span>
                                 )}
-                              </span>
+                              </div>
                             </div>
                           );
                         }
@@ -6248,25 +6231,27 @@ function ShowroomContent() {
                     ) : null}
                   </div>
 
-                  <div className="my-4 h-px bg-black/5" />
+                  <div className="mt-4 rounded-2xl bg-[#171717] p-5 text-white">
+                    <h4 className="flex items-center gap-2 text-sm font-semibold"><ShowroomCrmIcon name="summary" /> Total operación</h4>
+                  <div className="my-4 h-px bg-white/15" />
 
-                  <div className="space-y-2 text-[11px]">
-                    <div className="flex items-center justify-between gap-4 text-neutral-500">
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center justify-between gap-4 text-white/70">
                       <span>
                         Subtotal
                       </span>
-                      <span className="font-medium text-neutral-800">
+                      <span className="font-medium text-white">
                         {money(
                           grossSubtotal
                         )}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-4 text-neutral-500">
+                    <div className="flex items-center justify-between gap-4 text-white/70">
                       <span>
                         Descuentos
                       </span>
-                      <span className="font-medium text-neutral-800">
+                      <span className="font-medium text-emerald-300">
                         {money(
                           lineDiscountTotal +
                             operationDiscountAmount
@@ -6275,28 +6260,34 @@ function ShowroomContent() {
                     </div>
                   </div>
 
-                  <div className="mt-2 space-y-2 text-[11px]">
-                    <div className="flex justify-between gap-4 text-neutral-500">
+                  <div className="mt-2 space-y-2 text-sm">
+                    <div className="flex justify-between gap-4 text-white/70">
                       <span>Neto</span>
-                      <span className="font-medium text-neutral-800">{money(total - roundMoney(taxTotal))}</span>
+                      <span className="font-medium text-white">{money(total - roundMoney(taxTotal))}</span>
                     </div>
-                    <div className="flex justify-between gap-4 text-neutral-500">
+                    <div className="flex justify-between gap-4 text-white/70">
                       <span>IVA</span>
-                      <span className="font-medium text-neutral-800">{money(taxTotal)}</span>
+                      <span className="font-medium text-white">{money(taxTotal)}</span>
                     </div>
                   </div>
 
-                  <div className="my-4 h-px bg-black/5" />
+                  <div className="my-4 h-px bg-white/15" />
 
                   <div className="flex items-end justify-between gap-4">
-                    <span className="text-sm font-semibold text-neutral-950">
+                    <span className="text-sm font-semibold text-white">
                       Total
                     </span>
-                    <span className="text-2xl font-semibold tracking-tight text-neutral-950">
+                    <span className="text-3xl font-bold tabular-nums tracking-tight text-white">
                       {money(total)}
                     </span>
                   </div>
 
+                    <p className="mt-2 text-xs text-white/60">IVA incluido · CLP</p>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-xs">
+                    <span className="text-neutral-500">Medio de pago seleccionado</span>
+                    <span className="font-semibold text-neutral-900">{{ CASH: "Efectivo", DEBIT_CARD: "Débito", CREDIT_CARD: "Crédito", MANUAL_BANK_TRANSFER: "Transferencia" }[paymentMethod] || paymentMethod}</span>
+                  </div>
                   <div className="mt-4 grid gap-2">
                     <button
                       type="button"
@@ -6309,7 +6300,7 @@ function ShowroomContent() {
                         cart.length ===
                         0
                       }
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-4 text-xs font-semibold text-neutral-700 transition hover:border-black/25 hover:bg-neutral-50 hover:text-black disabled:cursor-not-allowed disabled:opacity-35"
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-4 text-sm font-semibold text-neutral-700 transition hover:border-black/25 hover:bg-neutral-50 hover:text-black disabled:cursor-not-allowed disabled:opacity-35"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -6341,7 +6332,7 @@ function ShowroomContent() {
                         submitting ||
                         cart.length === 0
                       }
-                      className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-black px-5 text-xs font-semibold text-white shadow-sm transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
+                      className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-black px-5 text-sm font-bold text-white shadow-sm transition disabled:cursor-not-allowed disabled:bg-neutral-300"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -6370,7 +6361,7 @@ function ShowroomContent() {
                 </div>
               </div>
             ) : (
-              <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_430px]">
+              <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
                 <div className="rounded-2xl border border-black/10 bg-white p-4 sm:p-5">
                   <div>
                     <h3 className="text-sm font-semibold text-neutral-950">
@@ -6593,8 +6584,8 @@ function ShowroomContent() {
 
                 <div className="rounded-2xl border border-black/10 bg-white p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-sm font-semibold text-neutral-950">
-                      Resumen de la cotización
+                    <h3 className="flex items-center gap-2 text-base font-semibold text-neutral-950">
+                      <ShowroomCrmIcon name="summary" /> Resumen de la cotización
                     </h3>
                     <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-[9px] font-semibold text-neutral-500">
                       {cart.length} ítem
@@ -6633,7 +6624,7 @@ function ShowroomContent() {
                               key={
                                 item.id
                               }
-                              className="grid grid-cols-[40px_minmax(0,1fr)_36px_auto] items-center gap-2.5"
+                              className="grid grid-cols-[40px_minmax(0,1fr)_36px_auto] items-center gap-2.5 rounded-xl border border-neutral-200 p-3"
                             >
                               <div className="h-10 w-10 overflow-hidden rounded-xl border border-black/5 bg-neutral-100">
                                 {imageUrl ? (
@@ -6691,11 +6682,11 @@ function ShowroomContent() {
 
                   <div className="my-4 h-px bg-black/5" />
 
-                  <div className="flex items-end justify-between gap-4">
-                    <span className="text-sm font-semibold text-neutral-950">
+                  <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-[#171717] p-5 text-white">
+                    <span className="text-sm font-semibold text-white/80">
                       Total referencial
                     </span>
-                    <span className="text-2xl font-semibold tracking-tight text-neutral-950">
+                    <span className="text-3xl font-bold tracking-tight tabular-nums text-white">
                       {money(
                         quotationPreviewTotal
                       )}
@@ -6712,7 +6703,7 @@ function ShowroomContent() {
                       quotationBlocked ||
                       cart.length === 0
                     }
-                    className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-black px-5 text-xs font-semibold text-white shadow-sm transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
+                    className="mt-4 inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-black px-5 text-sm font-bold text-white shadow-sm transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
                   >
                     <svg
                       viewBox="0 0 24 24"
