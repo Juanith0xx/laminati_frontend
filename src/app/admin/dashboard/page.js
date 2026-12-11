@@ -72,23 +72,32 @@ function bucketLabel(value, granularity, long = false) {
   return long ? `${day}/${month}/${year}` : `${day}/${month}`;
 }
 
-function MetricCard({ title, value, meta, tone = "neutral" }) {
-  const accent = {
-    neutral: "bg-neutral-900",
-    online: "bg-[#e45e59]",
-    showroom: "bg-[#6953af]",
-  }[tone];
+function DashboardIcon({ name, className = "h-5 w-5" }) {
+  const paths = {
+    wallet: <><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 9h18M16 13h5v4h-5a2 2 0 0 1 0-4Z"/></>,
+    globe: <><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></>,
+    store: <><path d="M4 10v11h16V10M3 10l2-7h14l2 7M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 21v-7h6v7"/></>,
+    cart: <><path d="M3 3h2l3 12h11l2-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></>,
+    ticket: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9h8M8 13h5M8 16h3"/></>,
+    filters: <><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="18" r="2" fill="white"/></>,
+    refresh: <><path d="M20 7v5h-5M4 17v-5h5M5 9a8 8 0 0 1 15-2M19 15a8 8 0 0 1-15 2"/></>,
+    layers: <><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></>,
+  };
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">{paths[name]}</svg>;
+}
+
+function MetricCard({ title, value, meta, tone = "neutral", icon = "wallet", featured = false, share }) {
+  const color = tone === "online" ? ONLINE_COLOR : tone === "showroom" ? SHOWROOM_COLOR : "#171717";
   return (
-    <div className="rounded-[22px] border border-neutral-200/80 bg-white p-5 shadow-sm sm:p-6">
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500">
-        <span className={`h-2 w-2 rounded-full ${accent}`} />
-        {title}
+    <article className={`min-w-0 rounded-2xl border p-4 ${featured ? "border-neutral-900 bg-neutral-950 text-white" : "border-neutral-200 bg-white text-neutral-950"}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className={`text-[10px] font-semibold uppercase tracking-wider ${featured ? "text-neutral-300" : "text-neutral-600"}`}>{title}</span>
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${featured ? "bg-white/10 text-white" : "bg-neutral-100"}`} style={featured ? undefined : { color }}><DashboardIcon name={icon}/></span>
       </div>
-      <p className="mt-4 break-words text-[27px] font-semibold tracking-tight text-neutral-950 sm:text-[30px]">
-        {value}
-      </p>
-      <p className="mt-1 text-xs leading-5 text-neutral-500">{meta}</p>
-    </div>
+      <p className="mt-3 break-words text-[clamp(1.15rem,1.65vw,1.75rem)] font-bold tracking-tight tabular-nums">{value}</p>
+      <p className={`mt-1 text-xs leading-5 ${featured ? "text-neutral-300" : "text-neutral-600"}`}>{meta}</p>
+      {share != null && <div className="mt-3"><div className="h-1.5 overflow-hidden rounded-full bg-neutral-100"><div className="h-full rounded-full" style={{ width: `${share}%`, backgroundColor: color }}/></div><p className="mt-1 text-[11px] text-neutral-600">{number(share)}% de las ventas</p></div>}
+    </article>
   );
 }
 
@@ -123,6 +132,7 @@ const inputStyle =
 export default function AdminSalesDashboardPage() {
   const router = useRouter();
   const [authLoading, setAuthLoading] = useState(true);
+  const [advanced, setAdvanced] = useState(false);
   const [period, setPeriod] = useState("30d");
   const [channel, setChannel] = useState("ALL");
   const [collection, setCollection] = useState("ALL");
@@ -308,6 +318,8 @@ export default function AdminSalesDashboardPage() {
   const summary = dashboard?.summary;
   const timeline = dashboard?.timeline || [];
   const products = dashboard?.top_products || [];
+  const totalGross = Number(summary?.gross_sales) || 0;
+  const channelShare = (key) => totalGross > 0 ? Math.min(100, Math.max(0, (Number(summary?.channels?.[key]?.gross_sales) || 0) / totalGross * 100)) : 0;
   const hasSales = Number(summary?.orders || 0) > 0;
   const chartData = useMemo(() => timeline.map((row) => ({
     ...row,
@@ -335,15 +347,15 @@ export default function AdminSalesDashboardPage() {
 
   return (
     <main className="min-h-screen px-4 py-8 text-[#171717] sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1600px] space-y-6">
+      <div className="mx-auto max-w-[1600px] space-y-4">
         <header className="overflow-hidden rounded-[28px] border border-neutral-200/80 bg-white shadow-sm">
           <div className="h-1 bg-gradient-to-r from-[#e45e59] via-[#b65d9e] to-[#6953af]" />
-          <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-6 sm:px-8 sm:py-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.23em] text-neutral-400">
                 Laminati · Backoffice
               </p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
+              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
                 Dashboard comercial
               </h1>
               <p className="mt-2 text-sm text-neutral-500">
@@ -354,18 +366,18 @@ export default function AdminSalesDashboardPage() {
               type="button"
               onClick={() => setRevision((value) => value + 1)}
               disabled={loading}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-neutral-200 px-5 text-sm font-semibold transition hover:border-neutral-900 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-neutral-200 px-4 text-sm font-semibold transition hover:border-neutral-900 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <span aria-hidden="true">↻</span>
+              <DashboardIcon name="refresh" className={`h-5 w-5 ${loading ? "animate-spin" : ""}`}/>
               {loading ? "Actualizando…" : "Actualizar datos"}
             </button>
           </div>
         </header>
 
-        <section aria-label="Filtros comerciales" className="rounded-[26px] border border-neutral-200/80 bg-white p-5 shadow-sm sm:p-7">
-          <div className="mb-5 flex items-center justify-between gap-3">
+        <section aria-label="Filtros comerciales" className="rounded-[26px] border border-neutral-200/80 bg-white p-4 sm:p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-semibold text-black">Filtros comerciales</h2>
-            <span className="text-xs text-neutral-400">Zona horaria: Chile</span>
+            <div className="flex items-center gap-3"><span className="text-xs text-neutral-500">Zona horaria: Chile</span><button type="button" aria-expanded={advanced} aria-controls="dashboard-advanced" onClick={() => setAdvanced(v => !v)} className="inline-flex h-11 items-center gap-2 rounded-xl border border-neutral-200 px-3 text-xs font-semibold"><DashboardIcon name="filters"/> Filtros avanzados{collection !== "ALL" || segment !== "ALL" || granularity !== "auto" || top !== 10 ? " · Activos" : ""}</button></div>
           </div>
           <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
             <div>
@@ -377,7 +389,7 @@ export default function AdminSalesDashboardPage() {
                     key={item.value}
                     aria-pressed={period === item.value}
                     onClick={() => onPeriodChange(item.value)}
-                    className={`rounded-full border px-4 py-2.5 text-xs font-semibold transition ${
+                    className={`h-11 rounded-xl border px-3 text-xs font-semibold transition ${
                       period === item.value
                         ? "border-black bg-black text-white"
                         : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-500"
@@ -412,18 +424,21 @@ export default function AdminSalesDashboardPage() {
                     key={item.value}
                     aria-pressed={channel === item.value}
                     onClick={() => onChannelChange(item.value)}
-                    className={`rounded-full border px-4 py-2.5 text-xs font-semibold transition ${
+                    title={item.label}
+                    aria-label={item.label}
+                    className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border text-xs font-semibold transition ${
                       channel === item.value
                         ? "border-black bg-black text-white"
                         : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-500"
                     }`}
                   >
-                    {item.label}
+                    <DashboardIcon name={item.value === "WEB" ? "globe" : item.value === "STORE" ? "store" : "layers"}/>
                   </button>
                 ))}
               </div>
             </div>
           </div>
+          <div id="dashboard-advanced" hidden={!advanced}>
           <div className="mt-5 grid gap-4 border-t border-neutral-100 pt-5 sm:grid-cols-2 xl:grid-cols-3">
             <label className="block text-xs font-medium text-neutral-600">
               Colección de productos
@@ -501,12 +516,13 @@ export default function AdminSalesDashboardPage() {
               Los filtros se aplican a todos los gráficos. En rango personalizado, presiona «Aplicar rango».
             </div>
           </div>
+          </div>
         </section>
 
         {error && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
             <span>{error}</span>
-            <button type="button" onClick={() => setRevision((value) => value + 1)} className="rounded-lg border border-red-300 px-3 py-2 font-semibold hover:bg-red-100">
+            <button type="button" onClick={() => setRevision((value) => value + 1)} className="h-11 rounded-xl border border-red-300 px-3 font-semibold hover:bg-red-100">
               Reintentar
             </button>
           </div>
@@ -537,14 +553,15 @@ export default function AdminSalesDashboardPage() {
               </div>
             )}
 
-            <section aria-label="Indicadores principales" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-              <MetricCard title="Ventas totales" value={money(summary.gross_sales)} meta={hasProductFilter ? "Importe bruto asignado a productos filtrados" : "Facturación bruta pagada"} />
-              <MetricCard title="Online" value={money(summary.channels?.WEB?.gross_sales)} meta={`${number(summary.channels?.WEB?.orders)} pedidos pagados`} tone="online" />
-              <MetricCard title="Showroom" value={money(summary.channels?.STORE?.gross_sales)} meta={`${number(summary.channels?.STORE?.orders)} ventas pagadas`} tone="showroom" />
-              <MetricCard title="Operaciones" value={number(summary.orders)} meta={hasProductFilter ? "Pedidos con productos del filtro" : "Pedidos pagados en el período"} />
-              <MetricCard title="Ticket promedio" value={money(summary.average_order_value)} meta={hasProductFilter ? "Importe filtrado por pedido incluido" : "Venta bruta por operación"} />
+            <section aria-label="Indicadores principales" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+              <MetricCard title="Ventas totales" featured icon="wallet" value={money(summary.gross_sales)} meta={hasProductFilter ? "Importe bruto asignado a productos filtrados" : "Facturación bruta pagada"} />
+              <MetricCard title="Online" value={money(summary.channels?.WEB?.gross_sales)} meta={`${number(summary.channels?.WEB?.orders)} pedidos pagados`} tone="online" icon="globe" share={channelShare("WEB")} />
+              <MetricCard title="Showroom" value={money(summary.channels?.STORE?.gross_sales)} meta={`${number(summary.channels?.STORE?.orders)} ventas pagadas`} tone="showroom" icon="store" share={channelShare("STORE")} />
+              <MetricCard title="Operaciones" icon="cart" value={number(summary.orders)} meta={hasProductFilter ? "Pedidos con productos del filtro" : "Pedidos pagados en el período"} />
+              <MetricCard title="Ticket promedio" icon="ticket" value={money(summary.average_order_value)} meta={hasProductFilter ? "Importe filtrado por pedido incluido" : "Venta bruta por operación"} />
             </section>
 
+            <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <section aria-label="Evolución de ventas" className="overflow-hidden rounded-[26px] border border-neutral-200/80 bg-white shadow-sm">
               <CardHeader
                 eyebrow="01 · Ventas por canal"
@@ -556,7 +573,7 @@ export default function AdminSalesDashboardPage() {
                 {!hasSales ? (
                   <EmptyChart text="No se registran ventas pagadas para este canal y período." />
                 ) : (
-                  <div className="h-[330px] w-full sm:h-[390px]" aria-label="Gráfico de líneas de ventas Online y Showroom">
+                  <div className="h-[280px] w-full sm:h-[320px]" aria-label="Gráfico de líneas de ventas Online y Showroom">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={chartData} margin={{ top: 12, right: 12, left: 0, bottom: 5 }}>
                         <CartesianGrid stroke="#eeeae6" strokeDasharray="3 5" vertical={false} />
@@ -576,6 +593,17 @@ export default function AdminSalesDashboardPage() {
                 )}
               </div>
             </section>
+
+            <section aria-label="Distribución de ventas" className="min-w-0 rounded-[26px] border border-neutral-200 bg-white">
+              <CardHeader eyebrow="Canales" title="Participación comercial" description="Importes brutos por canal en el período seleccionado."/>
+              <div className="space-y-5 p-5">
+                <div className="mx-auto flex h-44 w-44 items-center justify-center rounded-full" style={{ background: totalGross > 0 ? `conic-gradient(${ONLINE_COLOR} 0% ${channelShare("WEB")}%, ${SHOWROOM_COLOR} ${channelShare("WEB")}% ${Math.min(100, channelShare("WEB") + channelShare("STORE"))}%, #e5e5e5 0)` : "#e5e5e5" }} aria-hidden="true">
+                  <div className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-white"><span className="text-2xl font-bold tabular-nums">{number(summary.orders)}</span><span className="text-xs text-neutral-500">Operaciones</span></div>
+                </div>
+                {CHANNELS.filter(item => item.value !== "ALL").map(item => <div key={item.value} className="flex items-center gap-3 border-b border-neutral-100 pb-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-50" style={{color: item.value === "WEB" ? ONLINE_COLOR : SHOWROOM_COLOR}}><DashboardIcon name={item.value === "WEB" ? "globe" : "store"}/></span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{item.label}</p><p className="break-words text-xs text-neutral-600">{money(summary.channels?.[item.value]?.gross_sales)}</p></div><span className="text-sm font-semibold tabular-nums">{number(channelShare(item.value))}%</span></div>)}
+              </div>
+            </section>
+            </div>
 
             <section aria-label="Productos más vendidos" className="overflow-hidden rounded-[26px] border border-neutral-200/80 bg-white shadow-sm">
               <CardHeader
@@ -606,32 +634,15 @@ export default function AdminSalesDashboardPage() {
                 )}
               </div>
               {products.length > 0 && (
-                <div className="overflow-x-auto border-t border-neutral-100">
-                  <table className="w-full min-w-[650px] text-left text-sm">
-                    <thead className="bg-[#faf9f7] text-[10px] uppercase tracking-wider text-neutral-500">
-                      <tr>
-                        <th scope="col" className="px-5 py-4 font-semibold sm:px-7"># / Producto</th>
-                        <th scope="col" className="px-4 py-4 font-semibold">SKU</th>
-                        <th scope="col" className="px-4 py-4 text-right font-semibold">Unidades</th>
-                        <th scope="col" className="px-4 py-4 text-right font-semibold">Pedidos</th>
-                        <th scope="col" className="px-5 py-4 text-right font-semibold sm:px-7">Venta bruta</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-neutral-100">
-                      {products.map((product, index) => (
-                        <tr key={`${product.sku}-${index}`} className="hover:bg-neutral-50">
-                          <td className="px-5 py-4 sm:px-7">
-                            <span className="mr-3 text-xs font-semibold text-neutral-400">{String(index + 1).padStart(2, "0")}</span>
-                            <span className="font-medium text-neutral-900">{product.product_name || "Producto sin nombre"}</span>
-                          </td>
-                          <td className="px-4 py-4"><span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-semibold">{product.sku}</span></td>
-                          <td className="px-4 py-4 text-right font-semibold">{number(product.units_sold)}</td>
-                          <td className="px-4 py-4 text-right">{number(product.orders)}</td>
-                          <td className="px-5 py-4 text-right font-semibold sm:px-7">{money(product.gross_sales)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="space-y-2 border-t border-neutral-100 p-4 sm:p-5">
+                  {products.map((product, index) => (
+                    <article key={`${product.sku}-${index}`} className="grid min-w-0 gap-3 rounded-xl border border-neutral-200 p-3 sm:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] sm:items-center">
+                      <div className="flex min-w-0 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-sm font-semibold tabular-nums">{String(index + 1).padStart(2, "0")}</span><div className="min-w-0"><p className="break-words text-sm font-semibold">{product.product_name || "Producto sin nombre"}</p><p className="break-words text-xs text-neutral-600">SKU {product.sku}</p></div></div>
+                      <div><p className="text-[10px] uppercase tracking-wide text-neutral-500">Unidades</p><p className="font-semibold tabular-nums">{number(product.units_sold)}</p></div>
+                      <div><p className="text-[10px] uppercase tracking-wide text-neutral-500">Pedidos</p><p className="font-semibold tabular-nums">{number(product.orders)}</p></div>
+                      <div><p className="text-[10px] uppercase tracking-wide text-neutral-500">Venta bruta</p><p className="break-words font-semibold tabular-nums">{money(product.gross_sales)}</p></div>
+                    </article>
+                  ))}
                 </div>
               )}
             </section>
@@ -640,8 +651,8 @@ export default function AdminSalesDashboardPage() {
               <p className="font-semibold text-neutral-800">Sobre estas cifras</p>
               <p>Se consideran órdenes pagadas WEB y STORE por fecha de confirmación en America/Santiago. Los importes son brutos con IVA; no representan utilidad ni ingresos contables netos. Las cotizaciones no se suman. Los reembolsos parciales requieren conciliación independiente. Al filtrar productos, el importe de cada pedido se prorratea según sus líneas. Las clasificaciones se obtienen del catálogo actual, no de una foto histórica al momento de la venta.</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link href="/admin/showroom" className="rounded-full border border-neutral-200 px-4 py-2 font-semibold text-black hover:bg-neutral-50">Ir a Showroom →</Link>
-                <Link href="/admin/pagos" className="rounded-full border border-neutral-200 px-4 py-2 font-semibold text-black hover:bg-neutral-50">Revisar pagos →</Link>
+                <Link href="/admin/showroom" className="inline-flex h-11 items-center rounded-xl border border-neutral-200 px-4 font-semibold text-black hover:bg-neutral-50">Ir a Showroom →</Link>
+                <Link href="/admin/pagos" className="inline-flex h-11 items-center rounded-xl border border-neutral-200 px-4 font-semibold text-black hover:bg-neutral-50">Revisar pagos →</Link>
               </div>
             </aside>
           </>
