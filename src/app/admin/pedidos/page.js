@@ -28,6 +28,23 @@ const human = (value) => ({
   READY_FOR_PICKUP: "Listo para retiro", DELIVERED: "Entregado",
 })[value] || value || "—";
 function Pill({ value, type = "status" }) {
+  if (type === "channel") {
+    const channel = value === "WEB"
+      ? { label: "Online", icon: "globe" }
+      : value === "STORE"
+        ? { label: "Showroom", icon: "store" }
+        : { label: value || "Sin canal", icon: "unknown" };
+    return (
+      <span
+        role="img"
+        aria-label={channel.label}
+        title={channel.label}
+        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 text-violet-700"
+      >
+        <Icon name={channel.icon} className="h-5 w-5" />
+      </span>
+    );
+  }
   const good = value === "PAID" || value === "COMPLETED" || value === "DELIVERED";
   const bad = value === "CANCELLED" || value === "FAILED" || value === "REFUNDED";
   const color = good ? "border-emerald-200 bg-emerald-50 text-emerald-700"
@@ -40,6 +57,60 @@ function Field({ label, children }) {
   return <label className="block min-w-0"><span className="mb-1.5 block text-xs font-semibold text-neutral-600">{label}</span>{children}</label>;
 }
 const controlClass = "h-11 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm text-neutral-900 outline-none transition focus:border-neutral-900";
+
+function Icon({ name, className = "h-5 w-5" }) {
+  const paths = {
+    eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
+    refresh: <><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 4v7h-7"/></>,
+    dashboard: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
+    bag: <><path d="M5 7h14l2 14H3L5 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></>,
+    wallet: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M21 10h-6a2 2 0 0 0 0 4h6"/></>,
+    package: <><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Z M3 8l9 5 9-5 M12 13v8 M7.5 5.5l9 5"/></>,
+    check: <><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></>,
+    search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
+    filter: <><path d="M4 6h16M7 12h10M10 18h4"/></>,
+    globe: <><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></>,
+    store: <><path d="M3 10l2-6h14l2 6v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0v-2ZM5 15v5h14v-5M10 20v-4h4v4"/><path d="M3 10h18"/></>,
+    unknown: <><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17h.01"/></>,
+  };
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>{paths[name]}</svg>;
+}
+
+function SummaryCard({ label, value, detail, icon }) {
+  return (
+    <article className="min-w-0 rounded-[22px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)]">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-medium text-neutral-500">{label}</p>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-50 text-neutral-600"><Icon name={icon} /></span>
+      </div>
+      <p className="mt-3 break-words text-2xl font-semibold tracking-tight tabular-nums text-black">{value}</p>
+      <p className="mt-1 text-xs text-neutral-500">{detail}</p>
+    </article>
+  );
+}
+
+function OrderCard({ order }) {
+  const skus = Array.isArray(order.product_skus) ? order.product_skus : [];
+  const labelClass = "mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500";
+  return (
+    <article className="rounded-[24px] border border-black/10 bg-white p-5 transition-colors hover:border-black/20 sm:p-6">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-[1.35fr_1fr_.8fr_1fr_1fr]">
+        <div className="min-w-0">
+          <p className="break-words text-sm font-semibold text-black">{order.order_number}</p>
+          <p className="mt-1 text-xs text-neutral-500">{dateTime(order.created_at)}</p>
+          <div className="mt-2 flex flex-wrap gap-1">{skus.map((sku, index) => <span key={`${sku}-${index}`} className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] font-semibold">{sku}</span>)}</div>
+        </div>
+        <div className="min-w-0"><p className={labelClass}>Cliente</p><p className="break-words text-sm font-medium">{order.customer_name || "—"}</p><p className="mt-1 text-xs text-neutral-500">{order.customer_rut || "Sin RUT"}</p></div>
+        <div className="min-w-0"><p className={labelClass}>Canal</p><Pill value={order.source} type="channel" /></div>
+        <div className="min-w-0"><p className={labelClass}>Total pedido</p><p className="break-words text-xl font-semibold tracking-tight tabular-nums">{money(order.total)}</p></div>
+        <div className="min-w-0 space-y-3"><div><p className={labelClass}>Estado del pago</p><Pill value={order.payment_status} /></div><div><p className={labelClass}>Preparación</p><Pill value={order.fulfillment_status} /></div><div><p className={labelClass}>Estado del pedido</p><Pill value={order.status} /></div></div>
+      </div>
+      <div className="mt-5 flex justify-end border-t border-neutral-100 pt-4">
+        <Link href={`/admin/pedidos/${order.id}`} title="Ver detalle" aria-label={`Ver detalle del pedido ${order.order_number}`} className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-black !text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2"><Icon name="eye" /></Link>
+      </div>
+    </article>
+  );
+}
 
 export default function AdminPedidosPage() {
   const [form, setForm] = useState(EMPTY);
@@ -79,6 +150,13 @@ export default function AdminPedidosPage() {
   const pagination = result?.pagination;
   const orders = Array.isArray(result?.orders) ? result.orders : [];
 
+  const metricsReady = !loading && !error && result !== null;
+  const paidTotal = orders.filter((order) => order.payment_status === "PAID").reduce((sum, order) => sum + (Number(order.total) || 0), 0);
+  const preparing = orders.filter((order) => order.fulfillment_status === "PREPARING").length;
+  const delivered = orders.filter((order) => order.fulfillment_status === "DELIVERED").length;
+  const totalOrders = pagination?.total;
+  const metric = (value) => metricsReady ? value : "—";
+
   return (
     <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-6 text-neutral-950 sm:px-6 lg:px-8">
       <div className="space-y-5">
@@ -91,16 +169,23 @@ export default function AdminPedidosPage() {
               <p className="mt-1 text-sm text-neutral-500">Pedidos online y del Showroom · búsqueda por número, cliente o SKU.</p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Link href="/admin/dashboard" className="inline-flex h-11 items-center justify-center rounded-full border border-black/10 px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50">Dashboard</Link>
-              <button type="button" onClick={() => setReload((n) => n + 1)} disabled={loading} className="h-11 rounded-full bg-black px-5 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-50">Actualizar</button>
+              <Link href="/admin/dashboard" title="Dashboard" aria-label="Dashboard" className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-black/10 text-neutral-700 transition hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-black/30"><Icon name="dashboard" /></Link>
+              <button type="button" onClick={() => setReload((n) => n + 1)} disabled={loading} title="Actualizar pedidos" aria-label="Actualizar pedidos" className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-black text-white transition hover:bg-neutral-800 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-black/30"><Icon name="refresh" /></button>
             </div>
           </div>
         </header>
 
+        <section aria-label="Resumen de pedidos" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <SummaryCard label="Total pedidos" value={metric(totalOrders ?? "—")} detail="Total según filtros aplicados" icon="bag" />
+          <SummaryCard label="Ventas pagadas" value={metric(money(paidTotal))} detail="Pedidos pagados de esta página" icon="wallet" />
+          <SummaryCard label="En preparación" value={metric(preparing)} detail="Pedidos de esta página" icon="package" />
+          <SummaryCard label="Entregados" value={metric(delivered)} detail="Pedidos de esta página" icon="check" />
+        </section>
+
         <form onSubmit={submit} className="rounded-[26px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:p-6">
-          <h2 className="mb-5 text-base font-semibold">Buscar y filtrar</h2>
+          <div className="mb-4 flex items-center justify-between"><h2 className="text-base font-semibold">Buscar y filtrar</h2><Icon name="filter" className="h-5 w-5 text-neutral-500" /></div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="sm:col-span-2"><Field label="Número, cliente, RUT o código de laminado"><input value={form.search} onChange={(e) => setField("search", e.target.value)} maxLength={120} placeholder="Ej. LMT-..., 668R, Apple Tree..." className={controlClass} /></Field></div>
+            <div className="sm:col-span-2"><Field label="Número, cliente, RUT o código de laminado"><div className="relative"><span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-neutral-400"><Icon name="search" className="h-4 w-4" /></span><input value={form.search} onChange={(e) => setField("search", e.target.value)} maxLength={120} placeholder="Ej. LMT-..., 668R, Apple Tree..." className={`${controlClass} pl-10`} /></div></Field></div>
             <Field label="Canal"><select value={form.source} onChange={(e) => setField("source", e.target.value)} className={controlClass}>{OPTIONS.source.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></Field>
             <Field label="Estado del pedido"><select value={form.status} onChange={(e) => setField("status", e.target.value)} className={controlClass}>{OPTIONS.status.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></Field>
             <Field label="Estado del pago"><select value={form.payment_status} onChange={(e) => setField("payment_status", e.target.value)} className={controlClass}>{OPTIONS.payment_status.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></Field>
@@ -115,8 +200,8 @@ export default function AdminPedidosPage() {
           </div>
         </form>
 
-        <section className="overflow-hidden rounded-[26px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.04)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 px-5 py-5 sm:px-7">
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-2">
             <h2 className="text-lg font-semibold">Pedidos registrados</h2>
             <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-600">{loading ? "Consultando..." : `${pagination?.total ?? 0} resultados`}</span>
           </div>
@@ -124,26 +209,8 @@ export default function AdminPedidosPage() {
           {loading && <p role="status" className="p-10 text-center text-sm text-neutral-500">Cargando pedidos...</p>}
           {!loading && !error && orders.length === 0 && <p className="p-10 text-center text-sm text-neutral-500">No se encontraron pedidos con estos filtros.</p>}
           {!loading && !error && orders.length > 0 && <>
-            <div className="hidden overflow-x-auto lg:block"><table className="w-full text-left text-sm">
-              <thead className="bg-neutral-50 text-[11px] uppercase tracking-wider text-neutral-500"><tr><th className="px-6 py-4">Pedido / laminados</th><th className="px-4 py-4">Cliente</th><th className="px-4 py-4">Canal</th><th className="px-4 py-4">Pago</th><th className="px-4 py-4">Preparación</th><th className="px-4 py-4 text-right">Total</th><th className="px-6 py-4 text-right">Acción</th></tr></thead>
-              <tbody className="divide-y divide-neutral-100">{orders.map((order) => <tr key={order.id} className="hover:bg-neutral-50/70">
-                <td className="px-6 py-4"><p className="font-semibold">{order.order_number}</p><p className="mt-1 text-xs text-neutral-400">{dateTime(order.created_at)}</p><div className="mt-2 flex max-w-[260px] flex-wrap gap-1">{(order.product_skus || []).slice(0, 3).map((sku) => <span key={sku} className="rounded-full border border-neutral-200 px-2 py-0.5 text-[11px] font-semibold">{sku}</span>)}{(order.product_skus || []).length > 3 && <span className="text-xs text-neutral-500">+{order.product_skus.length - 3}</span>}</div></td>
-                <td className="px-4 py-4"><p className="max-w-[180px] truncate font-medium">{order.customer_name}</p><p className="text-xs text-neutral-400">{order.customer_rut || "Sin RUT"}</p></td>
-                <td className="px-4 py-4"><Pill value={order.source} type="channel" /></td>
-                <td className="px-4 py-4"><Pill value={order.payment_status} /></td>
-                <td className="px-4 py-4"><Pill value={order.fulfillment_status} /></td>
-                <td className="px-4 py-4 text-right font-semibold tabular-nums">{money(order.total)}</td>
-                <td className="px-6 py-4 text-right"><Link href={`/admin/pedidos/${order.id}`} className="inline-flex items-center justify-center rounded-xl border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold !text-black transition-colors hover:border-black hover:bg-black hover:!text-white focus-visible:border-black focus-visible:bg-black focus-visible:!text-white">Ver detalle</Link></td>
-              </tr>)}</tbody>
-            </table></div>
-            <div className="divide-y divide-neutral-100 lg:hidden">{orders.map((order) => <article key={order.id} className="space-y-3 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold">{order.order_number}</p><Pill value={order.source} type="channel" /></div>
-              <p className="text-sm text-neutral-600">{order.customer_name} · {dateTime(order.created_at)}</p>
-              <div className="flex flex-wrap gap-1">{(order.product_skus || []).map((sku) => <span key={sku} className="rounded-full border border-neutral-200 px-2 py-0.5 text-xs font-semibold">{sku}</span>)}</div>
-              <div className="flex flex-wrap gap-2"><Pill value={order.payment_status} /><Pill value={order.fulfillment_status} /></div>
-              <div className="flex items-center justify-between gap-3"><span className="font-semibold">{money(order.total)}</span><Link href={`/admin/pedidos/${order.id}`} className="rounded-xl bg-black px-4 py-2 text-xs font-semibold text-white">Ver detalle</Link></div>
-            </article>)}</div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 px-5 py-4 sm:px-7">
+            <div className="space-y-3">{orders.map((order) => <OrderCard key={order.id} order={order} />)}</div>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-black/5 bg-white px-5 py-4 sm:px-7">
               <span className="text-xs text-neutral-500">Página {pagination?.page ?? 1} de {pagination?.total_pages ?? 1}</span>
               <div className="flex gap-2"><button type="button" disabled={!pagination?.has_previous_page} onClick={() => setApplied((current) => ({ ...current, page: current.page - 1 }))} className="h-10 rounded-xl border border-neutral-200 px-4 text-sm disabled:opacity-40">Anterior</button><button type="button" disabled={!pagination?.has_next_page} onClick={() => setApplied((current) => ({ ...current, page: current.page + 1 }))} className="h-10 rounded-xl border border-neutral-200 px-4 text-sm disabled:opacity-40">Siguiente</button></div>
             </div>
