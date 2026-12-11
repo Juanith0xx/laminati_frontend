@@ -315,6 +315,7 @@ function Card({ project, selected, onSelect }) {
         </span>
       </div>
 
+      {project.stage === "LOST" && <div className="mt-3 rounded-xl border border-red-100 bg-red-50 p-3 text-xs text-red-800"><p className="font-semibold">Motivo de pérdida</p><p className="mt-1 break-words">{project.lost_reason||"Sin motivo registrado"}</p><p className="mt-1 line-clamp-3 break-words">{project.lost_observation||"Sin observación"}</p></div>}
       <div className="mt-4 border-t border-neutral-100 pt-3">
         <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Próxima acción</p><p className="break-words text-xs font-medium text-neutral-700">
           {project.next_followup_title || project.next_action || "Sin próxima acción"}
@@ -477,6 +478,7 @@ function Detail({
           </div>
         ) : null}
 
+        {management?.stage === "LOST" && <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-xs text-red-800"><p className="font-semibold">Motivo de pérdida</p><p className="mt-1 break-words">{management.lost_reason||"Sin motivo registrado"}</p><p className="mt-2 whitespace-pre-wrap break-words">{management.lost_observation||"Sin observación"}</p><p className="mt-2">Fecha de pérdida: {fmtDateTime(management.lost_at)}</p><button type="button" onClick={()=>update({stage:"LOST"})} className="mt-3 h-11 rounded-xl border border-red-200 bg-white px-3 font-semibold">Editar motivo y observación</button></div>}
         <div className="mt-5 grid gap-3">
           <label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
             Etapa comercial
@@ -641,6 +643,12 @@ export default function ProjectBoardPage() {
   const [search,setSearch]=useState("");
   const [priority,setPriority]=useState("ALL");
   const [assigned,setAssigned]=useState("ALL");
+  const [from,setFrom]=useState("");
+  const [to,setTo]=useState("");
+  const [loss,setLoss]=useState(null);
+  const [lossSaving,setLossSaving]=useState(false);
+  const [lossError,setLossError]=useState("");
+  const openLoss=(id,data={})=>{setLossError("");setLoss({id,reason:data.lost_reason||"",observation:data.lost_observation||"",number:data.quote_number||""});};
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
   const [month,setMonth]=useState(()=>{
@@ -651,8 +659,10 @@ export default function ProjectBoardPage() {
 
   const loadBoard=useCallback(async()=>{
     try{
+      if(from && to && from>to){setError("La fecha Desde debe ser anterior o igual a Hasta.");return;}
       setLoading(true); setError("");
       const response=await getProjectBoard({
+        from:from||undefined, to:to||undefined,
         search:clean(search)||undefined,
         priority:priority==="ALL"?undefined:priority,
         assigned_to:assigned==="ALL"?undefined:assigned,
@@ -661,7 +671,7 @@ export default function ProjectBoardPage() {
       setSummary(response?.summary||{});
     }catch(e){setError(e?.message||"No fue posible cargar el Board.");}
     finally{setLoading(false);}
-  },[search,priority,assigned]);
+  },[search,priority,assigned,from,to]);
 
   const loadDetail=useCallback(async(id)=>{
     if(!id){setDetail(null);return;}
@@ -715,6 +725,7 @@ export default function ProjectBoardPage() {
 
   const updateSelected=async(payload)=>{
     if(!selectedId)return;
+    if(payload.stage==="LOST"){openLoss(selectedId,{...detail?.management,quote_number:detail?.quotation?.quote_number});return;}
     try{await updateProjectBoard(selectedId,payload);await refresh();}
     catch(e){setError(e?.message||"No fue posible actualizar la cotización.");}
   };
@@ -723,6 +734,7 @@ export default function ProjectBoardPage() {
     event.preventDefault();
     const id=event.dataTransfer.getData("text/project-id");
     if(!id)return;
+    if(stage==="LOST"){openLoss(id,projects.find(p=>p.id===id));return;}
     try{
       await updateProjectBoard(id,{stage});
       setSelectedId(id);
@@ -730,8 +742,30 @@ export default function ProjectBoardPage() {
     }catch(e){setError(e?.message||"No fue posible mover la cotización.");}
   };
 
+  useEffect(()=>{
+    const dialog=document.getElementById("board-loss-dialog");
+    if(loss && dialog && !dialog.open)dialog.showModal();
+    if(!loss && dialog?.open)dialog.close();
+  },[loss]);
+  const saveLoss=async()=>{
+    if(!loss||lossSaving||!loss.reason.trim()||!loss.observation.trim())return;
+    setLossSaving(true);setLossError("");
+    try{await updateProjectBoard(loss.id,{stage:"LOST",lost_reason:loss.reason.trim(),lost_observation:loss.observation.trim()});setSelectedId(loss.id);setLoss(null);await refresh();}
+    catch(e){setLossError(e?.message||"No fue posible guardar la pérdida.");}
+    finally{setLossSaving(false);}
+  };
   return (
     <div className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <dialog id="board-loss-dialog" aria-labelledby="board-loss-title" onCancel={e=>{e.preventDefault();if(!lossSaving)setLoss(null);}} className="m-auto w-[calc(100%-2rem)] max-w-xl rounded-2xl border border-neutral-200 bg-white p-0 shadow-2xl backdrop:bg-black/50">
+        {loss && <form onSubmit={e=>{e.preventDefault();saveLoss();}} className="max-h-[85vh] overflow-y-auto p-6">
+          <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-red-600">Cierre comercial</p><h2 id="board-loss-title" className="mt-1 text-xl font-semibold">Motivo de pérdida</h2><p className="text-xs text-neutral-500">{loss.number}</p></div><button type="button" disabled={lossSaving} onClick={()=>setLoss(null)} aria-label="Cerrar" className="h-11 w-11 rounded-xl border border-neutral-200">×</button></div>
+          <label className="mt-5 block text-sm font-medium">Motivo obligatorio<select required value={loss.reason} onChange={e=>setLoss(v=>({...v,reason:e.target.value}))} className="mt-2 h-11 w-full rounded-xl border border-neutral-200 px-3"><option value="">Seleccionar motivo</option>{[...new Set(["Precio superior a la competencia","Cliente eligió otro proveedor","Plazo de entrega","Falta de disponibilidad de material","Proyecto cancelado","Proyecto postergado","Cliente no respondió","Especificaciones técnicas","Otro motivo",loss.reason].filter(Boolean))].map(r=><option key={r} value={r}>{r}</option>)}</select></label>
+          <label className="mt-4 block text-sm font-medium">Observación comercial obligatoria<textarea required maxLength={1000} rows={5} value={loss.observation} onChange={e=>setLoss(v=>({...v,observation:e.target.value}))} className="mt-2 w-full rounded-xl border border-neutral-200 p-3" placeholder="Describe por qué se perdió la cotización..."/></label>
+          <p className="text-right text-xs text-neutral-500">{loss.observation.length}/1000</p>
+          {lossError && <p role="alert" className="mt-3 text-sm text-red-700">{lossError}</p>}
+          <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-neutral-100 pt-4"><button type="button" disabled={lossSaving} onClick={()=>setLoss(null)} className="h-11 rounded-xl border border-neutral-200 px-4">Cancelar</button><button type="submit" disabled={lossSaving||!loss.reason.trim()||!loss.observation.trim()} className="h-11 rounded-xl bg-red-600 px-4 font-semibold text-white disabled:opacity-40">{lossSaving?"Guardando...":"Confirmar pérdida"}</button></div>
+        </form>}
+      </dialog>
       <div className="mx-auto max-w-[1700px]">
         <section className="relative overflow-hidden rounded-[1.75rem] border border-black/5 bg-white px-6 py-7 shadow-sm sm:px-8"><div aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
           <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
@@ -752,10 +786,12 @@ export default function ProjectBoardPage() {
           {error ? <div className="mt-5 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</div> : null}
         </section>
 
-        <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
           <Summary icon="folder" label="Cotizaciones activas" value={Number(summary.active_quotations ?? summary.active_projects ?? 0)} helper="Cotizaciones en proceso comercial" />
           <Summary icon="review" label="En revisión / negociación" value={Number(summary.in_review||0)} helper="Cotizaciones que requieren seguimiento" />
           <Summary icon="trophy" label="Ganadas" value={Number(summary.won_quotations ?? summary.won_projects ?? 0)} helper="Cotizaciones cerradas con éxito" />
+          <Summary icon="folder" label="Perdidas" value={Number(summary.lost_quotations||0)} helper="Oportunidades cerradas sin venta" />
+          <Summary icon="wallet" label="Monto perdido" value={money.format(Number(summary.total_lost||0))} helper="Monto cotizado, no ingreso efectivo" />
           <Summary icon="wallet" label="Monto total cotizado" value={money.format(Number(summary.total_quoted||0))} helper="Suma de cotizaciones según filtros" />
         </section>
 
@@ -774,8 +810,13 @@ export default function ProjectBoardPage() {
               <option value="ALL">Todos los responsables</option>
               {users.map((u)=><option key={u.id} value={u.id}>{`${u.first_name||""} ${u.last_name||""}`.trim()||u.email}</option>)}
             </select>
-            <button type="button" onClick={()=>{setSearch("");setPriority("ALL");setAssigned("ALL");}}
+            <button type="button" onClick={()=>{setSearch("");setPriority("ALL");setAssigned("ALL");setFrom("");setTo("");}}
               className="h-11 rounded-xl border border-neutral-200 px-4 text-sm font-medium">Limpiar</button>
+          </div>
+          <div className="mt-3 grid gap-3 border-t border-neutral-100 pt-3 sm:grid-cols-2 lg:grid-cols-3">
+            <label className="text-xs font-medium text-neutral-600">Desde · fecha de creación<input type="date" value={from} max={to||undefined} onChange={e=>setFrom(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-neutral-200 px-3 text-sm"/></label>
+            <label className="text-xs font-medium text-neutral-600">Hasta · fecha de creación<input type="date" value={to} min={from||undefined} onChange={e=>setTo(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-neutral-200 px-3 text-sm"/></label>
+            <p className="self-end pb-2 text-xs text-neutral-500">Fechas inclusivas · horario de Chile</p>
           </div>
         </section>
 
