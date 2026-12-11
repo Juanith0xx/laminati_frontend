@@ -4779,7 +4779,8 @@ function ShowroomContent() {
                 : "hidden"
             }
           >
-          <section className="rounded-[22px] border border-neutral-200 bg-white p-5 shadow-sm sm:p-6 lg:p-7">
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <section className="min-w-0 rounded-[22px] border border-neutral-200 bg-white p-5 shadow-sm sm:p-6 lg:p-7">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-900">
@@ -4816,8 +4817,9 @@ function ShowroomContent() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Ej. 668, Apple Tree, 1678M..."
-                className="h-12 w-full rounded-2xl border border-black/10 bg-white pl-11 pr-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-black"
+                className="h-12 w-full rounded-2xl border border-black/10 bg-white pl-11 pr-12 text-sm outline-none transition placeholder:text-neutral-400 focus:border-black"
               />
+              {query && <button type="button" onClick={() => setQuery("")} aria-label="Limpiar búsqueda" title="Limpiar búsqueda" className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-neutral-500 hover:bg-neutral-100"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-4 w-4" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>}
             </div>
 
             {catalogError && (
@@ -4826,7 +4828,7 @@ function ShowroomContent() {
               </div>
             )}
 
-            <div className="mt-4 rounded-2xl border border-neutral-200 bg-[#faf9f7] p-2 sm:p-3">
+            <div className="mt-5 space-y-3">
               {loadingProducts ? (
                 <div className="p-8 text-center text-sm text-neutral-500">
                   Cargando catálogo POS...
@@ -4837,35 +4839,7 @@ function ShowroomContent() {
                 </div>
               ) : (
                 <>
-                  {/* =========================================
-                      VISTA HORIZONTAL · ESCRITORIO
-                     ========================================= */}
-                  <div className="hidden overflow-x-auto lg:block">
-                    <div className="min-w-[1120px] space-y-2">
-                      <div className="grid grid-cols-[72px_112px_minmax(260px,1fr)_120px_140px_150px_132px] items-center gap-4 rounded-xl bg-neutral-100 px-4 py-3">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
-                          Imagen
-                        </p>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
-                          SKU
-                        </p>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
-                          Producto / servicio
-                        </p>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
-                          Stock
-                        </p>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
-                          Precio
-                        </p>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
-                          IVA
-                        </p>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
-                          Acción
-                        </p>
-                      </div>
-
+                  <div className="space-y-3">
                       {products.map((product) => {
                         const inCart = cart.find(
                           (item) => item.id === product.id
@@ -4951,9 +4925,9 @@ function ShowroomContent() {
                         return (
                           <article
                             key={product.id}
-                            className="group grid grid-cols-[72px_112px_minmax(260px,1fr)_120px_140px_150px_132px] items-center gap-4 rounded-xl border border-neutral-200 bg-white px-4 py-4 transition hover:border-neutral-400"
+                            className="group grid grid-cols-[64px_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-neutral-200 bg-white p-4 transition hover:border-neutral-400 sm:grid-cols-[88px_minmax(0,1fr)_auto]"
                           >
-                            <div className="h-12 w-[72px] overflow-hidden rounded-lg border border-black/5 bg-white">
+                            <div className="row-span-2 h-16 w-16 overflow-hidden rounded-xl sm:h-[88px] sm:w-[88px] border border-black/5 bg-white">
                               {imageUrl ? (
                                 <img
                                   src={imageUrl}
@@ -4969,16 +4943,11 @@ function ShowroomContent() {
                             </div>
 
                             <div className="min-w-0">
-                              <p className="truncate text-xs font-medium text-neutral-500">
-                                {product.sku}
-                              </p>
-                            </div>
-
-                            <div className="min-w-0">
-                              <h3 className="truncate text-sm font-semibold text-neutral-900">
+                              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">{product.sku}</p>
+                              <h3 className="break-words text-sm font-semibold text-neutral-900">
                                 {product.name}
                               </h3>
-                              <p className="mt-0.5 truncate text-[11px] text-neutral-400">
+                              <p className="mt-1 text-[11px] text-neutral-400">
                                 {isFexShipping
                                   ? "Servicio de despacho externo."
                                   : "Producto de catálogo · Bodega principal"}
@@ -4987,14 +4956,15 @@ function ShowroomContent() {
 
                             <div>
                               <span
-                                className={`inline-flex max-w-full rounded-full px-2.5 py-1 text-[11px] font-medium shadow-sm ${
+                                className={`inline-flex items-center gap-1 max-w-full rounded-full px-2.5 py-1 text-[11px] font-medium shadow-sm ${
                                   isFexShipping
                                     ? "bg-sky-50 text-sky-700"
                                     : available > 0
-                                      ? "bg-white text-neutral-600"
+                                      ? "bg-emerald-50 text-emerald-700"
                                       : "bg-amber-50 text-amber-700"
                                 }`}
                               >
+                                <ShowroomCrmIcon name="products" className="h-3.5 w-3.5 shrink-0" />
                                 {isFexShipping
                                   ? "Despacho FEX"
                                   : available > 0
@@ -5003,9 +4973,10 @@ function ShowroomContent() {
                               </span>
                             </div>
 
-                            <div className="min-w-0">
+                            <div className="col-start-2 min-w-0 sm:col-start-2">
+                              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Precio unitario</p>
                               {isFexShipping ? (
-                                <p className="text-sm font-semibold text-neutral-950">
+                                <p className="text-lg font-semibold text-neutral-950">
                                   Precio según FEX
                                 </p>
                               ) : exclusivePricing ? (
@@ -5013,10 +4984,10 @@ function ShowroomContent() {
                                   <p className="text-[10px] text-neutral-400 line-through">
                                     {money(exclusivePricing.base_price)}
                                   </p>
-                                  <p className="text-sm font-semibold text-violet-700">
+                                  <p className="text-lg font-semibold text-violet-700">
                                     {money(exclusivePricing.final_price)}
                                   </p>
-                                  <p className="mt-0.5 truncate text-[10px] font-medium text-violet-700">
+                                  <p className="mt-0.5 text-[10px] font-medium text-violet-700">
                                     {getExclusiveDiscountLabel(exclusivePricing)}
                                   </p>
                                 </>
@@ -5025,10 +4996,10 @@ function ShowroomContent() {
                                   <p className="text-[10px] text-neutral-400 line-through">
                                     {money(promotionPricing.base_price)}
                                   </p>
-                                  <p className="text-sm font-semibold text-emerald-700">
+                                  <p className="text-lg font-semibold text-emerald-700">
                                     {money(promotionPricing.final_price)}
                                   </p>
-                                  <p className="mt-0.5 truncate text-[10px] font-medium text-emerald-700">
+                                  <p className="mt-0.5 text-[10px] font-medium text-emerald-700">
                                     {promotionPricing.promotion_type === "QUANTITY_TIER"
                                       ? `${Number(promotionPricing.tier?.min_quantity || 0)}+ unidades`
                                       : "Oferta activa"}
@@ -5036,11 +5007,11 @@ function ShowroomContent() {
                                 </>
                               ) : (
                                 <>
-                                  <p className="text-sm font-semibold text-neutral-950">
+                                  <p className="text-lg font-semibold text-neutral-950">
                                     {money(product.base_price)}
                                   </p>
                                   {nextQuantityTier ? (
-                                    <p className="mt-0.5 truncate text-[10px] font-medium text-emerald-700">
+                                    <p className="mt-0.5 text-[10px] font-medium text-emerald-700">
                                       {Number(nextQuantityTier.min_quantity)}+ desde {money(nextQuantityTier.unit_price)}
                                     </p>
                                   ) : null}
@@ -5052,7 +5023,7 @@ function ShowroomContent() {
                               <p className="text-xs font-medium text-neutral-700">
                                 IVA incluido
                               </p>
-                              <p className="mt-0.5 truncate text-[10px] text-neutral-400">
+                              <p className="mt-0.5 text-[10px] text-neutral-400">
                                 {isFexShipping
                                   ? "Valor editable por operación"
                                   : exclusivePricing
@@ -5065,6 +5036,7 @@ function ShowroomContent() {
                               </p>
                             </div>
 
+                            <div className="col-span-full flex flex-wrap items-center justify-end gap-2 border-t border-neutral-100 pt-3">
                             {isFexShipping ? (
                               <button
                                 type="button"
@@ -5076,7 +5048,7 @@ function ShowroomContent() {
                                 disabled={
                                   disabled
                                 }
-                                className="h-9 rounded-xl bg-black px-3 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
+                                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-black px-3 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
                               >
                                 {inCart
                                   ? "Agregado"
@@ -5144,287 +5116,46 @@ function ShowroomContent() {
                                     product
                                   )
                                 }
-                                className="h-9 rounded-xl bg-black px-3 text-xs font-semibold text-white transition hover:bg-neutral-800"
+                                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-black px-3 text-xs font-semibold text-white transition hover:bg-neutral-800"
                               >
                                 Agregar
                               </button>
                             )}
+                            </div>
                           </article>
                         );
                       })}
-                    </div>
-                  </div>
-
-                  {/* =========================================
-                      VISTA COMPACTA · MÓVIL / TABLET
-                     ========================================= */}
-                  <div className="space-y-2 lg:hidden">
-                    {products.map((product) => {
-                      const inCart = cart.find(
-                        (item) => item.id === product.id
-                      );
-                      const isFexShipping =
-                        isFexShippingItem(product);
-
-                      const quantityForPricing =
-                        Math.max(
-                          Number(
-                            inCart?.quantity ||
-                              1
-                          ),
-                          1
-                        );
-
-                      const quantityTiers =
-                        !quotationMode
-                          ? getQuantityPromotionTiers(
-                              product
-                            )
-                          : [];
-
-                      const automaticPricing =
-                        !quotationMode
-                          ? resolveBestAutomaticPricing(
-                              product,
-                              quantityForPricing,
-                              selectedLaminatiCustomer
-                                ? customerPriceList
-                                : null
-                            )
-                          : null;
-
-                      const exclusivePricing =
-                        automaticPricing?.source ===
-                        "PRICE_LIST"
-                          ? automaticPricing.pricing
-                          : null;
-
-                      const promotionPricing =
-                        automaticPricing?.source ===
-                        "PROMOTION"
-                          ? automaticPricing.pricing
-                          : null;
-
-                      const nextQuantityTier =
-                        !promotionPricing
-                          ? getNextQuantityPromotionTier(
-                              product,
-                              quantityForPricing
-                            )
-                          : null;
-
-                      const available =
-                        isFexShipping
-                          ? 1
-                          : Number(
-                              product.available_pos
-                            );
-
-                      const imageUrl =
-                        product.primary_image_url ||
-                        product.primary_image?.card_url ||
-                        product.image_url ||
-                        null;
-
-                      const imageAlt =
-                        product.primary_image_alt ||
-                        product.primary_image?.alt_text ||
-                        product.name ||
-                        product.sku ||
-                        "Producto";
-
-                      const disabled =
-                        isFexShipping
-                          ? Boolean(inCart)
-                          : (
-                              available <= 0 ||
-                              Number(inCart?.quantity || 0) >= available
-                            );
-
-                      return (
-                        <article
-                          key={product.id}
-                          className="rounded-xl border border-neutral-200 bg-white p-4 transition hover:border-neutral-400"
-                        >
-                          <div className="flex gap-3">
-                            <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl border border-black/5 bg-white">
-                              {imageUrl ? (
-                                <img
-                                  src={imageUrl}
-                                  alt={imageAlt}
-                                  loading="lazy"
-                                  className="h-full w-full object-cover"
-                                />
-                              ) : (
-                                <div className="flex h-full w-full items-center justify-center bg-neutral-100 text-lg text-neutral-300">
-                                  ◇
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="min-w-0">
-                                  <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-neutral-400">
-                                    {product.sku}
-                                  </p>
-                                  <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-5 text-neutral-900">
-                                    {product.name}
-                                  </h3>
-                                </div>
-                                <span
-                                  className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-medium ${
-                                    isFexShipping
-                                      ? "bg-sky-50 text-sky-700"
-                                      : available > 0
-                                        ? "bg-white text-neutral-600"
-                                        : "bg-amber-50 text-amber-700"
-                                  }`}
-                                >
-                                  {isFexShipping
-                                    ? "FEX"
-                                    : available > 0
-                                      ? `Stock ${Math.trunc(available)}`
-                                      : "Sin stock"}
-                                </span>
-                              </div>
-
-                              <div className="mt-2 flex items-end justify-between gap-3">
-                                <div className="min-w-0">
-                                  {isFexShipping ? (
-                                    <p className="text-sm font-semibold text-neutral-950">
-                                      Precio según FEX
-                                    </p>
-                                  ) : exclusivePricing ? (
-                                    <>
-                                      <p className="text-[10px] text-neutral-400 line-through">
-                                        {money(exclusivePricing.base_price)}
-                                      </p>
-                                      <p className="text-sm font-semibold text-violet-700">
-                                        {money(exclusivePricing.final_price)}
-                                      </p>
-                                    </>
-                                  ) : promotionPricing ? (
-                                    <>
-                                      <p className="text-[10px] text-neutral-400 line-through">
-                                        {money(promotionPricing.base_price)}
-                                      </p>
-                                      <p className="text-sm font-semibold text-emerald-700">
-                                        {money(promotionPricing.final_price)}
-                                      </p>
-                                    </>
-                                  ) : (
-                                    <p className="text-sm font-semibold text-neutral-950">
-                                      {money(product.base_price)}
-                                    </p>
-                                  )}
-                                  <p className="text-[10px] text-neutral-400">
-                                    {promotionPricing?.promotion_type === "QUANTITY_TIER"
-                                      ? `Volumen desde ${Number(promotionPricing.tier?.min_quantity || 0)} unidades`
-                                      : nextQuantityTier
-                                        ? `${Number(nextQuantityTier.min_quantity)}+ desde ${money(nextQuantityTier.unit_price)}`
-                                        : quantityTiers.length > 0
-                                          ? getPromotionTierCompactLabel(product)
-                                          : "IVA incluido"}
-                                  </p>
-                                </div>
-
-                                {isFexShipping ? (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      addProduct(
-                                        product
-                                      )
-                                    }
-                                    disabled={
-                                      disabled
-                                    }
-                                    className="h-9 shrink-0 rounded-xl bg-black px-4 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
-                                  >
-                                    {inCart
-                                      ? "Agregado"
-                                      : "Agregar"}
-                                  </button>
-                                ) : available <= 0 ? (
-                                  <button
-                                    type="button"
-                                    disabled
-                                    className="h-9 shrink-0 rounded-xl bg-neutral-300 px-4 text-xs font-semibold text-white"
-                                  >
-                                    Sin stock
-                                  </button>
-                                ) : inCart ? (
-                                  <div className="grid h-9 w-[116px] shrink-0 grid-cols-[36px_1fr_36px] overflow-hidden rounded-xl border border-black/10 bg-white shadow-sm">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        decreaseCatalogProduct(
-                                          product.id
-                                        )
-                                      }
-                                      className="flex items-center justify-center text-lg font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-black"
-                                      aria-label={`Disminuir cantidad de ${product.name}`}
-                                      title="Disminuir"
-                                    >
-                                      −
-                                    </button>
-
-                                    <div className="flex items-center justify-center border-x border-black/10 text-xs font-semibold text-neutral-900">
-                                      {Math.trunc(
-                                        Number(
-                                          inCart.quantity ||
-                                            1
-                                        )
-                                      )}
-                                    </div>
-
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        addProduct(
-                                          product
-                                        )
-                                      }
-                                      disabled={
-                                        Number(
-                                          inCart.quantity ||
-                                            0
-                                        ) >=
-                                        available
-                                      }
-                                      className="flex items-center justify-center bg-black text-lg font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
-                                      aria-label={`Aumentar cantidad de ${product.name}`}
-                                      title="Aumentar"
-                                    >
-                                      +
-                                    </button>
-                                  </div>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      addProduct(
-                                        product
-                                      )
-                                    }
-                                    className="h-9 shrink-0 rounded-xl bg-black px-4 text-xs font-semibold text-white transition hover:bg-neutral-800"
-                                  >
-                                    Agregar
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </article>
-                      );
-                    })}
                   </div>
                 </>
               )}
             </div>
           </section>
 
+          <aside className="min-w-0 rounded-[22px] border border-neutral-200 bg-white p-5 shadow-sm xl:sticky xl:top-28">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2"><ShowroomCrmIcon name="summary" /><h3 className="font-semibold text-neutral-950">{quotationMode ? "Cotización actual" : "Venta actual"}</h3></div>
+              <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs text-neutral-600">{cart.length} ítems</span>
+            </div>
+            {cart.length === 0 ? <div className="my-4 rounded-xl border border-dashed border-neutral-200 p-5 text-center text-xs text-neutral-500">Agrega productos o servicios para comenzar.</div> : (
+              <div className="my-4 max-h-[420px] space-y-3 overflow-y-auto">
+                {cart.map((item) => (
+                  <div key={item.id} className="flex items-start gap-2 border-b border-neutral-100 pb-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-xs font-semibold text-neutral-900">{item.name || item.sku}</p>
+                      <p className="mt-1 text-[11px] text-neutral-500">{item.sku} · Cant. {item.quantity}</p>
+                      <p className="mt-1 text-sm font-semibold tabular-nums">{money(quotationMode ? getCartLineSubtotal(item, false) : getCartLineTotal(item, customPricingEnabled, customPricingEnabled))}</p>
+                    </div>
+                    <button type="button" onClick={() => removeProduct(item.id)} title="Eliminar ítem" aria-label={`Eliminar ${item.name || item.sku}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-200 text-red-600 hover:bg-red-50"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="space-y-2 rounded-2xl bg-neutral-950 p-4 text-white">
+              {!quotationMode && <><div className="flex justify-between gap-2 text-xs text-white/70"><span>Neto aprox.</span><span>{money(total - taxTotal)}</span></div><div className="flex justify-between gap-2 text-xs text-white/70"><span>IVA incluido</span><span>{money(taxTotal)}</span></div></>}
+              <div className="border-t border-white/15 pt-3"><p className="text-[10px] font-semibold uppercase tracking-wider text-white/70">{quotationMode ? "Total referencial" : "Total de la operación"}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{money(quotationMode ? quotationPreviewTotal : total)}</p></div>
+            </div>
+          </aside>
+          </div>
           <ShowroomStepperNavigation
             crm
             activeStep={activeStep}
