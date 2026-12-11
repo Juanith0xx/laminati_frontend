@@ -94,13 +94,16 @@ function OrderCard({ order }) {
   const labelClass = "mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-500";
   return (
     <article className="rounded-[24px] border border-black/10 bg-white p-5 transition-colors hover:border-black/20 sm:p-6">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-[1.35fr_1fr_.8fr_1fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-[1.65fr_.8fr_1fr_1fr]">
         <div className="min-w-0">
           <p className="break-words text-sm font-semibold text-black">{order.order_number}</p>
           <p className="mt-1 text-xs text-neutral-500">{dateTime(order.created_at)}</p>
+          <div className="mt-3">
+            <p className="break-words text-sm font-medium text-neutral-900">{order.customer_name || "—"}</p>
+            <p className="mt-1 text-xs text-neutral-500">{order.customer_rut || "Sin RUT"}</p>
+          </div>
           <div className="mt-2 flex flex-wrap gap-1">{skus.map((sku, index) => <span key={`${sku}-${index}`} className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] font-semibold">{sku}</span>)}</div>
         </div>
-        <div className="min-w-0"><p className={labelClass}>Cliente</p><p className="break-words text-sm font-medium">{order.customer_name || "—"}</p><p className="mt-1 text-xs text-neutral-500">{order.customer_rut || "Sin RUT"}</p></div>
         <div className="min-w-0"><p className={labelClass}>Canal</p><Pill value={order.source} type="channel" /></div>
         <div className="min-w-0"><p className={labelClass}>Total pedido</p><p className="break-words text-xl font-semibold tracking-tight tabular-nums">{money(order.total)}</p></div>
         <div className="min-w-0 space-y-3"><div><p className={labelClass}>Estado del pago</p><Pill value={order.payment_status} /></div><div><p className={labelClass}>Preparación</p><Pill value={order.fulfillment_status} /></div><div><p className={labelClass}>Estado del pedido</p><Pill value={order.status} /></div></div>
