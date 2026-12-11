@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   addProjectBoardNote,
@@ -413,21 +413,9 @@ function Detail({
   const [type,setType]=useState("FOLLOW_UP");
   const [when,setWhen]=useState("");
   const [note,setNote]=useState("");
+  const [tab,setTab]=useState("management");
 
-  if (!detail) {
-    return (
-      <aside className="space-y-4">
-        <div className="rounded-[1.5rem] border border-black/5 bg-white p-6 shadow-sm">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">Detalles</p>
-          <h2 className="mt-2 text-lg font-semibold text-neutral-950">Selecciona una cotización</h2>
-          <p className="mt-3 text-sm leading-6 text-neutral-500">
-            Abre una tarjeta para revisar historial, seguimiento y próximas acciones comerciales.
-          </p>
-        </div>
-        <MiniCalendar month={month} items={calendarItems} previous={previousMonth} next={nextMonth} />
-      </aside>
-    );
-  }
+  if (!detail) return <div role="status" className="p-8 text-center text-sm text-neutral-500">Cargando detalles de la cotización…</div>;
 
   const { quotation, management, followups = [], timeline = [] } = detail;
   const pending=followups.filter((f)=>f.status==="PENDING");
@@ -436,7 +424,11 @@ function Detail({
   const canEditQuotation = ["DRAFT", "SENT", "EXPIRED"].includes(quotationStatus);
 
   return (
-    <aside className="space-y-4">
+    <div className="space-y-4">
+      <nav aria-label="Secciones de gestión" className="flex flex-wrap gap-2">
+        {[["management","Gestión"],["followup","Seguimiento"],["history","Historial"]].map(([id,label])=><button key={id} type="button" aria-pressed={tab===id} onClick={()=>setTab(id)} className={`h-11 rounded-xl border px-4 text-sm font-semibold ${tab===id?"border-black bg-black !text-white":"border-neutral-200 bg-white text-neutral-700"}`}>{label}</button>)}
+      </nav>
+      <div hidden={tab!=="management"}>
       <div className="rounded-[1.5rem] border border-black/5 bg-white p-5 shadow-sm">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -479,7 +471,7 @@ function Detail({
         ) : null}
 
         {management?.stage === "LOST" && <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-xs text-red-800"><p className="font-semibold">Motivo de pérdida</p><p className="mt-1 break-words">{management.lost_reason||"Sin motivo registrado"}</p><p className="mt-2 whitespace-pre-wrap break-words">{management.lost_observation||"Sin observación"}</p><p className="mt-2">Fecha de pérdida: {fmtDateTime(management.lost_at)}</p><button type="button" onClick={()=>update({stage:"LOST"})} className="mt-3 h-11 rounded-xl border border-red-200 bg-white px-3 font-semibold">Editar motivo y observación</button></div>}
-        <div className="mt-5 grid gap-3">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
             Etapa comercial
             <select value={management?.stage||"DRAFT"} onChange={(e)=>update({stage:e.target.value})}
@@ -566,6 +558,8 @@ function Detail({
         </div>
       </div>
 
+      </div>
+      <div hidden={tab!=="followup"} className="space-y-4">
       <MiniCalendar
         month={month}
         items={calendarItems.filter((x)=>x.quotation_id===quotation.id)}
@@ -599,7 +593,7 @@ function Detail({
             <div key={f.id} className="flex items-start justify-between gap-3 rounded-xl bg-neutral-50 p-3">
               <div><p className="text-xs font-semibold">{f.title}</p><p className="mt-1 text-[10px] text-neutral-400">{fmtDateTime(f.scheduled_at)}</p></div>
               <button type="button" onClick={()=>completeFollowup(f.id)}
-                className="rounded-full border border-neutral-200 px-2.5 py-1 text-[10px] font-semibold">Completar</button>
+                className="min-h-11 rounded-xl border border-neutral-200 px-3 text-xs font-semibold">Completar</button>
             </div>
           )) : <p className="text-xs text-neutral-400">No hay seguimientos pendientes.</p>}
         </div>
@@ -616,7 +610,8 @@ function Detail({
         </button>
       </div>
 
-      <div className="rounded-[1.5rem] border border-black/5 bg-white p-5 shadow-sm">
+      </div>
+      <div hidden={tab!=="history"} className="rounded-[1.5rem] border border-black/5 bg-white p-5 shadow-sm">
         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">Historial</p>
         <div className="mt-4 space-y-4 border-l border-neutral-200 pl-3">
           {timeline.slice(0,15).map((event,index)=>(
@@ -629,7 +624,7 @@ function Detail({
           ))}
         </div>
       </div>
-    </aside>
+    </div>
   );
 }
 
@@ -639,6 +634,9 @@ export default function ProjectBoardPage() {
   const [summary,setSummary]=useState({});
   const [users,setUsers]=useState([]);
   const [selectedId,setSelectedId]=useState(null);
+  const detailDialogRef=useRef(null);
+  const detailRequest=useRef(0);
+  const [detailError,setDetailError]=useState("");
   const [detail,setDetail]=useState(null);
   const [search,setSearch]=useState("");
   const [priority,setPriority]=useState("ALL");
@@ -674,9 +672,11 @@ export default function ProjectBoardPage() {
   },[search,priority,assigned,from,to]);
 
   const loadDetail=useCallback(async(id)=>{
+    const request=++detailRequest.current;
+    setDetailError("");
     if(!id){setDetail(null);return;}
-    try{const response=await getProjectBoardDetail(id);setDetail(response?.data||null);}
-    catch(e){setError(e?.message||"No fue posible cargar la cotización.");}
+    try{const response=await getProjectBoardDetail(id);if(request===detailRequest.current){setDetail(response?.data||null);if(!response?.data)setDetailError("No se encontraron detalles de la cotización.");}}
+    catch(e){if(request===detailRequest.current)setDetailError(e?.message||"No fue posible cargar la cotización.");}
   },[]);
 
   const loadCalendar=useCallback(async()=>{
@@ -692,6 +692,11 @@ export default function ProjectBoardPage() {
   useEffect(()=>{getProjectBoardUsers().then((r)=>setUsers(r?.users||[])).catch(console.error);},[]);
   useEffect(()=>{loadCalendar();},[loadCalendar]);
   useEffect(()=>{loadDetail(selectedId);},[selectedId,loadDetail]);
+  useEffect(()=>{
+    const dialog=detailDialogRef.current;
+    if(selectedId && dialog && !dialog.open)dialog.showModal();
+    if(!selectedId && dialog?.open)dialog.close();
+  },[selectedId]);
 
   const grouped=useMemo(()=>Object.fromEntries(
     STAGES.map(([value])=>[value,projects.filter((p)=>p.stage===value)])
@@ -727,7 +732,7 @@ export default function ProjectBoardPage() {
     if(!selectedId)return;
     if(payload.stage==="LOST"){openLoss(selectedId,{...detail?.management,quote_number:detail?.quotation?.quote_number});return;}
     try{await updateProjectBoard(selectedId,payload);await refresh();}
-    catch(e){setError(e?.message||"No fue posible actualizar la cotización.");}
+    catch(e){setDetailError(e?.message||"No fue posible actualizar la cotización.");}
   };
 
   const onDrop=async(event,stage)=>{
@@ -737,7 +742,6 @@ export default function ProjectBoardPage() {
     if(stage==="LOST"){openLoss(id,projects.find(p=>p.id===id));return;}
     try{
       await updateProjectBoard(id,{stage});
-      setSelectedId(id);
       await refresh();
     }catch(e){setError(e?.message||"No fue posible mover la cotización.");}
   };
@@ -750,12 +754,41 @@ export default function ProjectBoardPage() {
   const saveLoss=async()=>{
     if(!loss||lossSaving||!loss.reason.trim()||!loss.observation.trim())return;
     setLossSaving(true);setLossError("");
-    try{await updateProjectBoard(loss.id,{stage:"LOST",lost_reason:loss.reason.trim(),lost_observation:loss.observation.trim()});setSelectedId(loss.id);setLoss(null);await refresh();}
+    try{await updateProjectBoard(loss.id,{stage:"LOST",lost_reason:loss.reason.trim(),lost_observation:loss.observation.trim()});setLoss(null);await refresh();}
     catch(e){setLossError(e?.message||"No fue posible guardar la pérdida.");}
     finally{setLossSaving(false);}
   };
   return (
     <div className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <dialog ref={detailDialogRef} aria-labelledby="board-detail-title" onCancel={e=>{e.preventDefault();setSelectedId(null);}} className="m-auto w-[calc(100%-2rem)] max-w-4xl rounded-2xl border border-neutral-200 bg-white p-0 shadow-2xl backdrop:bg-black/50">
+        <div className="flex max-h-[90dvh] flex-col overflow-hidden">
+          <div className="h-[3px] shrink-0 bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-100 px-5 py-4 sm:px-6">
+            <div><p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Laminati · Comercial</p><h2 id="board-detail-title" className="text-xl font-semibold text-neutral-950">Gestión de cotización</h2></div>
+            <button type="button" autoFocus onClick={()=>setSelectedId(null)} aria-label="Cerrar modal" title="Cerrar" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 text-xl hover:bg-neutral-100">×</button>
+          </header>
+          <div className="min-h-0 flex-1 overflow-y-auto bg-neutral-50 p-4 sm:p-6">
+            {detailError && <p role="alert" className="mb-3 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700">{detailError}</p>}
+            {selectedId && (!detailError || detail?.quotation?.id===selectedId) && (
+          <Detail
+            key={selectedId || "empty"}
+            detail={detail?.quotation?.id === selectedId ? detail : null}
+            users={users}
+            calendarItems={calendarItems}
+            month={month}
+            previousMonth={()=>setMonth((m)=>new Date(m.getFullYear(),m.getMonth()-1,1))}
+            nextMonth={()=>setMonth((m)=>new Date(m.getFullYear(),m.getMonth()+1,1))}
+            update={updateSelected}
+            refresh={()=>selectedId?loadDetail(selectedId):null}
+            addFollowup={async(payload)=>{await createProjectFollowup(selectedId,payload);await refresh();}}
+            completeFollowup={async(id)=>{await updateProjectFollowup(selectedId,id,{status:"COMPLETED"});await refresh();}}
+            addNote={async(value)=>{await addProjectBoardNote(selectedId,value);await refresh();}}
+          />
+            )}
+          </div>
+          <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-neutral-100 bg-white px-5 py-3 sm:px-6"><p className="text-xs text-neutral-500">Los cambios de gestión se guardan al aplicarlos.</p><button type="button" onClick={()=>setSelectedId(null)} className="h-11 rounded-xl bg-black px-5 text-sm font-semibold !text-white">Cerrar</button></footer>
+        </div>
+      </dialog>
       <dialog id="board-loss-dialog" aria-labelledby="board-loss-title" onCancel={e=>{e.preventDefault();if(!lossSaving)setLoss(null);}} className="m-auto w-[calc(100%-2rem)] max-w-xl rounded-2xl border border-neutral-200 bg-white p-0 shadow-2xl backdrop:bg-black/50">
         {loss && <form onSubmit={e=>{e.preventDefault();saveLoss();}} className="max-h-[85vh] overflow-y-auto p-6">
           <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-red-600">Cierre comercial</p><h2 id="board-loss-title" className="mt-1 text-xl font-semibold">Motivo de pérdida</h2><p className="text-xs text-neutral-500">{loss.number}</p></div><button type="button" disabled={lossSaving} onClick={()=>setLoss(null)} aria-label="Cerrar" className="h-11 w-11 rounded-xl border border-neutral-200">×</button></div>
@@ -877,20 +910,7 @@ export default function ProjectBoardPage() {
           </section>
 
           <div className="2xl:self-start min-w-0">
-          <Detail
-            key={selectedId || "empty"}
-            detail={detail?.quotation?.id === selectedId ? detail : null}
-            users={users}
-            calendarItems={calendarItems}
-            month={month}
-            previousMonth={()=>setMonth((m)=>new Date(m.getFullYear(),m.getMonth()-1,1))}
-            nextMonth={()=>setMonth((m)=>new Date(m.getFullYear(),m.getMonth()+1,1))}
-            update={updateSelected}
-            refresh={()=>selectedId?loadDetail(selectedId):null}
-            addFollowup={async(payload)=>{await createProjectFollowup(selectedId,payload);await refresh();}}
-            completeFollowup={async(id)=>{await updateProjectFollowup(selectedId,id,{status:"COMPLETED"});await refresh();}}
-            addNote={async(value)=>{await addProjectBoardNote(selectedId,value);await refresh();}}
-          />
+            <MiniCalendar month={month} items={calendarItems} previous={()=>setMonth(m=>new Date(m.getFullYear(),m.getMonth()-1,1))} next={()=>setMonth(m=>new Date(m.getFullYear(),m.getMonth()+1,1))}/>
           </div>
         </div>
       </div>
