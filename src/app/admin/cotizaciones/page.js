@@ -1726,6 +1726,18 @@ export default function QuotationsPage() {
                     quotation.status !==
                       "CONVERTED";
 
+                  const quotationReference = [
+                    quotation.reference,
+                    quotation.project_reference,
+                    quotation.quotation_reference,
+                    quotation.referencia,
+                  ].find(
+                    (value) =>
+                      (typeof value === "string" ||
+                        typeof value === "number") &&
+                      String(value).trim() !== ""
+                  );
+
                   const productSkus =
                     Array.isArray(
                       quotation.product_skus
@@ -1787,6 +1799,13 @@ export default function QuotationsPage() {
                           quotation.project_name && (
                           <p className="mt-1.5 text-xs font-medium text-neutral-700">
                             {quotation.project_name}
+                          </p>
+                        )}
+
+                        {quotationReference != null && (
+                          <p className="mt-1 break-words text-xs text-neutral-600">
+                            <span className="font-semibold">Ref.:</span>{" "}
+                            {String(quotationReference).trim()}
                           </p>
                         )}
 
