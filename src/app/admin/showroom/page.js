@@ -1010,6 +1010,21 @@ function createIdempotencyKey() {
   return `${Date.now()}-${Math.random()}`;
 }
 
+function ShowroomCrmIcon({ name, className = "h-5 w-5" }) {
+  const paths = {
+    customer: <><circle cx="12" cy="8" r="3" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></>,
+    products: <><path d="m12 3 9 5-9 5-9-5 9-5Z M3 8v8l9 5 9-5V8 M12 13v8" /></>,
+    summary: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M9 9h6M9 13h6M9 17h4" /></>,
+    payment: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h4" /></>,
+    receipt: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6M9 16h3" /></>,
+    invoice: <><path d="M6 3h8l4 4v14H6V3ZM14 3v5h4M9 12h6M9 16h6" /></>,
+    search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></>,
+    plus: <path d="M12 5v14M5 12h14" />,
+    check: <path d="m5 12 4 4L19 6" />,
+  };
+  return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}
+
 function Field({
   label,
   children,
@@ -4040,7 +4055,7 @@ function ShowroomContent() {
   return (
     <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
       <div className="space-y-5">
-        <section className="overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.05)]">
+        <section className="overflow-hidden rounded-[22px] border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,.05)]">
           <div className="h-[3px] bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
           <div className="flex flex-col gap-5 px-6 py-6 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -4060,8 +4075,9 @@ function ShowroomContent() {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/admin/showroom/cotizaciones"
-                className="inline-flex h-11 items-center justify-center rounded-full bg-black px-5 text-sm  !text-white transition hover:bg-neutral-800"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-black px-4 text-sm font-semibold !text-white transition hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-black/30"
               >
+                <ShowroomCrmIcon name="summary" className="h-5 w-5" />
                 Ver cotizaciones
               </Link>
 
@@ -4070,6 +4086,7 @@ function ShowroomContent() {
         </section>
 
         <ShowroomStepperHeader
+          crm
           activeStep={activeStep}
           onStepChange={setActiveStep}
           quotationMode={quotationMode}
@@ -4083,11 +4100,11 @@ function ShowroomContent() {
                 : "hidden"
             }
           >
-          <section className="rounded-[26px] border border-black/5 bg-white p-5 shadow-sm sm:p-6 lg:p-7">
+          <section className="rounded-[22px] border border-neutral-200 bg-white p-5 shadow-sm sm:p-6 lg:p-7">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-xs font-semibold text-white">
-                  01
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-900">
+                  <ShowroomCrmIcon name="customer" />
                 </span>
                 <div>
                   <h2 className="text-lg font-semibold text-neutral-950">
@@ -4116,7 +4133,8 @@ function ShowroomContent() {
               </span>
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-neutral-100 p-1.5 sm:max-w-md">
+            <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-500">Tipo de documento</p>
+            <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => {
@@ -4124,13 +4142,16 @@ function ShowroomContent() {
                   invalidatePendingSale();
                   setCustomerSearchError("");
                 }}
-                className={`rounded-xl px-4 py-3 text-sm font-medium transition ${
+                aria-pressed={documentType === "BOLETA"}
+                className={`flex min-h-[76px] items-center gap-3 rounded-xl border p-4 text-left transition focus-visible:ring-2 focus-visible:ring-black/30 ${
                   documentType === "BOLETA"
-                    ? "bg-white text-black shadow-sm"
-                    : "text-neutral-500"
+                    ? "border-black bg-black text-white"
+                    : "border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400"
                 }`}
               >
-                Boleta
+                <ShowroomCrmIcon name="receipt" className="h-6 w-6 shrink-0" />
+                <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Boleta</span><span className={`mt-1 block text-xs ${documentType === "BOLETA" ? "text-neutral-300" : "text-neutral-500"}`}>Consumidor final</span></span>
+                {documentType === "BOLETA" && <ShowroomCrmIcon name="check" className="h-5 w-5 shrink-0" />}
               </button>
               <button
                 type="button"
@@ -4139,17 +4160,21 @@ function ShowroomContent() {
                   invalidatePendingSale();
                   setCustomerSearchError("");
                 }}
-                className={`rounded-xl px-4 py-3 text-sm font-medium transition ${
+                aria-pressed={documentType === "FACTURA"}
+                className={`flex min-h-[76px] items-center gap-3 rounded-xl border p-4 text-left transition focus-visible:ring-2 focus-visible:ring-black/30 ${
                   documentType === "FACTURA"
-                    ? "bg-white text-black shadow-sm"
-                    : "text-neutral-500"
+                    ? "border-black bg-black text-white"
+                    : "border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400"
                 }`}
               >
-                Factura
+                <ShowroomCrmIcon name="invoice" className="h-6 w-6 shrink-0" />
+                <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Factura</span><span className={`mt-1 block text-xs ${documentType === "FACTURA" ? "text-neutral-300" : "text-neutral-500"}`}>Documento tributario</span></span>
+                {documentType === "FACTURA" && <ShowroomCrmIcon name="check" className="h-5 w-5 shrink-0" />}
               </button>
             </div>
 
             <div className="mt-6 rounded-2xl border border-black/5 bg-[#faf9f7] p-4 sm:p-5">
+              <div className="mb-3 flex items-center justify-between gap-2"><span className="flex items-center gap-2 text-sm font-semibold text-neutral-900"><ShowroomCrmIcon name="search" className="h-4 w-4" /> Buscar cliente</span><span className="rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[10px] font-medium text-neutral-500">Relbase</span></div>
               <Field label="Buscar cliente por nombre, RUT o correo">
                 <div className="relative">
                   <input
@@ -4183,7 +4208,7 @@ function ShowroomContent() {
                     {customerSearchLoading ? (
                       <span className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-200 border-t-black" />
                     ) : (
-                      <span className="text-neutral-400">⌕</span>
+                      <ShowroomCrmIcon name="search" className="h-5 w-5 text-neutral-400" />
                     )}
                   </div>
 
@@ -4426,7 +4451,8 @@ function ShowroomContent() {
               ) : null}
             </div>
 
-            <div className="mt-5 grid gap-4 lg:grid-cols-[0.7fr_1.3fr]">
+            <div className="mt-6 flex items-center gap-2 border-t border-neutral-100 pt-5 text-sm font-semibold text-neutral-900"><ShowroomCrmIcon name="customer" className="h-4 w-4" /> Información del cliente</div>
+            <div className="mt-4 grid gap-4 lg:grid-cols-[0.7fr_1.3fr]">
               <Field
                 label={documentType === "FACTURA" ? "RUT empresa" : "RUT"}
               >
@@ -4505,7 +4531,7 @@ function ShowroomContent() {
                         name: event.target.value,
                       }));
                     }}
-                    className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                    className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                   />
                 </Field>
 
@@ -4520,7 +4546,7 @@ function ShowroomContent() {
                         email: event.target.value,
                       }));
                     }}
-                    className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                    className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                   />
                 </Field>
 
@@ -4534,7 +4560,7 @@ function ShowroomContent() {
                         phone: event.target.value,
                       }));
                     }}
-                    className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                    className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                   />
                 </Field>
 
@@ -4549,7 +4575,7 @@ function ShowroomContent() {
                       }));
                     }}
                     placeholder="Ej. Quilan 3551"
-                    className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                    className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                   />
                 </Field>
 
@@ -4564,7 +4590,7 @@ function ShowroomContent() {
                       }));
                     }}
                     placeholder="Ej. Puente Alto"
-                    className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                    className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                   />
                 </Field>
 
@@ -4579,7 +4605,7 @@ function ShowroomContent() {
                       }));
                     }}
                     placeholder="Ej. Santiago"
-                    className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                    className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                   />
                 </Field>
 
@@ -4594,7 +4620,7 @@ function ShowroomContent() {
                       }));
                     }}
                     placeholder="Ej. Región Metropolitana"
-                    className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                    className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                   />
                 </Field>
               </div>
@@ -4618,7 +4644,7 @@ function ShowroomContent() {
                           legal_name: event.target.value,
                         }))
                       }
-                      className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                      className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                     />
                   </Field>
 
@@ -4631,7 +4657,7 @@ function ShowroomContent() {
                           trade_name: event.target.value,
                         }))
                       }
-                      className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                      className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                     />
                   </Field>
 
@@ -4644,7 +4670,7 @@ function ShowroomContent() {
                           business_activity: event.target.value,
                         }))
                       }
-                      className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                      className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                     />
                   </Field>
 
@@ -4658,7 +4684,7 @@ function ShowroomContent() {
                           billing_email: event.target.value,
                         }))
                       }
-                      className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                      className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                     />
                   </Field>
 
@@ -4671,7 +4697,7 @@ function ShowroomContent() {
                           phone: event.target.value,
                         }))
                       }
-                      className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                      className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                     />
                   </Field>
 
@@ -4684,7 +4710,7 @@ function ShowroomContent() {
                           address_line: event.target.value,
                         }))
                       }
-                      className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                      className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                     />
                   </Field>
 
@@ -4697,7 +4723,7 @@ function ShowroomContent() {
                           commune: event.target.value,
                         }))
                       }
-                      className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                      className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                     />
                   </Field>
 
@@ -4710,7 +4736,7 @@ function ShowroomContent() {
                           city: event.target.value,
                         }))
                       }
-                      className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                      className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                     />
                   </Field>
 
@@ -4723,7 +4749,7 @@ function ShowroomContent() {
                           region: event.target.value,
                         }))
                       }
-                      className="h-11 w-full rounded-xl border border-black/10 px-3.5 text-sm outline-none focus:border-black"
+                      className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-black/5"
                     />
                   </Field>
                 </div>
@@ -4738,6 +4764,7 @@ function ShowroomContent() {
           </section>
 
           <ShowroomStepperNavigation
+            crm
             activeStep={activeStep}
             totalSteps={4}
             onPrevious={goToPreviousStep}
@@ -4752,11 +4779,11 @@ function ShowroomContent() {
                 : "hidden"
             }
           >
-          <section className="rounded-[26px] border border-black/5 bg-white p-5 shadow-sm sm:p-6 lg:p-7">
+          <section className="rounded-[22px] border border-neutral-200 bg-white p-5 shadow-sm sm:p-6 lg:p-7">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-xs font-semibold text-white">
-                  02
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-900">
+                  <ShowroomCrmIcon name="products" />
                 </span>
                 <div>
                   <h2 className="text-lg font-semibold text-neutral-950">
@@ -4772,9 +4799,9 @@ function ShowroomContent() {
                   <button
                     type="button"
                     onClick={openManualService}
-                    className="inline-flex h-9 items-center justify-center rounded-full border border-black/10 bg-white px-4 text-xs font-semibold text-neutral-800 transition hover:border-black hover:bg-black hover:text-white"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 text-xs font-semibold text-neutral-800 transition hover:border-black hover:bg-black hover:text-white"
                   >
-                    + Agregar línea manual
+                    <ShowroomCrmIcon name="plus" className="h-4 w-4" /> Agregar línea manual
                   </button>
                 )}
                 <span className="w-fit rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-600">
@@ -4784,9 +4811,7 @@ function ShowroomContent() {
             </div>
 
             <div className="relative mt-5">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-base text-neutral-400">
-                ⌕
-              </span>
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400"><ShowroomCrmIcon name="search" className="h-5 w-5" /></span>
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -4801,7 +4826,7 @@ function ShowroomContent() {
               </div>
             )}
 
-            <div className="mt-4 overflow-hidden rounded-2xl border border-black/5 bg-[#faf9f7]">
+            <div className="mt-4 rounded-2xl border border-neutral-200 bg-[#faf9f7] p-2 sm:p-3">
               {loadingProducts ? (
                 <div className="p-8 text-center text-sm text-neutral-500">
                   Cargando catálogo POS...
@@ -4816,8 +4841,8 @@ function ShowroomContent() {
                       VISTA HORIZONTAL · ESCRITORIO
                      ========================================= */}
                   <div className="hidden overflow-x-auto lg:block">
-                    <div className="min-w-[1120px]">
-                      <div className="grid grid-cols-[72px_112px_minmax(260px,1fr)_120px_140px_150px_132px] items-center gap-4 border-b border-black/5 bg-white/70 px-4 py-2.5">
+                    <div className="min-w-[1120px] space-y-2">
+                      <div className="grid grid-cols-[72px_112px_minmax(260px,1fr)_120px_140px_150px_132px] items-center gap-4 rounded-xl bg-neutral-100 px-4 py-3">
                         <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
                           Imagen
                         </p>
@@ -4926,7 +4951,7 @@ function ShowroomContent() {
                         return (
                           <article
                             key={product.id}
-                            className="group grid grid-cols-[72px_112px_minmax(260px,1fr)_120px_140px_150px_132px] items-center gap-4 border-b border-black/5 px-4 py-3 transition last:border-b-0 hover:bg-white"
+                            className="group grid grid-cols-[72px_112px_minmax(260px,1fr)_120px_140px_150px_132px] items-center gap-4 rounded-xl border border-neutral-200 bg-white px-4 py-4 transition hover:border-neutral-400"
                           >
                             <div className="h-12 w-[72px] overflow-hidden rounded-lg border border-black/5 bg-white">
                               {imageUrl ? (
@@ -5133,7 +5158,7 @@ function ShowroomContent() {
                   {/* =========================================
                       VISTA COMPACTA · MÓVIL / TABLET
                      ========================================= */}
-                  <div className="divide-y divide-black/5 lg:hidden">
+                  <div className="space-y-2 lg:hidden">
                     {products.map((product) => {
                       const inCart = cart.find(
                         (item) => item.id === product.id
@@ -5219,7 +5244,7 @@ function ShowroomContent() {
                       return (
                         <article
                           key={product.id}
-                          className="p-3 transition hover:bg-white"
+                          className="rounded-xl border border-neutral-200 bg-white p-4 transition hover:border-neutral-400"
                         >
                           <div className="flex gap-3">
                             <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl border border-black/5 bg-white">
@@ -5401,6 +5426,7 @@ function ShowroomContent() {
           </section>
 
           <ShowroomStepperNavigation
+            crm
             activeStep={activeStep}
             totalSteps={4}
             onPrevious={goToPreviousStep}
@@ -5417,11 +5443,11 @@ function ShowroomContent() {
                 : "hidden"
             }
           >
-          <section id="showroom-step-03" className="rounded-[26px] border border-black/5 bg-white p-5 shadow-sm sm:p-6 lg:p-7">
+          <section id="showroom-step-03" className="rounded-[22px] border border-neutral-200 bg-white p-5 shadow-sm sm:p-6 lg:p-7">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-xs font-semibold text-white">
-                  03
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-900">
+                  <ShowroomCrmIcon name="summary" />
                 </span>
                 <div>
                   <h2 className="text-lg font-semibold text-neutral-950">
@@ -5531,7 +5557,7 @@ function ShowroomContent() {
                     return (
                       <div
                         key={item.id}
-                        className="rounded-2xl border border-black/5 bg-[#faf9f7] p-4"
+                        className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm"
                       >
                         <div
                           className={`grid min-w-0 grid-cols-1 gap-4 [&>*]:min-w-0 ${
@@ -5906,7 +5932,7 @@ function ShowroomContent() {
                   })}
                 </div>
 
-                <div className="h-fit rounded-2xl bg-neutral-950 p-5 text-white">
+                <div className="h-fit rounded-2xl bg-neutral-950 p-5 text-white shadow-sm xl:sticky xl:top-24">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">
                     Total operación
                   </p>
@@ -6048,6 +6074,7 @@ function ShowroomContent() {
           </section>
 
           <ShowroomStepperNavigation
+            crm
             activeStep={activeStep}
             totalSteps={4}
             onPrevious={goToPreviousStep}
@@ -6063,12 +6090,10 @@ function ShowroomContent() {
                 : "hidden"
             }
           >
-          <section className="rounded-[26px] border border-black/5 bg-white p-5 shadow-sm sm:p-6 lg:p-7">
+          <section className="rounded-[22px] border border-neutral-200 bg-white p-5 shadow-sm sm:p-6 lg:p-7">
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_430px] xl:items-start">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-                  Paso 04
-                </p>
+                <div className="mb-3 flex items-center gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-900"><ShowroomCrmIcon name="payment" /></span><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500">Paso 04</p></div>
                 <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-neutral-950 sm:text-[28px]">
                   Pago y finalización
                 </h2>
@@ -6210,7 +6235,7 @@ function ShowroomContent() {
                             );
                           }}
                           aria-pressed={active}
-                          className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-center transition ${
+                          className={`flex min-h-[64px] items-center justify-center gap-2 rounded-xl border px-3 py-3 text-center transition focus-visible:ring-2 focus-visible:ring-black/30 ${
                             active
                               ? "border-black bg-black text-white"
                               : "border-black/10 bg-white hover:border-black/25 hover:bg-neutral-50"
@@ -6984,6 +7009,7 @@ function ShowroomContent() {
           </section>
 
           <ShowroomStepperNavigation
+            crm
             activeStep={activeStep}
             totalSteps={4}
             onPrevious={goToPreviousStep}
