@@ -4,6 +4,7 @@ export default function TaxDocumentPdfModal({
   preview,
   url,
   onClose,
+  crm = false,
 }) {
   if (!preview || !url) {
     return null;
@@ -69,7 +70,7 @@ export default function TaxDocumentPdfModal({
                     : "Boleta electrónica"}
                 </h2>
 
-                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-emerald-700">
+                <span className={`rounded-full border px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.1em] ${crm && statusLabel !== "Aceptada" ? "border-neutral-200 bg-neutral-50 text-neutral-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}>
                   {statusLabel}
                 </span>
               </div>
@@ -108,17 +109,20 @@ export default function TaxDocumentPdfModal({
               <a
                 href={url}
                 download={filename}
-                className="flex h-11 items-center justify-center rounded-full border border-black/10 bg-white px-5 text-xs font-medium text-neutral-700 transition hover:border-black hover:text-black"
+                className={`flex h-11 items-center justify-center gap-2 ${crm ? "rounded-xl bg-black !text-white px-4" : "rounded-full border border-black/10 bg-white px-5 text-neutral-700"} text-xs font-medium transition hover:opacity-90`}
               >
+                {crm && <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16" /></svg>}
                 Descargar PDF
               </a>
 
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-11 items-center justify-center rounded-full bg-black px-6 text-xs font-medium text-white transition hover:bg-neutral-800"
+                className={`flex h-11 items-center justify-center ${crm ? "w-11 rounded-xl border border-neutral-200 bg-white text-black" : "rounded-full bg-black px-6 text-white"} text-xs font-medium transition hover:opacity-80`}
+                title="Cerrar visor"
+                aria-label="Cerrar visor"
               >
-                Cerrar
+                {crm ? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="m6 6 12 12M18 6 6 18" /></svg> : "Cerrar"}
               </button>
             </div>
           </div>

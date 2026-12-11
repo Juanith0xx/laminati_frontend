@@ -328,6 +328,10 @@ function Icon({
     );
   }
 
+  if (name === "globe") {
+    return <svg {...common}><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></svg>;
+  }
+
   if (name === "store") {
     return (
       <svg {...common}>
@@ -445,6 +449,14 @@ function Icon({
   return null;
 }
 
+const crmAction = "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-800 transition hover:border-black hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-35";
+const crmPrimaryAction = "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black !text-white transition hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-35";
+
+function ChannelIcon({ value }) {
+  const label = channelLabel(value);
+  return <span role="img" aria-label={label} title={label} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 text-violet-700"><Icon name={label === "Showroom" ? "store" : "globe"} className="h-5 w-5" /></span>;
+}
+
 function SummaryCard({
   icon,
   iconClass,
@@ -454,9 +466,9 @@ function SummaryCard({
 }) {
   return (
     <div className="rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)]">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-start gap-3">
         <div
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${iconClass}`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconClass}`}
         >
           <Icon name={icon} />
         </div>
@@ -465,7 +477,7 @@ function SummaryCard({
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
             {title}
           </p>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-black">
+          <p className="mt-2 break-words text-2xl font-semibold tabular-nums tracking-tight text-black">
             {value}
           </p>
           {helper ? (
@@ -510,14 +522,14 @@ function ProofPreviewModal({
                 preview.filename ||
                 "comprobante"
               }
-              className="flex h-11 items-center justify-center rounded-full border border-black/10 bg-white px-5 text-xs font-medium text-neutral-700"
+              className="flex h-11 items-center justify-center rounded-xl border border-black/10 bg-white px-5 text-xs font-medium text-neutral-700"
             >
               Descargar
             </a>
             <button
               type="button"
               onClick={onClose}
-              className="h-11 rounded-full bg-black px-6 text-xs font-medium text-white"
+              className="h-11 rounded-xl bg-black px-6 text-xs font-medium text-white"
             >
               Cerrar
             </button>
@@ -573,7 +585,7 @@ function Dialog({
         <button
           type="button"
           onClick={onClose}
-          className="mt-4 h-11 w-full rounded-full border border-neutral-200 text-xs font-medium text-neutral-600"
+          className="mt-4 h-11 w-full rounded-xl border border-neutral-200 text-xs font-medium text-neutral-600"
         >
           Cancelar
         </button>
@@ -2080,7 +2092,7 @@ export default function AdminPaymentsDocumentsPage() {
   return (
     <main className="mx-auto w-full max-w-[1500px] px-4 py-6 text-neutral-950 sm:px-6 lg:px-8">
       <div>
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_350px]">
           <div className="min-w-0 space-y-5">
             <header className="overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.05)]">
               <div className="h-[3px] bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
@@ -2124,7 +2136,7 @@ export default function AdminPaymentsDocumentsPage() {
                             null
                           );
                         }}
-                        className={`inline-flex h-10 items-center gap-2 rounded-full px-5 text-xs font-medium transition ${
+                        className={`inline-flex h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold transition ${
                           viewMode === id
                             ? "bg-black text-white shadow-sm"
                             : "border border-neutral-200 bg-white text-neutral-700 hover:border-black"
@@ -2223,8 +2235,8 @@ export default function AdminPaymentsDocumentsPage() {
             </section>
 
             <section className="overflow-hidden rounded-[26px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.04)]">
-              <div className="grid gap-3 border-b border-neutral-100 p-4 lg:grid-cols-[minmax(0,1fr)_170px_170px_150px]">
-                <label className="relative block">
+              <div className="grid gap-3 border-b border-neutral-100 p-4 sm:grid-cols-3">
+                <label className="relative block sm:col-span-3">
                   <Icon
                     name="search"
                     className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400"
@@ -2380,522 +2392,54 @@ export default function AdminPaymentsDocumentsPage() {
                 </div>
               ) : (
                 <>
-                  {viewMode ===
-                  "DOCUMENTS" ? (
-                    <>
-                      <div className="hidden overflow-x-auto md:block">
-                        <table className="w-full min-w-[940px] border-collapse text-left">
-                          <thead>
-                            <tr className="border-b border-neutral-100 bg-neutral-50/60 text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
-                              <th className="px-4 py-3">
-                                Documento
-                              </th>
-                              <th className="px-4 py-3">
-                                Cliente
-                              </th>
-                              <th className="px-4 py-3">
-                                Folio
-                              </th>
-                              <th className="px-4 py-3">
-                                Pedido
-                              </th>
-                              <th className="px-4 py-3">
-                                Estado SII
-                              </th>
-                              <th className="px-4 py-3 text-right">
-                                Total
-                              </th>
-                              <th className="px-4 py-3 text-right">
-                                Acciones
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {paginatedRows.map(
-                              (row) => {
-                                const dte =
-                                  dteLabel(
-                                    row
-                                  );
-                                const canView =
-                                  Boolean(
-                                    row.tax_document_id &&
-                                      [
-                                        "Emitido",
-                                        "Enviado SII",
-                                        "Aceptado",
-                                      ].includes(
-                                        dte
-                                      )
-                                  );
-
-                                return (
-                                  <tr
-                                    key={
-                                      row.key
-                                    }
-                                    onClick={() =>
-                                      setSelectedKey(
-                                        row.key
-                                      )
-                                    }
-                                    className={`cursor-pointer border-b border-neutral-100 transition hover:bg-emerald-50/30 ${
-                                      selectedKey ===
-                                      row.key
-                                        ? "bg-emerald-50/50"
-                                        : "bg-white"
-                                    }`}
-                                  >
-                                    <td className="px-4 py-3">
-                                      <div className="flex items-center gap-3">
-                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                                          <Icon
-                                            name="document"
-                                            className="h-4 w-4"
-                                          />
-                                        </span>
-                                        <div>
-                                          <p className="text-xs font-semibold text-neutral-950">
-                                            {documentLabel(
-                                              row.document_type
-                                            )}
-                                          </p>
-                                          <p className="mt-1 text-[10px] text-neutral-400">
-                                            {dateTime(
-                                              row.issued_at ||
-                                                row.created_at
-                                            )}
-                                          </p>
-                                        </div>
-                                      </div>
-                                    </td>
-                                    <td className="px-4 py-3">
-                                      <p className="text-xs font-medium text-neutral-900">
-                                        {
-                                          row.customer_name
-                                        }
-                                      </p>
-                                      <p className="mt-1 max-w-[190px] truncate text-[10px] text-neutral-400">
-                                        {row.email ||
-                                          row.customer_rut ||
-                                          "—"}
-                                      </p>
-                                    </td>
-                                    <td className="px-4 py-3 text-xs font-semibold text-neutral-900">
-                                      {row.folio ||
-                                        "—"}
-                                    </td>
-                                    <td className="px-4 py-3 text-xs font-medium text-neutral-700">
-                                      {
-                                        row.order_number
-                                      }
-                                    </td>
-                                    <td className="px-4 py-3">
-                                      <StatusPill
-                                        kind={
-                                          dte ===
-                                            "Aceptado" ||
-                                          dte ===
-                                            "Enviado SII" ||
-                                          dte ===
-                                            "Emitido"
-                                            ? "success"
-                                            : dte ===
-                                              "Incidencia"
-                                            ? "danger"
-                                            : dte ===
-                                              "En emisión"
-                                            ? "warning"
-                                            : "neutral"
-                                        }
-                                      >
-                                        {
-                                          dte
-                                        }
-                                      </StatusPill>
-                                    </td>
-                                    <td className="px-4 py-3 text-right text-xs font-semibold text-neutral-950">
-                                      {money(
-                                        row.total
-                                      )}
-                                    </td>
-                                    <td className="px-4 py-3">
-                                      <div className="flex items-center justify-end gap-2">
-                                        <button
-                                          type="button"
-                                          disabled={
-                                            !canView ||
-                                            taxActionLoading ===
-                                              "open"
-                                          }
-                                          onClick={(
-                                            event
-                                          ) => {
-                                            event.stopPropagation();
-                                            void openTaxDocument(
-                                              row
-                                            );
-                                          }}
-                                          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 text-[10px] font-semibold text-neutral-700 transition hover:border-black disabled:cursor-not-allowed disabled:opacity-35"
-                                        >
-                                          <Icon
-                                            name="eye"
-                                            className="h-3.5 w-3.5"
-                                          />
-                                          Ver
-                                        </button>
-                                        <button
-                                          type="button"
-                                          disabled={
-                                            !canView ||
-                                            taxActionLoading ===
-                                              "download"
-                                          }
-                                          onClick={(
-                                            event
-                                          ) => {
-                                            event.stopPropagation();
-                                            void downloadTaxDocument(
-                                              row
-                                            );
-                                          }}
-                                          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 text-[10px] font-semibold text-neutral-700 transition hover:border-black disabled:cursor-not-allowed disabled:opacity-35"
-                                        >
-                                          <Icon
-                                            name="download"
-                                            className="h-3.5 w-3.5"
-                                          />
-                                          PDF
-                                        </button>
-                                      </div>
-                                    </td>
-                                  </tr>
-                                );
-                              }
-                            )}
-                          </tbody>
-                        </table>
-                      </div>
-
-                      <div className="divide-y divide-neutral-100 md:hidden">
-                        {paginatedRows.map(
-                          (row) => {
-                            const dte =
-                              dteLabel(
-                                row
-                              );
-
-                            return (
-                              <button
-                                key={
-                                  row.key
-                                }
-                                type="button"
-                                onClick={() =>
-                                  setSelectedKey(
-                                    row.key
-                                  )
-                                }
-                                className={`block w-full p-4 text-left transition ${
-                                  selectedKey ===
-                                  row.key
-                                    ? "bg-emerald-50/50"
-                                    : "bg-white"
-                                }`}
-                              >
-                                <div className="flex items-start justify-between gap-4">
-                                  <div className="flex min-w-0 items-start gap-3">
-                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                                      <Icon
-                                        name="document"
-                                        className="h-4 w-4"
-                                      />
-                                    </span>
-                                    <div className="min-w-0">
-                                      <p className="truncate text-sm font-semibold text-neutral-950">
-                                        {documentLabel(
-                                          row.document_type
-                                        )}
-                                      </p>
-                                      <p className="mt-1 text-xs text-neutral-500">
-                                        Folio{" "}
-                                        {row.folio ||
-                                          "pendiente"}
-                                      </p>
-                                      <p className="mt-1 truncate text-xs text-neutral-400">
-                                        {
-                                          row.customer_name
-                                        }
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <p className="shrink-0 text-sm font-semibold">
-                                    {money(
-                                      row.total
-                                    )}
-                                  </p>
+                  <div className="space-y-3 bg-neutral-50/50 p-3 sm:p-4">
+                    {paginatedRows.map((row) => {
+                      const documents = viewMode === "DOCUMENTS";
+                      const dte = dteLabel(row);
+                      const payment = paymentLabel(row.payment_status);
+                      const canView = Boolean(row.tax_document_id && ["Emitido", "Enviado SII", "Aceptado"].includes(dte));
+                      const active = selectedKey === row.key;
+                      const dteKind = ["Aceptado", "Emitido", "Enviado SII"].includes(dte) ? "success" : dte === "Incidencia" ? "danger" : dte === "En emisión" ? "warning" : "neutral";
+                      return (
+                        <article key={row.key} className={`min-w-0 rounded-[22px] border bg-white p-4 transition sm:p-5 ${active ? "border-neutral-500 ring-1 ring-neutral-200" : "border-neutral-200 hover:border-neutral-400"}`}>
+                          <button type="button" onClick={() => setSelectedKey(row.key)} aria-pressed={active} className="block w-full rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                              <div className="flex min-w-0 items-start gap-3">
+                                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${documents && dte === "Aceptado" ? "bg-emerald-50 text-emerald-700" : "bg-neutral-100 text-neutral-800"}`}><Icon name={documents ? "document" : "bank"} className="h-5 w-5" /></span>
+                                <div className="min-w-0">
+                                  <p className="break-words text-sm font-semibold text-neutral-950">{documents ? documentLabel(row.document_type) : row.order_number}</p>
+                                  {documents && <p className="mt-1 text-xs font-medium text-neutral-600">Folio N.º {row.folio || "pendiente"}</p>}
+                                  <p className="mt-1 text-xs text-neutral-500">{dateTime(documents ? row.issued_at || row.created_at : row.created_at)}</p>
                                 </div>
-                                <div className="mt-3 flex flex-wrap items-center gap-2">
-                                  <StatusPill
-                                    kind={
-                                      dte ===
-                                        "Aceptado" ||
-                                      dte ===
-                                        "Enviado SII" ||
-                                      dte ===
-                                        "Emitido"
-                                        ? "success"
-                                        : dte ===
-                                          "Incidencia"
-                                        ? "danger"
-                                        : dte ===
-                                          "En emisión"
-                                        ? "warning"
-                                        : "neutral"
-                                    }
-                                  >
-                                    {dte}
-                                  </StatusPill>
-                                  <span className="text-[10px] text-neutral-400">
-                                    {
-                                      row.order_number
-                                    }
-                                  </span>
-                                </div>
-                              </button>
-                            );
-                          }
-                        )}
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                  <div className="hidden overflow-x-auto md:block">
-                    <table className="w-full min-w-[980px] border-collapse text-left">
-                      <thead>
-                        <tr className="border-b border-neutral-100 bg-neutral-50/60 text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
-                          <th className="px-4 py-3">Pedido</th>
-                          <th className="px-4 py-3">Cliente</th>
-                          <th className="px-4 py-3">Origen</th>
-                          <th className="px-4 py-3">Medio de pago</th>
-                          <th className="px-4 py-3">Estado pago</th>
-                          <th className="px-4 py-3">Documento</th>
-                          <th className="px-4 py-3">Estado DTE</th>
-                          <th className="px-4 py-3 text-right">Monto</th>
-                          <th className="w-10 px-2 py-3" />
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {paginatedRows.map(
-                          (row) => {
-                            const payment =
-                              paymentLabel(
-                                row.payment_status
-                              );
-                            const dte =
-                              dteLabel(row);
-                            const channelValue =
-                              normalizeChannel(
-                                row.source
-                              );
-
-                            return (
-                              <tr
-                                key={row.key}
-                                onClick={() =>
-                                  setSelectedKey(
-                                    row.key
-                                  )
-                                }
-                                className={`cursor-pointer border-b border-neutral-100 transition hover:bg-neutral-50 ${
-                                  selectedKey ===
-                                  row.key
-                                    ? "bg-neutral-100/80"
-                                    : "bg-white"
-                                }`}
-                              >
-                                <td className="px-4 py-3 align-top">
-                                  <p className="text-xs font-semibold text-neutral-950">
-                                    {row.order_number}
-                                  </p>
-                                  <p className="mt-1 text-[10px] text-neutral-400">
-                                    {dateTime(
-                                      row.created_at
-                                    )}
-                                  </p>
-                                </td>
-                                <td className="px-4 py-3 align-top">
-                                  <p className="text-xs font-medium text-neutral-900">
-                                    {row.customer_name}
-                                  </p>
-                                  <p className="mt-1 max-w-[180px] truncate text-[10px] text-neutral-400">
-                                    {row.email ||
-                                      row.customer_rut ||
-                                      "—"}
-                                  </p>
-                                </td>
-                                <td className="px-4 py-3 align-top">
-                                  <StatusPill
-                                    kind={
-                                      channelValue ===
-                                      "SHOWROOM"
-                                        ? "neutral"
-                                        : "info"
-                                    }
-                                  >
-                                    <span className="mr-1.5">
-                                      <Icon
-                                        name={
-                                          channelValue ===
-                                          "SHOWROOM"
-                                            ? "store"
-                                            : "cart"
-                                        }
-                                        className="h-3.5 w-3.5"
-                                      />
-                                    </span>
-                                    {channelLabel(
-                                      row.source
-                                    )}
-                                  </StatusPill>
-                                </td>
-                                <td className="px-4 py-3 text-xs text-neutral-700">
-                                  {paymentMethodLabel(
-                                    row
-                                  )}
-                                </td>
-                                <td className="px-4 py-3">
-                                  <StatusPill
-                                    kind={
-                                      payment ===
-                                      "Pagado"
-                                        ? "success"
-                                        : payment ===
-                                          "Rechazado"
-                                        ? "danger"
-                                        : "warning"
-                                    }
-                                  >
-                                    {payment}
-                                  </StatusPill>
-                                </td>
-                                <td className="px-4 py-3 align-top">
-                                  <p className="text-xs font-medium text-neutral-900">
-                                    {normalize(
-                                      row.document_type
-                                    ) ===
-                                    "FACTURA"
-                                      ? "Factura"
-                                      : normalize(
-                                          row.document_type
-                                        ) ===
-                                        "BOLETA"
-                                      ? "Boleta"
-                                      : "—"}
-                                  </p>
-                                  <p className="mt-1 text-[10px] text-neutral-400">
-                                    {row.folio
-                                      ? `N.º ${row.folio}`
-                                      : "N.º —"}
-                                  </p>
-                                </td>
-                                <td className="px-4 py-3">
-                                  <StatusPill
-                                    kind={
-                                      dte ===
-                                        "Aceptado" ||
-                                      dte ===
-                                        "Emitido" ||
-                                      dte ===
-                                        "Enviado SII"
-                                        ? "success"
-                                        : dte ===
-                                          "Incidencia"
-                                        ? "danger"
-                                        : dte ===
-                                          "En emisión"
-                                        ? "warning"
-                                        : "neutral"
-                                    }
-                                  >
-                                    {dte}
-                                  </StatusPill>
-                                </td>
-                                <td className="px-4 py-3 text-right text-xs font-semibold text-neutral-950">
-                                  {money(row.total)}
-                                </td>
-                                <td className="px-2 py-3 text-center text-neutral-400">
-                                  ›
-                                </td>
-                              </tr>
-                            );
-                          }
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className="divide-y divide-neutral-100 md:hidden">
-                    {paginatedRows.map(
-                      (row) => (
-                        <button
-                          key={row.key}
-                          type="button"
-                          onClick={() =>
-                            setSelectedKey(
-                              row.key
-                            )
-                          }
-                          className="block w-full p-4 text-left"
-                        >
-                          <div className="flex items-start justify-between gap-4">
-                            <div>
-                              <p className="text-sm font-semibold">
-                                {row.order_number}
-                              </p>
-                              <p className="mt-1 text-xs text-neutral-500">
-                                {row.customer_name}
-                              </p>
+                              </div>
+                              <StatusPill kind={documents ? dteKind : payment === "Pagado" ? "success" : payment === "Rechazado" ? "danger" : "warning"}>{documents ? dte : payment}</StatusPill>
                             </div>
-                            <p className="text-sm font-semibold">
-                              {money(row.total)}
-                            </p>
+                            <div className="mt-4 grid grid-cols-2 items-start gap-4 border-t border-neutral-100 pt-4 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,.6fr)_minmax(0,1fr)]">
+                              <div className="min-w-0">
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">{documents ? "Pedido y cliente" : "Cliente"}</p>
+                                {documents && <p className="mt-1 break-all text-xs font-semibold">{row.order_number || "—"}</p>}
+                                <p className="mt-1 break-words text-sm font-medium">{row.customer_name || "—"}</p>
+                                <p className="mt-1 break-all text-xs text-neutral-500">{row.email || row.customer_rut || "—"}</p>
+                              </div>
+                              <div><p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Origen</p><div className="mt-2"><ChannelIcon value={row.source} /></div></div>
+                              <div className="col-span-2 sm:col-span-1 sm:text-right"><p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Total {documents ? "documento" : "pedido"}</p><p className="mt-1 break-words text-xl font-semibold tabular-nums tracking-tight">{money(row.total)}</p></div>
+                            </div>
+                            {!documents && <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-neutral-50 p-3 sm:grid-cols-3"><div><p className="text-[10px] font-semibold uppercase text-neutral-500">Medio de pago</p><p className="mt-1 text-xs font-medium">{paymentMethodLabel(row)}</p></div><div><p className="text-[10px] font-semibold uppercase text-neutral-500">Documento</p><p className="mt-1 text-xs">{documentLabel(row.document_type)} · {row.folio || "—"}</p></div><div><p className="mb-1 text-[10px] font-semibold uppercase text-neutral-500">Estado DTE</p><StatusPill kind={dteKind}>{dte}</StatusPill></div></div>}
+                          </button>
+                          <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-neutral-100 pt-3">
+                            {active && <span className="mr-auto text-xs text-neutral-500">Detalle seleccionado</span>}
+                            {documents ? <>
+                              <button type="button" title="Ver documento" aria-label={`Ver documento ${row.folio || row.order_number}`} disabled={!canView || taxActionLoading === "open"} onClick={() => void openTaxDocument(row)} className={crmPrimaryAction}><Icon name="eye" className="h-5 w-5" /></button>
+                              <button type="button" title="Descargar PDF" aria-label={`Descargar PDF ${row.folio || row.order_number}`} disabled={!canView || taxActionLoading === "download"} onClick={() => void downloadTaxDocument(row)} className={crmAction}><Icon name="download" className="h-5 w-5" /></button>
+                              <button type="button" title="Enviar por correo" aria-label="Enviar documento por correo" disabled={!canView || dte !== "Aceptado" || emailLoading} onClick={() => openEmailDialog(row)} className={crmAction}><Icon name="mail" className="h-5 w-5" /></button>
+                              {normalize(row.document_type) === "FACTURA" && <button type="button" title="Imprimir Carta / A4" aria-label="Imprimir Carta / A4" disabled={!canView || taxActionLoading === "print-letter"} onClick={() => void printTaxDocument(row, "letter", "print-letter")} className={crmAction}><Icon name="print" className="h-5 w-5" /></button>}
+                              <button type="button" title="Imprimir POS 80 mm" aria-label="Imprimir POS 80 mm" disabled={!canView || taxActionLoading === "print-pos"} onClick={() => void printTaxDocument(row, "original", "print-pos")} className={crmAction}><Icon name="pos-print" className="h-5 w-5" /></button>
+                            </> : <button type="button" title="Ver detalle del pedido" aria-label={`Ver detalle del pedido ${row.order_number}`} onClick={() => setSelectedKey(row.key)} className={crmPrimaryAction}><Icon name="eye" className="h-5 w-5" /></button>}
                           </div>
-                          <div className="mt-3 flex flex-wrap gap-2">
-                            <StatusPill
-                              kind="neutral"
-                            >
-                              {channelLabel(
-                                row.source
-                              )}
-                            </StatusPill>
-                            <StatusPill
-                              kind={
-                                paymentLabel(
-                                  row.payment_status
-                                ) ===
-                                "Pagado"
-                                  ? "success"
-                                  : "warning"
-                              }
-                            >
-                              {paymentLabel(
-                                row.payment_status
-                              )}
-                            </StatusPill>
-                            <StatusPill
-                              kind="neutral"
-                            >
-                              {dteLabel(row)}
-                            </StatusPill>
-                          </div>
-                        </button>
-                      )
-                    )}
+                        </article>
+                      );
+                    })}
                   </div>
-
-                    </>
-                  )}
 
                   <div className="flex flex-col gap-3 border-t border-neutral-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs text-neutral-400">
@@ -3006,20 +2550,7 @@ export default function AdminPaymentsDocumentsPage() {
                           Origen
                         </dt>
                         <dd>
-                          <StatusPill
-                            kind={
-                              normalizeChannel(
-                                selected.source
-                              ) ===
-                              "SHOWROOM"
-                                ? "neutral"
-                                : "info"
-                            }
-                          >
-                            {channelLabel(
-                              selected.source
-                            )}
-                          </StatusPill>
+                          <ChannelIcon value={selected.source} />
                         </dd>
                       </div>
                       <div className="flex items-center justify-between gap-4">
@@ -3042,13 +2573,10 @@ export default function AdminPaymentsDocumentsPage() {
                           </StatusPill>
                         </dd>
                       </div>
-                      <div className="flex items-center justify-between gap-4">
-                        <dt className="text-neutral-400">
-                          Monto
-                        </dt>
-                        <dd className="font-semibold text-neutral-950">
-                          {money(selected.total)}
-                        </dd>
+                      <div className="rounded-2xl bg-neutral-900 p-4 text-white">
+                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-neutral-300">Monto del pedido</dt>
+                        <dd className="mt-2 text-2xl font-semibold tabular-nums">{money(selected.total)}</dd>
+                        <dd className="mt-2 text-xs text-neutral-300">{selectedPaymentLabel === "Pagado" ? "Pago confirmado" : selectedPaymentLabel}</dd>
                       </div>
                       <div className="flex items-start justify-between gap-4">
                         <dt className="text-neutral-400">
@@ -3104,7 +2632,7 @@ export default function AdminPaymentsDocumentsPage() {
                             selected
                           )
                         }
-                        className="mt-3 h-10 w-full rounded-full border border-neutral-200 text-xs font-medium text-neutral-700 transition hover:border-black disabled:opacity-40"
+                        className="mt-3 h-11 w-full rounded-xl border border-neutral-200 text-xs font-medium text-neutral-700 transition hover:border-black disabled:opacity-40"
                       >
                         {proofLoadingId ===
                         selected.proof.id
@@ -3130,7 +2658,7 @@ export default function AdminPaymentsDocumentsPage() {
                                 selected
                               )
                             }
-                            className="h-10 rounded-full border border-rose-200 bg-rose-50 text-xs font-medium text-rose-700"
+                            className="h-11 rounded-xl border border-rose-200 bg-rose-50 text-xs font-medium text-rose-700"
                           >
                             Rechazar
                           </button>
@@ -3141,7 +2669,7 @@ export default function AdminPaymentsDocumentsPage() {
                                 selected
                               )
                             }
-                            className="h-10 rounded-full bg-black text-xs font-medium text-white"
+                            className="h-11 rounded-xl bg-black text-xs font-medium text-white"
                           >
                             Aprobar pago
                           </button>
@@ -3233,66 +2761,29 @@ export default function AdminPaymentsDocumentsPage() {
 
                     {selectedCanViewDte ? (
                       <>
-                        <button
-                          type="button"
-                          disabled={
-                            taxActionLoading ===
-                            "open"
-                          }
-                          onClick={() =>
-                            void openTaxDocument(
-                              selected
-                            )
-                          }
-                          className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-neutral-200 text-xs font-medium text-neutral-700 hover:border-black"
-                        >
-                          <Icon
-                            name="eye"
-                            className="h-4 w-4"
-                          />
-                          {taxActionLoading ===
-                          "open"
-                            ? "Abriendo..."
-                            : normalize(
-                                selected.document_type
-                              ) === "FACTURA"
-                            ? "Ver factura"
-                            : normalize(
-                                selected.document_type
-                              ) === "BOLETA"
-                            ? "Ver boleta"
-                            : "Ver documento"}
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={
-                            taxActionLoading ===
-                            "download"
-                          }
-                          onClick={() =>
-                            void downloadTaxDocument(
-                              selected
-                            )
-                          }
-                          className="mt-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-black text-xs font-medium text-white"
-                        >
-                          <Icon
-                            name="download"
-                            className="h-4 w-4"
-                          />
-                          Descargar PDF
-                        </button>
-
-                        <div
-                          className={`mt-3 grid gap-2 ${
-                            normalize(
-                              selected.document_type
-                            ) === "FACTURA"
-                              ? "grid-cols-3"
-                              : "grid-cols-2"
-                          }`}
-                        >
+                        <div className="mt-3 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Acciones del documento tributario">
+                          <button
+                            type="button"
+                            disabled={taxActionLoading === "open"}
+                            onClick={() => void openTaxDocument(selected)}
+                            title={taxActionLoading === "open" ? "Abriendo..." : "Ver documento"}
+                            aria-label="Ver documento tributario"
+                            aria-busy={taxActionLoading === "open"}
+                            className={crmPrimaryAction}
+                          >
+                            <Icon name="eye" className="h-5 w-5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={taxActionLoading === "download"}
+                            onClick={() => void downloadTaxDocument(selected)}
+                            title={taxActionLoading === "download" ? "Descargando..." : "Descargar PDF"}
+                            aria-label="Descargar PDF"
+                            aria-busy={taxActionLoading === "download"}
+                            className={crmAction}
+                          >
+                            <Icon name="download" className="h-5 w-5" />
+                          </button>
                           <button
                             type="button"
                             disabled={
@@ -3310,15 +2801,12 @@ export default function AdminPaymentsDocumentsPage() {
                                 selected
                               )
                             }
-                            className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2 text-[10px] font-medium text-neutral-700 transition hover:border-neutral-300 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            className={crmAction}
                           >
                             <Icon
                               name="mail"
-                              className="h-3.5 w-3.5 shrink-0"
+                              className="h-5 w-5 shrink-0"
                             />
-                            <span className="truncate">
-                              Enviar
-                            </span>
                           </button>
 
                           {normalize(
@@ -3339,15 +2827,12 @@ export default function AdminPaymentsDocumentsPage() {
                                   "print-letter"
                                 )
                               }
-                              className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2 text-[10px] font-medium text-neutral-700 transition hover:border-neutral-300 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
+                              className={crmAction}
                             >
                               <Icon
                                 name="print"
-                                className="h-3.5 w-3.5 shrink-0"
+                                className="h-5 w-5 shrink-0"
                               />
-                              <span className="truncate">
-                                Imprimir Carta
-                              </span>
                             </button>
                           ) : null}
 
@@ -3366,15 +2851,12 @@ export default function AdminPaymentsDocumentsPage() {
                                 "print-pos"
                               )
                             }
-                            className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2 text-[10px] font-medium text-neutral-700 transition hover:border-neutral-300 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            className={crmAction}
                           >
                             <Icon
                               name="pos-print"
-                              className="h-3.5 w-3.5 shrink-0"
+                              className="h-5 w-5 shrink-0"
                             />
-                            <span className="truncate">
-                              Imprimir POS
-                            </span>
                           </button>
                         </div>
 
@@ -3423,7 +2905,7 @@ export default function AdminPaymentsDocumentsPage() {
                               selected
                             )
                           }
-                          className="mt-3 h-10 w-full rounded-full bg-black text-xs font-medium text-white disabled:opacity-40"
+                          className="mt-3 h-11 w-full rounded-xl bg-black text-xs font-medium text-white disabled:opacity-40"
                         >
                           {selectedDteLabel ===
                           "En emisión"
@@ -3471,7 +2953,7 @@ export default function AdminPaymentsDocumentsPage() {
         </div>
       </div>
 
-      <TaxDocumentPdfModal
+      <TaxDocumentPdfModal crm
         preview={taxPreview}
         url={taxPreviewUrl}
         onClose={closeTaxPreview}
@@ -3510,7 +2992,7 @@ export default function AdminPaymentsDocumentsPage() {
           onClick={() =>
             void approvePayment()
           }
-          className="mt-4 h-11 w-full rounded-full bg-black text-xs font-medium text-white disabled:opacity-40"
+          className="mt-4 h-11 w-full rounded-xl bg-black text-xs font-medium text-white disabled:opacity-40"
         >
           {paymentActionLoading
             ? "Aprobando..."
@@ -3554,7 +3036,7 @@ export default function AdminPaymentsDocumentsPage() {
           onClick={() =>
             void rejectPayment()
           }
-          className="mt-4 h-11 w-full rounded-full bg-rose-600 text-xs font-medium text-white disabled:opacity-40"
+          className="mt-4 h-11 w-full rounded-xl bg-rose-600 text-xs font-medium text-white disabled:opacity-40"
         >
           {paymentActionLoading
             ? "Rechazando..."
@@ -3694,7 +3176,7 @@ export default function AdminPaymentsDocumentsPage() {
           onClick={() =>
             void confirmEmail()
           }
-          className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-black text-xs font-medium text-white disabled:opacity-40"
+          className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-black text-xs font-medium text-white disabled:opacity-40"
         >
           <Icon
             name="mail"
