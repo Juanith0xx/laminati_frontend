@@ -218,10 +218,26 @@ const isExpiredQuotation = (validUntil) => {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && value < chileTodayKey();
 };
 
-function Summary({ label, value, helper }) {
+function BoardIcon({ name, className = "h-5 w-5" }) {
+  const paths = {
+    refresh: "M20 11a8 8 0 1 0-2 6M20 4v7h-7",
+    search: "M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",
+    folder: "M3 7h7l2 2h9v11H3ZM3 7V4h7l2 3",
+    review: "M5 4h14v16H5ZM8 9h8M8 13h8M8 17h5",
+    trophy: "M8 3h8v7a4 4 0 0 1-8 0ZM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v6m-4 1h8",
+    wallet: "M3 5h17v14H3ZM20 10h-6v5h6M16 12.5h1",
+    edit: "M4 20l4-1L20 7l-4-4L4 15ZM14 5l4 4",
+    calendar: "M4 6h16v15H4ZM8 3v6m8-6v6M4 11h16M12 14v5m-2.5-2.5h5",
+    columns: "M3 4h18v16H3ZM9 4v16m6-16v16",
+    list: "M4 6h16M4 12h16M4 18h16",
+  };
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d={paths[name]} /></svg>;
+}
+
+function Summary({ label, value, helper, icon }) {
   return (
     <div className="rounded-[1.4rem] border border-black/5 bg-white p-5 shadow-sm">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">{label}</p>
+      <div className="flex items-center justify-between gap-2"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-500">{label}</p><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50"><BoardIcon name={icon} /></span></div>
       <p className="mt-3 text-2xl font-semibold tracking-[-0.04em] text-neutral-950">{value}</p>
       <p className="mt-1 text-xs leading-5 text-neutral-500">{helper}</p>
     </div>
@@ -229,6 +245,8 @@ function Summary({ label, value, helper }) {
 }
 
 function Card({ project, selected, onSelect }) {
+  const owner = project.assigned_name || project.created_by_name || "Sin responsable";
+  const initials = owner === "Sin responsable" ? "—" : owner.split(/\s+/).slice(0,2).map((part)=>part[0]).join("").toUpperCase();
   return (
     <button
       type="button"
@@ -264,9 +282,8 @@ function Card({ project, selected, onSelect }) {
                 ? "Proyecto sin nombre"
                 : "Cotización comercial")}
           </h3>
-          <p className="mt-1 truncate text-xs text-neutral-500">
-            {project.legal_name || project.customer_name}
-          </p>
+          <p className="mt-1 break-words text-xs text-neutral-600">{project.legal_name || project.customer_name}</p>
+          <p className="mt-1 break-words text-xs text-neutral-500">{clean(project.project_reference) ? `Ref.: ${project.project_reference}` : Object.hasOwn(project, "project_reference") ? "Sin referencia" : "Referencia en detalle"}</p>
         </div>
         <span
           className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-semibold uppercase ${
@@ -281,8 +298,9 @@ function Card({ project, selected, onSelect }) {
         </span>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <span className="text-sm font-semibold text-neutral-950">
+      <div className="mt-4 flex flex-col gap-1 rounded-xl bg-neutral-50 p-3">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Monto cotizado</span>
+        <span className="text-xl font-semibold tabular-nums tracking-tight text-neutral-950">
           {money.format(Number(project.total || 0))}
         </span>
         <span
@@ -298,28 +316,22 @@ function Card({ project, selected, onSelect }) {
       </div>
 
       <div className="mt-4 border-t border-neutral-100 pt-3">
-        <p className="truncate text-[11px] font-medium text-neutral-600">
+        <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Próxima acción</p><p className="break-words text-xs font-medium text-neutral-700">
           {project.next_followup_title || project.next_action || "Sin próxima acción"}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-neutral-400">
           <span className="inline-flex items-center gap-1.5">
-            <UserIcon className="h-3.5 w-3.5 text-blue-500" />
-            <span>{project.assigned_name || project.created_by_name || "Sin responsable"}</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-100 text-[10px] font-semibold text-neutral-700">{initials}</span><span className="text-neutral-600">{owner}</span>
           </span>
 
           {(() => {
             const theme = channelTheme(project.channel);
             return (
-              <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium ${theme.tone}`}>
-                <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full ${theme.iconWrap}`}>
-                  <ChannelIcon channel={project.channel} className="h-3 w-3" />
-                </span>
-                <span>{theme.label}</span>
-              </span>
+              <span title={theme.label} aria-label={theme.label} className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border ${theme.tone}`}><ChannelIcon channel={project.channel} className="h-4 w-4" /></span>
             );
           })()}
 
-          <span className={`inline-flex items-center gap-1.5 ${Number(project.view_count || 0) > 0 ? "text-blue-600" : "text-neutral-400"}`}>
+          <span className={`inline-flex items-center gap-1.5 ${Number(project.view_count || 0) > 0 ? "text-emerald-700" : "text-neutral-400"}`}>
             <EyeIcon className="h-3.5 w-3.5" />
             <span>{Number(project.view_count || 0) > 0 ? `${project.view_count} vista(s)` : "Sin vista"}</span>
           </span>
@@ -522,10 +534,10 @@ function Detail({
         <div className="mt-5 grid grid-cols-2 gap-2.5">
           {canEditQuotation ? (
             <Link
-              href={`/admin/showroom/cotizaciones/${quotation.id}/editar`}
+              href={`/admin/showroom/cotizaciones/${quotation.id}/editar`} title="Editar cotización"
               className="inline-flex min-h-11 items-center justify-center rounded-xl bg-black px-4 py-3 text-center text-xs font-semibold !text-white shadow-sm transition hover:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-black/20"
             >
-              Editar cotización
+              <BoardIcon name="edit" /> <span className="sr-only">Editar cotización</span>
             </Link>
           ) : (
             <span className="inline-flex min-h-11 items-center justify-center rounded-xl bg-neutral-100 px-4 py-3 text-center text-xs font-semibold text-neutral-400">
@@ -534,10 +546,10 @@ function Detail({
           )}
 
           <Link
-            href={`/admin/showroom/cotizaciones/${quotation.id}`}
+            href={`/admin/showroom/cotizaciones/${quotation.id}`} title="Ver cotización"
             className="inline-flex min-h-11 items-center justify-center rounded-xl border border-neutral-200 bg-white px-4 py-3 text-center text-xs font-semibold !text-neutral-800 transition hover:border-neutral-300 hover:bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-black/10"
           >
-            Ver cotización
+            <EyeIcon className="h-5 w-5" /> <span className="sr-only">Ver cotización</span>
           </Link>
 
           <button
@@ -604,7 +616,7 @@ function Detail({
 
       <div className="rounded-[1.5rem] border border-black/5 bg-white p-5 shadow-sm">
         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">Historial</p>
-        <div className="mt-4 space-y-4">
+        <div className="mt-4 space-y-4 border-l border-neutral-200 pl-3">
           {timeline.slice(0,15).map((event,index)=>(
             <div key={`${event.source}-${event.event_at}-${index}`} className="relative pl-5">
               <span className="absolute left-0 top-1.5 h-2 w-2 rounded-full bg-neutral-300" />
@@ -621,6 +633,7 @@ function Detail({
 
 export default function ProjectBoardPage() {
   const [projects,setProjects]=useState([]);
+  const [view,setView]=useState("kanban");
   const [summary,setSummary]=useState({});
   const [users,setUsers]=useState([]);
   const [selectedId,setSelectedId]=useState(null);
@@ -720,7 +733,7 @@ export default function ProjectBoardPage() {
   return (
     <div className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="mx-auto max-w-[1700px]">
-        <section className="rounded-[1.75rem] border border-black/5 bg-white px-6 py-7 shadow-sm sm:px-8">
+        <section className="relative overflow-hidden rounded-[1.75rem] border border-black/5 bg-white px-6 py-7 shadow-sm sm:px-8"><div aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
           <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">Laminati · Comercial</p>
@@ -730,8 +743,8 @@ export default function ProjectBoardPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={refresh} className="h-11 rounded-full border border-neutral-200 px-5 text-sm font-medium">Actualizar</button>
-              <Link href="/admin/cotizaciones/nueva/proyecto" className="inline-flex h-11 items-center rounded-full bg-black px-5 text-sm font-semibold !text-white transition hover:bg-neutral-800">
+              <button type="button" onClick={refresh} title="Actualizar" aria-label="Actualizar" className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-200 hover:bg-neutral-100"><BoardIcon name="refresh" /></button>
+              <Link href="/admin/cotizaciones/nueva/proyecto" className="inline-flex h-11 items-center rounded-xl bg-black px-5 text-sm font-semibold !text-white transition hover:bg-neutral-800">
                 + Nueva cotización de proyecto
               </Link>
             </div>
@@ -740,17 +753,17 @@ export default function ProjectBoardPage() {
         </section>
 
         <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Summary label="Cotizaciones activas" value={Number(summary.active_quotations ?? summary.active_projects ?? 0)} helper="Cotizaciones en proceso comercial" />
-          <Summary label="En revisión / negociación" value={Number(summary.in_review||0)} helper="Cotizaciones que requieren seguimiento" />
-          <Summary label="Ganadas" value={Number(summary.won_quotations ?? summary.won_projects ?? 0)} helper="Cotizaciones cerradas con éxito" />
-          <Summary label="Monto total cotizado" value={money.format(Number(summary.total_quoted||0))} helper="Suma de cotizaciones según filtros" />
+          <Summary icon="folder" label="Cotizaciones activas" value={Number(summary.active_quotations ?? summary.active_projects ?? 0)} helper="Cotizaciones en proceso comercial" />
+          <Summary icon="review" label="En revisión / negociación" value={Number(summary.in_review||0)} helper="Cotizaciones que requieren seguimiento" />
+          <Summary icon="trophy" label="Ganadas" value={Number(summary.won_quotations ?? summary.won_projects ?? 0)} helper="Cotizaciones cerradas con éxito" />
+          <Summary icon="wallet" label="Monto total cotizado" value={money.format(Number(summary.total_quoted||0))} helper="Suma de cotizaciones según filtros" />
         </section>
 
         <section className="mt-5 rounded-[1.5rem] border border-black/5 bg-white p-4 shadow-sm">
           <div className="grid gap-3 lg:grid-cols-[minmax(260px,1.4fr)_220px_260px_auto]">
-            <input value={search} onChange={(e)=>setSearch(e.target.value)}
+            <div className="relative min-w-0"><span className="pointer-events-none absolute left-3 top-3 text-neutral-400"><BoardIcon name="search" /></span><input aria-label="Buscar cotizaciones" value={search} onChange={(e)=>setSearch(e.target.value)}
               placeholder="Buscar COT, proyecto, cliente, RUT o código..."
-              className="h-11 rounded-xl border border-neutral-200 px-4 text-sm" />
+              className="h-11 w-full rounded-xl border border-neutral-200 pl-10 pr-3 text-sm" /></div>
             <select value={priority} onChange={(e)=>setPriority(e.target.value)}
               className="h-11 rounded-xl border border-neutral-200 bg-white px-3 text-sm">
               <option value="ALL">Todas las prioridades</option>
@@ -766,12 +779,16 @@ export default function ProjectBoardPage() {
           </div>
         </section>
 
-        <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="mt-5 grid gap-5 2xl:grid-cols-[minmax(0,1fr)_360px]">
           <section className="min-w-0 rounded-[1.5rem] border border-black/5 bg-white p-4 shadow-sm sm:p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div><h2 className="text-lg font-semibold">Pipeline comercial</h2><p className="text-xs text-neutral-500">{projects.length} cotizaciones · {view === "kanban" ? "Desplaza horizontalmente para ver todas las etapas" : "Vista agrupada por etapa"}</p></div>
+              <div className="flex gap-1 rounded-xl border border-neutral-200 p-1">{[["kanban","columns","Kanban"],["list","list","Listado"]].map(([id,icon,label])=><button key={id} type="button" title={label} aria-label={label} aria-pressed={view===id} onClick={()=>setView(id)} className={`flex h-10 w-10 items-center justify-center rounded-lg ${view===id?"bg-black text-white":"text-neutral-600 hover:bg-neutral-100"}`}><BoardIcon name={icon}/></button>)}</div>
+            </div>
             {loading ? (
               <div className="grid min-h-[420px] place-items-center text-sm text-neutral-400">Cargando cotizaciones...</div>
             ) : (
-              <div className="space-y-3">
+              <div className={view === "kanban" ? "flex items-stretch gap-3 overflow-x-auto pb-4" : "space-y-4"}>
                 {STAGES.map(([value,label,dot,panel])=>{
                   const stageProjects = grouped[value] || [];
 
@@ -780,11 +797,9 @@ export default function ProjectBoardPage() {
                       key={value}
                       onDragOver={(e)=>e.preventDefault()}
                       onDrop={(e)=>onDrop(e,value)}
-                      className={`grid gap-2 rounded-2xl border border-black/5 p-2.5 transition sm:grid-cols-[138px_minmax(0,1fr)] ${panel} ${
-                        stageProjects.length ? "min-h-[136px]" : "min-h-[68px]"
-                      }`}
+                      className={`rounded-2xl border border-neutral-200 p-3 transition ${panel} ${view === "kanban" ? "w-[300px] shrink-0 min-h-[420px]" : "w-full"}`}
                     >
-                      <div className="flex items-center justify-between gap-3 rounded-xl bg-white/70 px-3 py-2.5 sm:bg-white/60">
+                      <div className={`mb-3 h-1 rounded-full ${dot}`} /><div className="flex items-center justify-between gap-3 rounded-xl bg-white/70 px-3 py-2.5">
                         <div className="flex items-center gap-2">
                           <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} />
                           <h2 className="text-sm font-semibold text-neutral-900">{label}</h2>
@@ -794,11 +809,11 @@ export default function ProjectBoardPage() {
                         </span>
                       </div>
 
-                      <div className="min-w-0 overflow-x-auto pb-1">
+                      <p className="mb-3 px-3 text-lg font-semibold tabular-nums">{money.format(stageProjects.reduce((sum,p)=>sum+(Number(p.total)||0),0))}</p><div className="min-w-0 pb-1">
                         {stageProjects.length ? (
-                          <div className="flex min-w-max gap-3 pr-1">
+                          <div className={view === "kanban" ? "space-y-3" : "grid gap-3 sm:grid-cols-2 xl:grid-cols-3"}>
                             {stageProjects.map((project)=>(
-                              <div key={project.id} className="w-[280px] shrink-0">
+                              <div key={project.id} className="min-w-0">
                                 <Card
                                   project={project}
                                   selected={selectedId===project.id}
@@ -820,9 +835,10 @@ export default function ProjectBoardPage() {
             )}
           </section>
 
-          <div className="xl:sticky xl:top-24 xl:self-start">
+          <div className="2xl:self-start min-w-0">
           <Detail
-            detail={detail}
+            key={selectedId || "empty"}
+            detail={detail?.quotation?.id === selectedId ? detail : null}
             users={users}
             calendarItems={calendarItems}
             month={month}
