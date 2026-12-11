@@ -310,6 +310,14 @@ function ChevronDownIcon({ className = "" }) {
 }
 
 
+function ConvertIcon({ className = "" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M4 10V8a3 3 0 0 1 3-3h13m-4-3 4 3-4 3M20 14v2a3 3 0 0 1-3 3H4m4-3-4 3 4 3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function ProjectQuotationIcon({ className = "" }) {
   return (
     <svg
@@ -1505,7 +1513,7 @@ export default function QuotationsPage() {
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
               <Link
                 href="/admin/showroom"
-                className="inline-flex h-11 items-center justify-center rounded-full border border-black/10 bg-white px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-black/10 bg-white px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
               >
                 Showroom
               </Link>
@@ -1528,7 +1536,7 @@ export default function QuotationsPage() {
                     createQuotationMenuOpen
                   }
                   aria-haspopup="menu"
-                  className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-black px-5 text-sm font-semibold !text-white transition hover:bg-neutral-800 sm:w-auto"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-black px-5 text-sm font-semibold !text-white transition hover:bg-neutral-800 sm:w-auto"
                   style={{
                     color:
                       "#ffffff",
@@ -1612,9 +1620,29 @@ export default function QuotationsPage() {
           </div>
         </section>
 
-        <section className="rounded-[26px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:p-6">
+        <section aria-label="Resumen de cotizaciones" className="space-y-2">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {[
+              { label: "Total cotizado visible", value: money(data.quotations.reduce((sum, q) => sum + (Number(q.total) || 0), 0)) },
+              { label: "Cotizaciones encontradas", value: data.pagination?.total ?? data.quotations.length },
+              { label: "Visualizadas visibles", value: data.quotations.filter(q => normalizeTracking(q.tracking).has_been_viewed).length },
+              { label: "Convertidas visibles", value: data.quotations.filter(q => q.converted_order_id || q.status === "CONVERTED").length },
+            ].map(metric => (
+              <div key={metric.label} className="min-w-0 rounded-[22px] border border-black/5 bg-white p-4 sm:p-5">
+                <p className="text-xs font-medium text-neutral-500">{metric.label}</p>
+                <p className="mt-2 break-words text-xl font-semibold tracking-tight tabular-nums text-neutral-950 sm:text-2xl">{loading || error ? "—" : metric.value}</p>
+              </div>
+            ))}
+          </div>
+          <p className="px-1 text-xs text-neutral-500">Resumen de los resultados filtrados. Los indicadores visibles corresponden a las {data.quotations.length} cotizaciones cargadas; el contador de encontradas corresponde al total informado por la API.</p>
+        </section>
+
+        <section className="rounded-[26px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:p-5">
           <div className="grid gap-3 md:grid-cols-[1fr_190px_220px]">
+            <div className="relative min-w-0">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-neutral-400"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
             <input
+              aria-label="Buscar cotizaciones"
               value={search}
               onChange={(event) =>
                 setSearch(
@@ -1622,10 +1650,12 @@ export default function QuotationsPage() {
                 )
               }
               placeholder="Buscar número, cliente, RUT, proyecto, referencia, código o producto"
-              className="h-11 rounded-xl border border-neutral-200 px-4 text-sm outline-none transition focus:border-black"
+              className="h-11 w-full rounded-xl border border-neutral-200 pl-10 pr-4 text-sm outline-none transition focus:border-black"
             />
+            </div>
 
             <select
+              aria-label="Tipo de cotización"
               value={type}
               onChange={(event) =>
                 setType(
@@ -1646,6 +1676,7 @@ export default function QuotationsPage() {
             </select>
 
             <select
+              aria-label="Estado de cotización"
               value={status}
               onChange={(event) =>
                 setStatus(
@@ -1689,7 +1720,7 @@ export default function QuotationsPage() {
           </div>
         )}
 
-        <section className="overflow-hidden rounded-[26px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.04)]">
+        <section aria-label="Listado de cotizaciones">
           {loading ? (
             <div className="p-8 text-center text-sm text-neutral-500">
               Cargando cotizaciones...
@@ -1700,13 +1731,14 @@ export default function QuotationsPage() {
               No hay cotizaciones para mostrar.
             </div>
           ) : (
-            <div className="divide-y divide-black/5">
+            <div className="grid gap-3">
               {data.quotations.map(
                 (quotation) => {
                   const canEdit =
                     [
                       "DRAFT",
                       "SENT",
+                      "EXPIRED",
                     ].includes(
                       quotation.status
                     );
@@ -1753,10 +1785,10 @@ export default function QuotationsPage() {
                   return (
                     <div
                       key={quotation.id}
-                      className="grid gap-3 p-5 transition hover:bg-neutral-50 sm:grid-cols-[1.2fr_1fr_0.8fr_1fr_auto] sm:items-center"
+                      className="grid min-w-0 gap-4 rounded-[22px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)] transition hover:border-black/15 sm:grid-cols-2 xl:grid-cols-[1.45fr_1fr_1fr_1fr] sm:p-6"
                     >
-                      <div>
-                        <p className="text-sm font-semibold text-neutral-950">
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-semibold text-neutral-950">
                           {
                             quotation.quote_number
                           }
@@ -1771,7 +1803,7 @@ export default function QuotationsPage() {
                           </span>
 
                           <span
-                            className={`inline-flex rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em] ${
+                            className={`inline-flex rounded-xl px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em] ${
                               quotation.quotation_type === "PROJECT"
                                 ? "bg-sky-50 text-sky-700"
                                 : "bg-neutral-100 text-neutral-600"
@@ -1789,6 +1821,17 @@ export default function QuotationsPage() {
                             {quotation.project_name}
                           </p>
                         )}
+
+                        <p className="mt-1 text-xs text-neutral-500 break-words">
+                          {String(quotation.project_reference ?? "").trim() ? (
+                            <>
+                              <span className="font-semibold text-neutral-700">Referencia:</span>{" "}
+                              {String(quotation.project_reference).trim()}
+                            </>
+                          ) : (
+                            "Sin referencia"
+                          )}
+                        </p>
 
                         <div
                           className="mt-2 flex flex-wrap items-center gap-1.5"
@@ -1826,8 +1869,9 @@ export default function QuotationsPage() {
                         </div>
                       </div>
 
-                      <div>
-                        <p className="text-sm text-neutral-900">
+                      <div className="min-w-0">
+                        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Cliente</p>
+                        <p className="break-words text-sm text-neutral-900">
                           {quotation.legal_name ||
                             quotation.customer_name}
                         </p>
@@ -1837,8 +1881,9 @@ export default function QuotationsPage() {
                         </p>
                       </div>
 
-                      <div>
-                        <p className="text-sm font-semibold text-neutral-950">
+                      <div className="min-w-0">
+                        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Total cotización</p>
+                        <p className="break-words text-xl font-semibold tracking-tight tabular-nums text-neutral-950">
                           {money(
                             quotation.total
                           )}
@@ -1852,8 +1897,9 @@ export default function QuotationsPage() {
                         </p>
                       </div>
 
-                      <div>
-                        <span className="inline-flex rounded-full bg-neutral-100 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-700">
+                      <div className="min-w-0">
+                        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Estado y seguimiento</p>
+                        <span className="inline-flex rounded-xl bg-neutral-100 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-neutral-700">
                           {statusLabel[
                             quotation.status
                           ] ||
@@ -1880,15 +1926,15 @@ export default function QuotationsPage() {
                                 quotation
                               )
                             }
-                            className="mt-1 text-[10px] font-medium text-neutral-400 underline-offset-2 transition hover:text-neutral-700 hover:underline"
+                            className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-black/20"
                           >
-                            Ver actividad
+                            <ActivityIcon className="h-3.5 w-3.5" /> Ver actividad
                           </button>
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
-                        {canEdit && (
+                      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-black/5 pt-4 sm:col-span-2 sm:justify-end xl:col-span-4">
+                        {canEdit ? (
                           <Link
                             href={
                               quotation.is_bathroom_quotation
@@ -1901,25 +1947,31 @@ export default function QuotationsPage() {
                                 ? "Editar cotización de baño"
                                 : "Editar cotización"
                             }
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white text-neutral-700 transition hover:border-black/20 hover:bg-neutral-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-black/15"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-black/10 bg-white text-neutral-700 transition hover:border-black/20 hover:bg-neutral-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-black/15"
                           >
-                            <EditIcon className="h-[18px] w-[18px]" />
+                            <EditIcon className="h-5 w-5" />
                           </Link>
+                        ) : (
+                          <button type="button" disabled aria-label="Editar cotización no disponible" title="El estado actual no permite editar" className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-black/10 bg-neutral-50 text-neutral-400 disabled:cursor-not-allowed"><EditIcon className="h-5 w-5" /></button>
                         )}
 
                         <Link
                           href={`/admin/cotizaciones/${quotation.id}`}
-                          className="inline-flex h-10 items-center justify-center rounded-full bg-black px-4 text-xs font-medium !text-white transition hover:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-black/20"
+                          aria-label={`Ver detalle de cotización ${quotation.quote_number}`}
+                          title="Ver detalle"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-black !text-white transition hover:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-black/20"
                           style={{
                             color:
                               "#ffffff",
                           }}
                         >
-                          Ver detalle →
+                          <EyeIcon className="h-5 w-5" />
                         </Link>
 
-                        {canConvert && (
+                        {(
                           <button
+                            disabled={!canConvert}
+                            aria-label={`Convertir cotización ${quotation.quote_number}`}
                             type="button"
                             onClick={() => {
                               setError("");
@@ -1928,17 +1980,17 @@ export default function QuotationsPage() {
                                 quotation
                               );
                             }}
-                            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-black/10 bg-white px-4 text-xs font-semibold text-neutral-800 transition hover:border-black/20 hover:bg-neutral-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-black/15"
-                            title="Convertir en venta y emitir documento tributario"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-black/10 bg-white text-neutral-800 transition hover:border-black/20 hover:bg-neutral-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-black/15 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white"
+                            title={canConvert ? "Convertir en venta y emitir documento tributario" : quotation.status === "EXPIRED" ? "Renueva la vigencia antes de convertir" : "El estado actual no permite convertir"}
                           >
-                            Convertir
-                            <ChevronDownIcon className="h-3.5 w-3.5" />
+                            <ConvertIcon className="h-5 w-5" />
                           </button>
                         )}
 
 
-                        {canDelete && (
+                        {(
                           <button
+                            disabled={!canDelete}
                             type="button"
                             onClick={() => {
                               setError(
@@ -1953,9 +2005,9 @@ export default function QuotationsPage() {
                             }}
                             aria-label={`Eliminar cotización ${quotation.quote_number}`}
                             title="Eliminar cotización"
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-red-200 bg-white text-red-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-200"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-red-200 bg-white text-red-600 transition hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-200 disabled:cursor-not-allowed disabled:opacity-40"
                           >
-                            <TrashIcon className="h-[18px] w-[18px]" />
+                            <TrashIcon className="h-5 w-5" />
                           </button>
                         )}
                       </div>
