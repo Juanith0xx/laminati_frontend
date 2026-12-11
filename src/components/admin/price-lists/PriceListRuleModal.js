@@ -206,11 +206,13 @@ export default function PriceListRuleModal({
 
       <form
         onSubmit={handleSubmit}
-        className="relative flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-[30px] border border-black/5 bg-[#f7f6f3] shadow-2xl"
+        role="dialog" aria-modal="true" aria-label={mode === "edit" ? "Editar" : "Crear"}
+        className="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[30px] border border-black/5 bg-[#f7f6f3] shadow-2xl"
       >
-        <header className="flex items-start justify-between gap-4 border-b border-black/5 bg-white px-6 py-5 sm:px-7">
+        <div className="h-[3px] shrink-0 bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-black/5 bg-white px-6 py-5 sm:px-7">
           <div>
-            <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-500">
               Regla de descuento
             </p>
             <h2 className="mt-1 text-2xl font-semibold tracking-[-0.04em] text-black">
@@ -226,7 +228,7 @@ export default function PriceListRuleModal({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white text-xl text-neutral-500 transition hover:bg-neutral-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-black/10 bg-white text-xl text-neutral-500 transition hover:bg-neutral-50"
             aria-label="Cerrar"
           >
             ×
@@ -242,7 +244,7 @@ export default function PriceListRuleModal({
 
           {mode === "edit" ? (
             <div className="rounded-2xl border border-neutral-200 bg-white px-4 py-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
                 {isProduct ? "Producto" : "Colección"}
               </p>
               <p className="mt-1 text-sm font-semibold text-neutral-900">
@@ -297,7 +299,7 @@ export default function PriceListRuleModal({
                           </span>
                           <span
                             className={`mt-0.5 block truncate text-xs ${
-                              checked ? "text-white/65" : "text-neutral-400"
+                              checked ? "text-white/65" : "text-neutral-500"
                             }`}
                           >
                             {product.collection || "Sin colección"} · Precio base {money(product.base_price)}
@@ -341,7 +343,9 @@ export default function PriceListRuleModal({
             </label>
           )}
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-[1fr_1fr]">
+          <section className="mt-5 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
+          <h3 className="mb-4 text-sm font-semibold text-neutral-900">Condiciones de descuento</h3>
+          <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="mb-2 block text-xs font-semibold text-neutral-700">
                 Tipo de descuento
@@ -373,13 +377,14 @@ export default function PriceListRuleModal({
                   onChange={(event) => setDiscountValue(event.target.value)}
                   className="h-12 w-full rounded-2xl border border-neutral-200 bg-white px-4 pr-12 text-sm outline-none transition focus:border-black"
                 />
-                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-neutral-400">
+                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-neutral-500">
                   {discountType === "PERCENTAGE" ? "%" : "$"}
                 </span>
               </div>
             </label>
           </div>
 
+          </section>
           <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white px-4 py-4">
             <div>
               <p className="text-sm font-semibold text-neutral-900">Regla activa</p>
@@ -408,12 +413,12 @@ export default function PriceListRuleModal({
           </div>
         </div>
 
-        <footer className="flex flex-col-reverse gap-2 border-t border-black/5 bg-white px-6 py-5 sm:flex-row sm:justify-end sm:px-7">
+        <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-black/5 bg-white px-6 py-5 sm:flex-row sm:justify-end sm:px-7">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="h-11 rounded-full border border-black/10 bg-white px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-50"
+            className="h-11 rounded-xl border border-black/10 bg-white px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-50"
           >
             Cancelar
           </button>
@@ -421,7 +426,7 @@ export default function PriceListRuleModal({
           <button
             type="submit"
             disabled={saving}
-            className="h-11 rounded-full bg-black px-6 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-50"
+            className="h-11 rounded-xl bg-black px-6 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-50"
           >
             {saving
               ? "Guardando..."

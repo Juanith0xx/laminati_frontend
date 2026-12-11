@@ -116,11 +116,13 @@ export default function PriceListFormModal({
 
       <form
         onSubmit={handleSubmit}
-        className="relative max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-[30px] border border-black/5 bg-[#f7f6f3] shadow-2xl"
+        role="dialog" aria-modal="true" aria-label={mode === "edit" ? "Editar" : "Crear"}
+        className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[30px] border border-black/5 bg-[#f7f6f3] shadow-2xl"
       >
-        <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-black/5 bg-white/95 px-6 py-5 backdrop-blur sm:px-7">
+        <div className="h-[3px] shrink-0 bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
+        <header className="shrink-0 flex shrink-0 items-start justify-between gap-4 border-b border-black/5 bg-white/95 px-6 py-5 backdrop-blur sm:px-7">
           <div>
-            <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-500">
               Condiciones comerciales
             </p>
             <h2 className="mt-1 text-2xl font-semibold tracking-[-0.04em] text-black">
@@ -132,20 +134,22 @@ export default function PriceListFormModal({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white text-xl text-neutral-500 transition hover:bg-neutral-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-black/10 bg-white text-xl text-neutral-500 transition hover:bg-neutral-50"
             aria-label="Cerrar"
           >
             ×
           </button>
         </header>
 
-        <div className="space-y-5 p-6 sm:p-7">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
           {error && (
             <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               {error}
             </div>
           )}
 
+          <section className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
+            <h3 className="text-sm font-semibold text-neutral-900">Información general</h3>
           <label className="block">
             <span className="mb-2 block text-xs font-semibold text-neutral-700">
               Nombre de la lista
@@ -172,6 +176,9 @@ export default function PriceListFormModal({
             />
           </label>
 
+          </section>
+          <section className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
+            <h3 className="text-sm font-semibold text-neutral-900">Vigencia comercial</h3>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="mb-2 block text-xs font-semibold text-neutral-700">
@@ -199,6 +206,7 @@ export default function PriceListFormModal({
             </label>
           </div>
 
+          </section>
           <div className="flex items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white px-4 py-4">
             <div>
               <p className="text-sm font-semibold text-neutral-900">Lista activa</p>
@@ -227,12 +235,12 @@ export default function PriceListFormModal({
           </div>
         </div>
 
-        <footer className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-black/5 bg-white/95 px-6 py-5 backdrop-blur sm:flex-row sm:justify-end sm:px-7">
+        <footer className="shrink-0 flex flex-col-reverse gap-2 border-t border-black/5 bg-white/95 px-6 py-5 backdrop-blur sm:flex-row sm:justify-end sm:px-7">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="h-11 rounded-full border border-black/10 bg-white px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-50"
+            className="h-11 rounded-xl border border-black/10 bg-white px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-50"
           >
             Cancelar
           </button>
@@ -240,7 +248,7 @@ export default function PriceListFormModal({
           <button
             type="submit"
             disabled={saving}
-            className="h-11 rounded-full bg-black px-6 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-50"
+            className="h-11 rounded-xl bg-black px-6 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-50"
           >
             {saving
               ? "Guardando..."

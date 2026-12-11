@@ -334,8 +334,9 @@ function PriceListUsersModal({
 
   return (
     <div className="fixed inset-0 z-[180] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-[28px] bg-white shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-neutral-100 px-5 py-5 sm:px-6">
+      <div role="dialog" aria-modal="true" aria-label="Asignar usuarios" className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] bg-white shadow-2xl">
+        <div className="h-[3px] shrink-0 bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-neutral-100 px-5 py-5 sm:px-6">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
               Lista de precios
@@ -353,13 +354,13 @@ function PriceListUsersModal({
             onClick={onClose}
             disabled={saving}
             aria-label="Cerrar"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 transition hover:bg-neutral-50 disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 text-neutral-500 transition hover:bg-neutral-50 disabled:opacity-40"
           >
-            <CloseIcon className="h-4 w-4" />
+            <CloseIcon className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-neutral-50 px-5 py-5 sm:px-6">
           <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
             Cada usuario puede tener una sola lista de precios. Si seleccionas un usuario que ya posee otra lista, esta asignación la reemplazará.
           </div>
@@ -420,6 +421,7 @@ function PriceListUsersModal({
                       className="mt-1 h-4 w-4 accent-black"
                     />
 
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-neutral-100 text-sm font-semibold text-neutral-700" aria-hidden="true">{(fullName || user.email || "U").slice(0, 1).toUpperCase()}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="truncate text-sm font-semibold text-neutral-900">
@@ -458,7 +460,7 @@ function PriceListUsersModal({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="h-11 rounded-full border border-black/10 bg-white px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-40"
+            className="h-11 rounded-xl border border-black/10 bg-white px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-40"
           >
             Cancelar
           </button>
@@ -466,9 +468,9 @@ function PriceListUsersModal({
             type="button"
             onClick={handleSave}
             disabled={saving || loading}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-black px-5 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-40"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-black px-5 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-40"
           >
-            <UserPlusIcon className="h-4 w-4" />
+            <UserPlusIcon className="h-5 w-5" />
             {saving ? "Guardando..." : "Guardar asignaciones"}
           </button>
         </div>
@@ -496,12 +498,18 @@ function StatusBadge({ active }) {
   );
 }
 
+function CrmIcon({ name, className = "h-5 w-5" }) {
+  const paths = { list: "M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1", check: "M5 12l4 4L19 6", percent: "M5 19L19 5M7 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4M17 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4", users: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M22 21v-2a4 4 0 0 0-3-4M17 3a4 4 0 0 1 0 8", search: "M21 21l-5-5M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14", package: "M3 7l9-4 9 4v10l-9 4-9-4V7l9 5 9-5M12 12v9", layers: "M12 3l9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5" };
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d={paths[name] || paths.list} /></svg>;
+}
+
 function MetricCard({ label, value, caption }) {
   return (
     <article className="rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)]">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-        {label}
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-600">{label}</p>
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${label === "Activas" ? "bg-emerald-50 text-emerald-700" : "bg-neutral-100 text-neutral-800"}`}><CrmIcon name={{ Listas: "list", Activas: "check", Reglas: "percent", Usuarios: "users" }[label]} /></span>
+      </div>
       <p className="mt-2 text-3xl font-semibold tracking-tight text-black">
         {value}
       </p>
@@ -536,6 +544,7 @@ export default function AdminPriceListsPage() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [detailTab, setDetailTab] = useState("rules");
 
   const [formModal, setFormModal] = useState({
     open: false,
@@ -808,18 +817,18 @@ export default function AdminPriceListsPage() {
             <button
               type="button"
               onClick={() => refreshAll()}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
+              title="Actualizar" aria-label="Actualizar"
+                      className="inline-flex h-11 items-center gap-2 rounded-xl border border-black/10 bg-white w-11 justify-center text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
             >
-              <RefreshIcon className="h-4 w-4" />
-              Actualizar
+              <RefreshIcon className="h-5 w-5" />
             </button>
 
             <button
               type="button"
               onClick={openCreateList}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-black px-5 text-sm font-semibold text-white transition hover:bg-neutral-800"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-black px-5 text-sm font-semibold text-white transition hover:bg-neutral-800"
             >
-              <PlusIcon className="h-4 w-4" />
+              <PlusIcon className="h-5 w-5" />
               Nueva lista
             </button>
           </div>
@@ -865,15 +874,16 @@ export default function AdminPriceListsPage() {
         )}
 
         <section className="mt-5 rounded-[26px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:p-6">
-          <div className="grid gap-3 lg:grid-cols-[1fr_220px]">
-            <input
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_220px_auto]">
+            <div className="relative min-w-0"><CrmIcon name="search" className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-neutral-500" />
+            <input aria-label="Buscar listas"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Buscar lista por nombre o descripción..."
-              className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
-            />
+              className="h-11 w-full rounded-xl border border-neutral-200 bg-white pl-10 pr-3 text-sm outline-none transition focus:border-black"
+            /></div>
 
-            <select
+            <select aria-label="Estado de la lista"
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
               className="h-11 rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
@@ -882,10 +892,11 @@ export default function AdminPriceListsPage() {
               <option value="ACTIVE">Solo activas</option>
               <option value="INACTIVE">Solo inactivas</option>
             </select>
+            <button type="button" onClick={() => { setSearch(""); setStatusFilter("ALL"); }} className="h-11 rounded-xl border border-neutral-200 px-4 text-sm font-medium">Limpiar</button>
           </div>
         </section>
 
-        <div className="mt-5 grid gap-5 xl:grid-cols-[420px_minmax(0,1fr)]">
+        <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(250px,300px)_minmax(0,1fr)] items-start">
           <section className="rounded-[26px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-4">
               <div>
@@ -921,7 +932,8 @@ export default function AdminPriceListsPage() {
                     <button
                       type="button"
                       key={item.id}
-                      onClick={() => setSelectedId(item.id)}
+                      onClick={() => { setSelectedId(item.id); setDetailTab("rules"); }}
+                      aria-pressed={active}
                       className={`w-full rounded-2xl border p-4 text-left transition ${
                         active
                           ? "border-black bg-black text-white shadow-sm"
@@ -930,7 +942,8 @@ export default function AdminPriceListsPage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold">
+                          <CrmIcon name="list" className="mb-3 h-5 w-5" />
+                          <p className="break-words text-base font-semibold">
                             {item.name}
                           </p>
                           <p
@@ -954,8 +967,8 @@ export default function AdminPriceListsPage() {
                           active ? "text-white/70" : "text-neutral-500"
                         }`}
                       >
-                        <span>{item.rules_count || 0} reglas</span>
-                        <span>{item.assigned_users_count || 0} usuarios</span>
+                        <span className="inline-flex items-center gap-1"><CrmIcon name="percent" className="h-4 w-4" />{item.rules_count || 0} reglas</span>
+                        <span className="inline-flex items-center gap-1"><CrmIcon name="users" className="h-4 w-4" />{item.assigned_users_count || 0} usuarios</span>
                       </div>
                     </button>
                   );
@@ -1011,31 +1024,34 @@ export default function AdminPriceListsPage() {
                     <button
                       type="button"
                       onClick={() => setUsersModalOpen(true)}
-                      className="inline-flex h-11 items-center gap-2 rounded-full bg-black px-4 text-sm font-semibold text-white transition hover:bg-neutral-800"
+                      title="Asignar usuarios" aria-label="Asignar usuarios"
+                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-black w-11 justify-center text-sm font-semibold text-white transition hover:bg-neutral-800"
                     >
-                      <UserPlusIcon className="h-4 w-4" />
-                      Asignar usuarios
+                      <UserPlusIcon className="h-5 w-5" />
                     </button>
                     <button
                       type="button"
                       onClick={openEditList}
-                      className="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white px-4 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
+                      title="Editar" aria-label="Editar"
+                      className="inline-flex h-11 items-center gap-2 rounded-xl border border-black/10 bg-white w-11 justify-center text-sm font-medium text-neutral-700 transition hover:bg-neutral-50"
                     >
-                      <EditIcon className="h-4 w-4" />
-                      Editar
+                      <EditIcon className="h-5 w-5" />
                     </button>
                     <button
                       type="button"
                       onClick={requestDeleteList}
-                      className="inline-flex h-11 items-center gap-2 rounded-full border border-red-200 bg-white px-4 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                      title="Eliminar" aria-label="Eliminar"
+                      className="inline-flex h-11 items-center gap-2 rounded-xl border border-red-200 bg-white w-11 justify-center text-sm font-medium text-red-600 transition hover:bg-red-50"
                     >
-                      <DeleteIcon className="h-4 w-4" />
-                      Eliminar
+                      <DeleteIcon className="h-5 w-5" />
                     </button>
                   </div>
                 </div>
 
-                <div className="mt-7 border-t border-neutral-100 pt-6">
+                <div className="mt-6 flex flex-wrap gap-2 border-b border-neutral-200 pb-4" aria-label="Vista de detalle">
+                  {[["rules", "Reglas de descuento", rules.length], ["users", "Usuarios asignados", assignedUsers.length]].map(([key, label, count]) => <button key={key} type="button" aria-pressed={detailTab === key} onClick={() => setDetailTab(key)} className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold ${detailTab === key ? "border-black bg-black text-white" : "border-neutral-200 bg-white text-neutral-700"}`}><CrmIcon name={key === "rules" ? "percent" : "users"} className="h-5 w-5" />{label}<span className="text-xs opacity-70">{count}</span></button>)}
+                </div>
+                {detailTab === "rules" && <div className="mt-5">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
@@ -1054,7 +1070,7 @@ export default function AdminPriceListsPage() {
                         type="button"
                         onClick={() => openCreateRule("PRODUCT")}
                         disabled={loadingCatalog}
-                        className="inline-flex h-10 items-center gap-2 rounded-full bg-black px-4 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-40"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-black px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-40"
                       >
                         <PlusIcon className="h-3.5 w-3.5" />
                         Producto
@@ -1063,7 +1079,7 @@ export default function AdminPriceListsPage() {
                         type="button"
                         onClick={() => openCreateRule("COLLECTION")}
                         disabled={loadingCatalog}
-                        className="inline-flex h-10 items-center gap-2 rounded-full border border-black/10 bg-white px-4 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-40"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-4 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-40"
                       >
                         <PlusIcon className="h-3.5 w-3.5" />
                         Colección
@@ -1079,35 +1095,24 @@ export default function AdminPriceListsPage() {
                       />
                     </div>
                   ) : (
-                    <div className="mt-4 overflow-hidden rounded-2xl border border-neutral-200">
-                      <div className="hidden grid-cols-[120px_minmax(0,1fr)_150px_110px_100px] gap-3 bg-neutral-950 px-4 py-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-white md:grid">
-                        <span>Tipo</span>
-                        <span>Producto / colección</span>
-                        <span>Descuento</span>
-                        <span>Estado</span>
-                        <span className="text-right">Acciones</span>
-                      </div>
-
-                      <div className="divide-y divide-neutral-100">
+                    <div className="mt-4 space-y-3">
                         {rules.map((rule) => (
                           <div
                             key={rule.id}
-                            className="grid gap-3 px-4 py-4 md:grid-cols-[120px_minmax(0,1fr)_150px_110px_100px] md:items-center"
+                            className="grid min-w-0 gap-3 rounded-2xl border border-neutral-200 bg-white p-4 sm:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(100px,auto)_auto] 2xl:items-center"
                           >
-                            <div>
+                            <div className="min-w-0 sm:col-span-2 2xl:col-span-1">
                               <span
-                                className={`inline-flex rounded-full px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] ${
+                                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] ${
                                   rule.scope_type === "PRODUCT"
                                     ? "bg-blue-50 text-blue-700"
                                     : "bg-violet-50 text-violet-700"
                                 }`}
                               >
+                                <CrmIcon name={rule.scope_type === "PRODUCT" ? "package" : "layers"} className="h-4 w-4" />
                                 {rule.scope_type === "PRODUCT" ? "Producto" : "Colección"}
                               </span>
-                            </div>
-
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-neutral-900">
+                              <p className="mt-2 break-words text-sm font-semibold text-neutral-900">
                                 {selectedRuleLabel(rule)}
                               </p>
                               {rule.scope_type === "PRODUCT" && (
@@ -1122,8 +1127,9 @@ export default function AdminPriceListsPage() {
                               )}
                             </div>
 
-                            <div>
-                              <span className="text-base font-semibold text-neutral-900">
+                            <div className={`rounded-xl border p-3 ${rule.is_active ? "border-emerald-100 bg-emerald-50" : "border-neutral-200 bg-neutral-50"}`}>
+                              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-neutral-600">Descuento comercial</p>
+                              <span className={`text-2xl font-semibold tabular-nums ${rule.is_active ? "text-emerald-700" : "text-neutral-700"}`}>
                                 {discountLabel(rule)}
                               </span>
                               <span className="ml-1 text-[10px] text-neutral-400">
@@ -1131,17 +1137,15 @@ export default function AdminPriceListsPage() {
                               </span>
                             </div>
 
-                            <div>
+                            <div className="flex flex-col items-start gap-3 sm:items-end">
                               <StatusBadge active={rule.is_active} />
-                            </div>
-
-                            <div className="flex justify-start gap-2 md:justify-end">
+                              <div className="flex gap-2">
                               <button
                                 type="button"
                                 onClick={() => openEditRule(rule)}
                                 title="Editar regla"
                                 aria-label="Editar regla"
-                                className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 text-neutral-600 transition hover:bg-neutral-50"
+                                className="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-200 text-neutral-600 transition hover:bg-neutral-50"
                               >
                                 <EditIcon className="h-4 w-4" />
                               </button>
@@ -1150,19 +1154,19 @@ export default function AdminPriceListsPage() {
                                 onClick={() => requestDeleteRule(rule)}
                                 title="Eliminar regla"
                                 aria-label="Eliminar regla"
-                                className="flex h-9 w-9 items-center justify-center rounded-xl border border-red-200 text-red-500 transition hover:bg-red-50"
+                                className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-200 text-red-500 transition hover:bg-red-50"
                               >
                                 <DeleteIcon className="h-4 w-4" />
                               </button>
+                              </div>
                             </div>
                           </div>
                         ))}
-                      </div>
                     </div>
                   )}
-                </div>
+                </div>}
 
-                <div className="mt-7 border-t border-neutral-100 pt-6">
+                {detailTab === "users" && <div className="mt-5">
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
@@ -1175,7 +1179,7 @@ export default function AdminPriceListsPage() {
                     <button
                       type="button"
                       onClick={() => setUsersModalOpen(true)}
-                      className="inline-flex h-10 items-center gap-2 rounded-full border border-black/10 bg-white px-4 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50"
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-4 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50"
                     >
                       <UserPlusIcon className="h-3.5 w-3.5" />
                       Gestionar usuarios
@@ -1206,7 +1210,7 @@ export default function AdminPriceListsPage() {
                       ))}
                     </div>
                   )}
-                </div>
+                </div>}
               </>
             )}
           </section>

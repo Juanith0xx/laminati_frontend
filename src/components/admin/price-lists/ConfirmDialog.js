@@ -22,8 +22,9 @@ export default function ConfirmDialog({
         onClick={loading ? undefined : onClose}
       />
 
-      <div className="relative w-full max-w-md rounded-[28px] border border-black/5 bg-white p-6 shadow-2xl sm:p-7">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
+      <div role="alertdialog" aria-modal="true" aria-label={title} className="relative w-full max-w-md rounded-[28px] border border-black/5 bg-white p-6 shadow-2xl sm:p-7">
+        <div className={`mb-4 grid h-12 w-12 place-items-center rounded-xl ${danger ? "bg-red-50 text-red-600" : "bg-neutral-100 text-neutral-900"}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path strokeLinecap="round" d="M12 7v6m0 4h.01"/></svg></div>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-500">
           Confirmación
         </p>
 
@@ -40,7 +41,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="h-11 rounded-full border border-black/10 bg-white px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-50"
+            className="h-11 rounded-xl border border-black/10 bg-white px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -49,7 +50,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`h-11 rounded-full px-5 text-sm font-semibold text-white transition disabled:opacity-50 ${
+            className={`h-11 rounded-xl px-5 text-sm font-semibold text-white transition disabled:opacity-50 ${
               danger
                 ? "bg-red-600 hover:bg-red-700"
                 : "bg-black hover:bg-neutral-800"
