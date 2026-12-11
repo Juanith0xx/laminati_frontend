@@ -1020,6 +1020,8 @@ function ShowroomCrmIcon({ name, className = "h-5 w-5" }) {
     invoice: <><path d="M6 3h8l4 4v14H6V3ZM14 3v5h4M9 12h6M9 16h6" /></>,
     search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></>,
     plus: <path d="M12 5v14M5 12h14" />,
+    cart: <><path d="M3 4h2l2.5 11h11L21 7H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></>,
+    tag: <><path d="M3 3h8l10 10-8 8L3 11V3Z" /><circle cx="7.5" cy="7.5" r="1" /></>,
     check: <path d="m5 12 4 4L19 6" />,
   };
   return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
@@ -4925,9 +4927,13 @@ function ShowroomContent() {
                         return (
                           <article
                             key={product.id}
-                            className="group grid grid-cols-[64px_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-neutral-200 bg-white p-4 transition hover:border-neutral-400 sm:grid-cols-[88px_minmax(0,1fr)_auto]"
+                            className={`group grid grid-cols-[72px_minmax(0,1fr)] items-start gap-x-4 gap-y-3 rounded-2xl border p-4 transition sm:grid-cols-[96px_minmax(0,1fr)_minmax(150px,auto)] sm:p-5 ${
+                              promotionPricing && !isFexShipping
+                                ? "border-emerald-500 bg-emerald-50/60 hover:border-emerald-600"
+                                : "border-neutral-200 bg-white hover:border-neutral-400"
+                            }`}
                           >
-                            <div className="row-span-2 h-16 w-16 overflow-hidden rounded-xl sm:h-[88px] sm:w-[88px] border border-black/5 bg-white">
+                            <div className="row-span-2 h-[72px] w-[72px] overflow-hidden rounded-xl border border-black/5 bg-white sm:h-24 sm:w-24">
                               {imageUrl ? (
                                 <img
                                   src={imageUrl}
@@ -4954,13 +4960,13 @@ function ShowroomContent() {
                               </p>
                             </div>
 
-                            <div>
+                            <div className="col-start-2 min-w-0 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:border-l sm:border-black/10 sm:pl-4">
                               <span
-                                className={`inline-flex items-center gap-1 max-w-full rounded-full px-2.5 py-1 text-[11px] font-medium shadow-sm ${
+                                className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold ${
                                   isFexShipping
                                     ? "bg-sky-50 text-sky-700"
                                     : available > 0
-                                      ? "bg-emerald-50 text-emerald-700"
+                                      ? "bg-emerald-100 text-emerald-800"
                                       : "bg-amber-50 text-amber-700"
                                 }`}
                               >
@@ -4968,12 +4974,28 @@ function ShowroomContent() {
                                 {isFexShipping
                                   ? "Despacho FEX"
                                   : available > 0
-                                    ? `Stock ${Math.trunc(available)}`
+                                    ? `Stock: ${Math.trunc(available)}`
                                     : "Sin stock"}
                               </span>
+                            <div className="mt-3 min-w-0">
+                              <p className="text-xs font-medium text-neutral-700">
+                                IVA incluido
+                              </p>
+                              <p className={`mt-1 break-words text-xs ${promotionPricing && !isFexShipping ? "font-medium text-emerald-800" : "text-neutral-500"}`}>
+                                {isFexShipping
+                                  ? "Valor editable por operación"
+                                  : exclusivePricing
+                                    ? `Ahorras ${money(exclusivePricing.discount_per_unit)} por unidad`
+                                    : promotionPricing
+                                      ? `Ahorras ${money(promotionPricing.discount_per_unit)} por unidad`
+                                      : quantityTiers.length > 0
+                                        ? getPromotionTierCompactLabel(product)
+                                        : "Bodega principal"}
+                              </p>
+                            </div>
                             </div>
 
-                            <div className="col-start-2 min-w-0 sm:col-start-2">
+                            <div className="col-start-2 min-w-0 sm:col-start-2 sm:row-start-2">
                               <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Precio unitario</p>
                               {isFexShipping ? (
                                 <p className="text-lg font-semibold text-neutral-950">
@@ -4996,10 +5018,11 @@ function ShowroomContent() {
                                   <p className="text-[10px] text-neutral-400 line-through">
                                     {money(promotionPricing.base_price)}
                                   </p>
-                                  <p className="text-lg font-semibold text-emerald-700">
+                                  <p className="text-2xl font-bold tabular-nums text-emerald-800">
                                     {money(promotionPricing.final_price)}
                                   </p>
-                                  <p className="mt-0.5 text-[10px] font-medium text-emerald-700">
+                                  <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                                    <ShowroomCrmIcon name="tag" className="h-4 w-4" />
                                     {promotionPricing.promotion_type === "QUANTITY_TIER"
                                       ? `${Number(promotionPricing.tier?.min_quantity || 0)}+ unidades`
                                       : "Oferta activa"}
@@ -5019,24 +5042,7 @@ function ShowroomContent() {
                               )}
                             </div>
 
-                            <div className="min-w-0">
-                              <p className="text-xs font-medium text-neutral-700">
-                                IVA incluido
-                              </p>
-                              <p className="mt-0.5 text-[10px] text-neutral-400">
-                                {isFexShipping
-                                  ? "Valor editable por operación"
-                                  : exclusivePricing
-                                    ? `Ahorras ${money(exclusivePricing.discount_per_unit)} por unidad`
-                                    : promotionPricing
-                                      ? `Ahorras ${money(promotionPricing.discount_per_unit)} por unidad`
-                                      : quantityTiers.length > 0
-                                        ? getPromotionTierCompactLabel(product)
-                                        : "Bodega principal"}
-                              </p>
-                            </div>
-
-                            <div className="col-span-full flex flex-wrap items-center justify-end gap-2 border-t border-neutral-100 pt-3">
+                            <div className="col-span-full flex flex-wrap items-center justify-end gap-3 border-t border-black/10 pt-3">
                             {isFexShipping ? (
                               <button
                                 type="button"
@@ -5048,22 +5054,21 @@ function ShowroomContent() {
                                 disabled={
                                   disabled
                                 }
-                                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-black px-3 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
+                                className="inline-flex h-12 min-w-[132px] items-center justify-center gap-2 rounded-xl bg-black px-5 text-sm font-bold !text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
                               >
-                                {inCart
-                                  ? "Agregado"
-                                  : "Agregar"}
+                                <ShowroomCrmIcon name={inCart ? "check" : "cart"} className="h-5 w-5" />
+                                {inCart ? "Agregado" : "Agregar"}
                               </button>
                             ) : available <= 0 ? (
                               <button
                                 type="button"
                                 disabled
-                                className="h-9 rounded-xl bg-neutral-300 px-3 text-xs font-semibold text-white"
+                                className="h-12 min-w-[132px] rounded-xl bg-neutral-300 px-5 text-sm font-semibold text-white"
                               >
                                 Sin stock
                               </button>
                             ) : inCart ? (
-                              <div className="grid h-9 grid-cols-[36px_1fr_36px] overflow-hidden rounded-xl border border-black/10 bg-white shadow-sm">
+                              <div className="grid h-12 grid-cols-[48px_minmax(52px,auto)_48px] overflow-hidden rounded-xl border border-black/10 bg-white shadow-sm">
                                 <button
                                   type="button"
                                   onClick={() =>
@@ -5071,14 +5076,14 @@ function ShowroomContent() {
                                       product.id
                                     )
                                   }
-                                  className="flex items-center justify-center text-lg font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-black"
+                                  className="flex items-center justify-center text-2xl font-semibold text-neutral-600 transition hover:bg-neutral-100 hover:text-black"
                                   aria-label={`Disminuir cantidad de ${product.name}`}
                                   title="Disminuir"
                                 >
                                   −
                                 </button>
 
-                                <div className="flex items-center justify-center border-x border-black/10 px-1 text-xs font-semibold text-neutral-900">
+                                <div className="flex items-center justify-center border-x border-black/10 px-3 text-base font-bold tabular-nums text-neutral-900">
                                   {Math.trunc(
                                     Number(
                                       inCart.quantity ||
@@ -5101,7 +5106,7 @@ function ShowroomContent() {
                                     ) >=
                                     available
                                   }
-                                  className="flex items-center justify-center text-lg font-medium text-white transition bg-black hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
+                                  className="flex items-center justify-center text-2xl font-semibold text-white transition bg-black hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
                                   aria-label={`Aumentar cantidad de ${product.name}`}
                                   title="Aumentar"
                                 >
@@ -5116,8 +5121,9 @@ function ShowroomContent() {
                                     product
                                   )
                                 }
-                                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-black px-3 text-xs font-semibold text-white transition hover:bg-neutral-800"
+                                className="inline-flex h-12 min-w-[132px] items-center justify-center gap-2 rounded-xl bg-black px-5 text-sm font-bold !text-white transition hover:bg-neutral-800"
                               >
+                                <ShowroomCrmIcon name="cart" className="h-5 w-5" />
                                 Agregar
                               </button>
                             )}
