@@ -408,7 +408,7 @@ export default function FeedbackAnalyticsCard({
 
   if (loading) {
     return (
-      <section className="rounded-[28px] border border-black/[0.06] bg-white p-7 shadow-[0_2px_5px_rgba(0,0,0,0.03)]">
+      <section className="rounded-2xl border border-black/[0.06] bg-white p-7 shadow-[0_2px_5px_rgba(0,0,0,0.03)]">
         <p className="text-xs text-neutral-400">
           Cargando experiencia del sitio…
         </p>
@@ -418,7 +418,7 @@ export default function FeedbackAnalyticsCard({
 
   if (error) {
     return (
-      <section className="rounded-[28px] border border-black/[0.06] bg-white p-7 shadow-[0_2px_5px_rgba(0,0,0,0.03)]">
+      <section className="rounded-2xl border border-black/[0.06] bg-white p-7 shadow-[0_2px_5px_rgba(0,0,0,0.03)]">
         <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
           Opinión de usuarios
         </p>
@@ -435,8 +435,8 @@ export default function FeedbackAnalyticsCard({
   }
 
   return (
-    <section className="overflow-hidden rounded-[28px] border border-black/[0.06] bg-white shadow-[0_2px_5px_rgba(0,0,0,0.03)]">
-      <div className="border-b border-black/[0.05] px-5 py-6 sm:px-8">
+    <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+      <div className="border-b border-black/[0.05] px-4 py-4 sm:px-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
@@ -472,25 +472,25 @@ export default function FeedbackAnalyticsCard({
         </div>
       </div>
 
-      <div className="px-5 py-6 sm:px-8 sm:py-7">
+      <div className="px-4 py-4 sm:px-6 sm:py-5">
         <div className="grid gap-3 sm:grid-cols-3">
-          <article className="rounded-[22px] border border-black/[0.05] bg-[#f7f6f4] p-4 sm:p-5">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
+          <article className="rounded-2xl border border-neutral-950 bg-neutral-950 p-4 sm:p-5">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-300">
               Respuestas
             </p>
 
-            <p className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-neutral-950">
+            <p className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-white">
               {total}
             </p>
 
-            <p className="mt-1 text-[11px] text-neutral-500">
+            <p className="mt-1 text-[11px] text-neutral-300">
               {periodLabel(
                 days
               )}
             </p>
           </article>
 
-          <article className="rounded-[22px] border border-black/[0.05] bg-[#f7f6f4] p-4 sm:p-5">
+          <article className="rounded-2xl border border-black/[0.05] bg-[#f7f6f4] p-4 sm:p-5">
             <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
               Período anterior
             </p>
@@ -504,7 +504,7 @@ export default function FeedbackAnalyticsCard({
             </p>
           </article>
 
-          <article className="rounded-[22px] border border-black/[0.05] bg-[#f7f6f4] p-4 sm:p-5">
+          <article className="rounded-2xl border border-black/[0.05] bg-[#f7f6f4] p-4 sm:p-5">
             <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
               Variación
             </p>
@@ -522,7 +522,7 @@ export default function FeedbackAnalyticsCard({
         </div>
 
         {!total ? (
-          <div className="mt-6 rounded-[24px] border border-dashed border-black/[0.09] bg-[#fbfaf8] px-5 py-8 text-center">
+          <div className="mt-6 rounded-2xl border border-dashed border-black/[0.09] bg-[#fbfaf8] px-5 py-8 text-center">
             <p className="text-sm font-medium text-neutral-800">
               {emptyMessage(
                 days
@@ -593,7 +593,7 @@ export default function FeedbackAnalyticsCard({
                       key={
                         rating
                       }
-                      className="rounded-[22px] border border-black/[0.05] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+                      className="rounded-2xl border border-black/[0.05] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
@@ -639,7 +639,7 @@ export default function FeedbackAnalyticsCard({
             </div>
 
             <div className="mt-6 grid gap-5 xl:grid-cols-[0.85fr_1.15fr]">
-              <article className="rounded-[24px] border border-black/[0.05] bg-[#f7f6f4] p-5 sm:p-6">
+              <article className="rounded-2xl border border-black/[0.05] bg-[#f7f6f4] p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
@@ -682,7 +682,7 @@ export default function FeedbackAnalyticsCard({
                 </div>
               </article>
 
-              <article className="rounded-[24px] border border-black/[0.05] bg-white p-5 sm:p-6">
+              <article className="rounded-2xl border border-black/[0.05] bg-white p-5 sm:p-6">
                 <div className="flex items-end justify-between gap-4">
                   <div>
                     <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
@@ -755,7 +755,7 @@ export default function FeedbackAnalyticsCard({
                             key={
                               item.id
                             }
-                            className="rounded-[20px] border border-black/[0.04] bg-[#f7f6f4] p-4"
+                            className="rounded-xl border border-black/[0.04] bg-[#f7f6f4] p-4"
                           >
                             <div className="flex items-start justify-between gap-4">
                               <p className="text-sm font-semibold text-neutral-900">
@@ -808,7 +808,7 @@ export default function FeedbackAnalyticsCard({
                       }
                     )
                   ) : (
-                    <div className="rounded-[20px] bg-[#f7f6f4] px-4 py-8 text-center">
+                    <div className="rounded-xl bg-[#f7f6f4] px-4 py-8 text-center">
                       <p className="text-xs text-neutral-500">
                         Hay valoraciones en este período, pero todavía sin comentarios escritos.
                       </p>

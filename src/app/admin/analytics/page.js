@@ -581,6 +581,10 @@ function Icon({ type }) {
     "aria-hidden": true,
   };
 
+  if (type === "globe") return <svg {...base}><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>;
+  if (type === "pin") return <svg {...base}><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>;
+  if (type === "shield") return <svg {...base}><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg>;
+  if (type === "message") return <svg {...base}><path d="M20 11a8 8 0 0 1-8 8 9 9 0 0 1-4-.9L3 20l1.8-5A8 8 0 1 1 20 11Z"/><path d="M8 11h8"/></svg>;
   if (
     type === "sessions"
   ) {
@@ -890,68 +894,29 @@ function ProductMetric({
   );
 }
 
-function KpiCard({
-  label,
-  value,
-  helper,
-  badge = null,
-  accent = "#111111",
-}) {
+function KpiCard({ label, value, helper, badge = null, accent = "#111111", icon = "sessions", featured = false }) {
   return (
-    <article className="min-w-0 rounded-[22px] border border-black/[0.055] bg-white px-5 py-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            className="h-2 w-2 shrink-0 rounded-full"
-            style={{
-              backgroundColor:
-                accent,
-            }}
-          />
-
-          <p className="truncate text-[9px] font-semibold uppercase tracking-[0.17em] text-neutral-500">
-            {label}
-          </p>
-        </div>
-
-        {badge ? (
-          <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-1 text-[9px] font-semibold text-neutral-500">
-            {badge}
-          </span>
-        ) : null}
+    <article className={`min-w-0 rounded-2xl border p-4 shadow-sm ${featured ? "border-neutral-950 bg-neutral-950 text-white" : "border-neutral-200 bg-white text-neutral-950"}`}>
+      <div className="flex items-center justify-between gap-2">
+        <p className={`text-[10px] font-semibold uppercase tracking-wider ${featured ? "text-neutral-300" : "text-neutral-500"}`}>{label}</p>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ color: featured ? "#fff" : accent, backgroundColor: featured ? "#333333" : `${accent}12` }}><Icon type={icon} /></span>
       </div>
-
-      <p className="mt-4 text-[32px] font-semibold leading-none tracking-[-0.055em] text-neutral-950">
-        {value}
-      </p>
-
-      <p className="mt-3 text-[10px] leading-[1.55] text-neutral-500">
-        {helper}
-      </p>
+      <p className="mt-2 break-words text-[30px] font-semibold leading-none tracking-tight tabular-nums">{value}</p>
+      <p className={`mt-2 text-xs leading-5 ${featured ? "text-neutral-300" : "text-neutral-500"}`}>{helper}</p>
+      {badge ? <span className="mt-2 inline-flex rounded-lg bg-neutral-100 px-2 py-1 text-xs text-neutral-600">{badge}</span> : null}
     </article>
   );
 }
 
-function SummaryMetric({
-  label,
-  value,
-  helper,
-}) {
+function SummaryMetric({ label, value, helper, icon = "sessions", accent = "#171717" }) {
   return (
-    <div className="rounded-[18px] border border-black/[0.05] bg-white px-4 py-4">
-      <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-neutral-400">
-        {label}
-      </p>
-
-      <div className="mt-2 flex items-end justify-between gap-3">
-        <p className="text-xl font-semibold tracking-[-0.045em] text-neutral-950">
-          {value}
-        </p>
-
-        <p className="max-w-[150px] text-right text-[9px] leading-4 text-neutral-400">
-          {helper}
-        </p>
+    <div className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">{label}</p>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{color: accent, backgroundColor: `${accent}12`}}><Icon type={icon} /></span>
       </div>
+      <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-neutral-950">{value}</p>
+      <p className="mt-1 text-xs leading-5 text-neutral-500">{helper}</p>
     </div>
   );
 }
@@ -966,9 +931,9 @@ function DashboardCard({
 }) {
   return (
     <section
-      className={`min-w-0 overflow-hidden rounded-[24px] border border-black/[0.055] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.025)] ${className}`}
+      className={`min-w-0 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm ${className}`}
     >
-      <div className="flex flex-col gap-4 border-b border-black/[0.045] px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-7">
+      <div className="flex flex-col gap-4 border-b border-black/[0.045] px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-5">
         <div>
           {eyebrow ? (
             <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
@@ -990,7 +955,7 @@ function DashboardCard({
         {action}
       </div>
 
-      <div className="px-5 py-5 sm:px-7 sm:py-6">
+      <div className="px-4 py-4 sm:px-5 sm:py-5">
         {children}
       </div>
     </section>
@@ -1615,6 +1580,15 @@ function AnonymousVisitorsPanel({
   detailLoading,
   onSelect,
 }) {
+  const [detailOpen, setDetailOpen] = useState(false);
+  useEffect(() => {
+    if (!detailOpen) return;
+    const onKey = (event) => { if (event.key === "Escape") setDetailOpen(false); };
+    document.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = previousOverflow; };
+  }, [detailOpen]);
   if (!visitors.length) {
     return (
       <EmptyState
@@ -1660,8 +1634,8 @@ function AnonymousVisitorsPanel({
   };
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[1.05fr_.95fr] xl:items-start">
-      <div className="max-h-[1120px] space-y-2 overflow-y-auto pr-2 scrollbar-thin">
+    <div className="min-w-0">
+      <div className="grid max-h-[720px] gap-3 overflow-y-auto pr-1 md:grid-cols-2 2xl:grid-cols-3">
         {visitors.map((visitor) => {
           const sessionId = visitor.session_id;
           const active = sessionId === selectedVisitorId;
@@ -1683,7 +1657,7 @@ function AnonymousVisitorsPanel({
             <button
               key={sessionId}
               type="button"
-              onClick={() => onSelect(sessionId)}
+              onClick={() => { setDetailOpen(true); onSelect(sessionId); }}
               className={`w-full rounded-2xl border px-4 py-3 text-left transition ${
                 active
                   ? "border-black bg-black text-white"
@@ -1751,7 +1725,15 @@ function AnonymousVisitorsPanel({
         })}
       </div>
 
-      <div className="rounded-[22px] border border-black/[0.06] bg-white p-5 xl:sticky xl:top-6 xl:self-start">
+      {detailOpen && (
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-3 sm:p-6" onClick={() => setDetailOpen(false)}>
+        <section role="dialog" aria-modal="true" aria-label="Recorrido del visitante" className="relative flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
+          <div className="h-[3px] shrink-0 bg-gradient-to-r from-[#e45e59] via-[#ec4899] to-[#7625ff]" />
+          <header className="flex shrink-0 items-center justify-between border-b border-neutral-100 p-4 sm:px-6">
+            <div><p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Analytics · Visitantes</p><h2 className="text-lg font-semibold">Detalle de sesión</h2></div>
+            <button type="button" autoFocus onClick={() => setDetailOpen(false)} aria-label="Cerrar detalle" className="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-200 text-xl hover:bg-neutral-50">×</button>
+          </header>
+          <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
         {detailLoading ? (
           <div className="flex min-h-[320px] items-center justify-center text-xs text-neutral-400">
             Cargando recorrido…
@@ -1820,7 +1802,10 @@ function AnonymousVisitorsPanel({
             Selecciona un visitante para revisar qué buscó, qué productos abrió y en cuáles hizo click.
           </div>
         )}
+          </div>
+        </section>
       </div>
+      )}
     </div>
   );
 }
@@ -2888,27 +2873,27 @@ export default function AdminAnalyticsPage() {
     );
 
   return (
-    <div className="min-h-screen bg-[#f4f3f1] px-3 pb-[calc(112px+env(safe-area-inset-bottom))] pt-[72px] sm:px-5 sm:pt-[76px] lg:px-7 lg:py-7 lg:pb-7">
-      <div className="mx-auto w-full max-w-[1560px]">
+    <div className="min-h-screen bg-[#f2f1ef] px-3 pb-[calc(112px+env(safe-area-inset-bottom))] pt-[72px] sm:px-5 sm:pt-[76px] lg:px-7 lg:py-7 lg:pb-7">
+      <div className="mx-auto w-full max-w-[1680px]">
         {/* ======================================
             RESUMEN EJECUTIVO / PERÍODO
         ====================================== */}
-        <header className="mb-6 rounded-[26px] border border-black/[0.045] bg-white px-5 py-5 shadow-[0_1px_2px_rgba(0,0,0,0.025)] sm:px-7 sm:py-6">
+        <header className="relative mb-4 overflow-hidden rounded-2xl border border-neutral-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5 before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-gradient-to-r before:from-[#e45e59] before:via-[#ec4899] before:to-[#7625ff]">
           <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
             <div>
               <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
-                Analytics interno
+                LAMINATI · INTELIGENCIA DIGITAL
               </p>
 
-              <h1 className="mt-2 text-[clamp(2rem,3vw,3.25rem)] font-semibold leading-none tracking-[-0.055em] text-neutral-950">
-                Rendimiento del sitio
+              <h1 className="mt-2 text-[clamp(1.5rem,2.3vw,2rem)] font-semibold leading-none tracking-[-0.055em] text-neutral-950">
+                Analytics
               </h1>
 
               <p className="mt-3 max-w-2xl text-xs leading-5 text-neutral-500">
                 Tráfico, comportamiento, conversión y catálogo del sitio público.
               </p>
 
-              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-neutral-400">
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-neutral-400">
                 <span>
                   {periodStartLabel} — {periodEndLabel}
                 </span>
@@ -2920,7 +2905,7 @@ export default function AdminAnalyticsPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex rounded-full border border-black/[0.06] bg-white p-1 shadow-sm">
+            <div className="flex flex-wrap gap-1.5">
               {PERIOD_OPTIONS.map(
                 (option) => {
                   const active =
@@ -2938,10 +2923,10 @@ export default function AdminAnalyticsPage() {
                           option.value
                         )
                       }
-                      className={`min-h-8 rounded-full px-4 text-[11px] font-semibold transition ${
+                      className={`h-11 rounded-xl border px-3 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
                         active
-                          ? "bg-black text-white"
-                          : "text-neutral-500 hover:bg-neutral-50 hover:text-black"
+                          ? "border-black bg-black text-white"
+                          : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 hover:text-black"
                       }`}
                       style={
                         active
@@ -2967,7 +2952,9 @@ export default function AdminAnalyticsPage() {
                 loadAnalytics()
               }
               disabled={loading}
-              className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full border border-black/[0.06] bg-white px-4 text-[11px] font-semibold text-neutral-600 shadow-sm transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
+              title="Actualizar datos"
+              aria-label="Actualizar datos"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-200 bg-white text-xs font-semibold text-neutral-600 shadow-sm transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -2976,7 +2963,7 @@ export default function AdminAnalyticsPage() {
                 strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className={`h-3.5 w-3.5 ${
+                className={`h-5 w-5 ${
                   loading
                     ? "animate-spin"
                     : ""
@@ -2986,7 +2973,6 @@ export default function AdminAnalyticsPage() {
                 <path d="M20 11a8 8 0 1 0 2 5.3" />
                 <path d="M20 4v7h-7" />
               </svg>
-              Actualizar
             </button>
 
             </div>
@@ -3008,7 +2994,7 @@ export default function AdminAnalyticsPage() {
               (_, index) => (
                 <div
                   key={index}
-                  className="h-[142px] animate-pulse rounded-[22px] border border-black/[0.04] bg-white"
+                  className="h-[142px] animate-pulse rounded-2xl border border-black/[0.04] bg-white"
                 />
               )
             )}
@@ -3039,6 +3025,7 @@ export default function AdminAnalyticsPage() {
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
                 <KpiCard
                   label="Visitas reales"
+                  icon="sessions" featured
                   value={formatMetric(
                     metrics.humanSessions
                   )}
@@ -3048,6 +3035,7 @@ export default function AdminAnalyticsPage() {
 
                 <KpiCard
                   label="Páginas vistas"
+                  icon="pages"
                   value={formatMetric(
                     metrics.pageViews
                   )}
@@ -3057,6 +3045,7 @@ export default function AdminAnalyticsPage() {
 
                 <KpiCard
                   label="Chile"
+                  icon="pin"
                   value={formatMetric(
                     metrics.chileSessions
                   )}
@@ -3071,6 +3060,7 @@ export default function AdminAnalyticsPage() {
 
                 <KpiCard
                   label="Internacional"
+                  icon="globe"
                   value={formatMetric(
                     metrics.internationalSessions
                   )}
@@ -3085,6 +3075,7 @@ export default function AdminAnalyticsPage() {
 
                 <KpiCard
                   label="Bots filtrados"
+                  icon="shield"
                   value={formatMetric(
                     metrics.suspectedBotSessions
                   )}
@@ -3093,53 +3084,15 @@ export default function AdminAnalyticsPage() {
                 />
               </div>
 
-              <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <SummaryMetric
-                  label="Inicio de checkout"
-                  value={formatPercent(
-                    checkoutRate
-                  )}
-                  helper={`${formatCount(
-                    metrics.checkoutStarts
-                  )} inicios registrados`}
-                />
 
-                <SummaryMetric
-                  label="CTR producto"
-                  value={formatPercent(
-                    productCtr
-                  )}
-                  helper={`${formatCount(
-                    metrics.productClicks
-                  )} clicks en productos`}
-                />
-
-                <SummaryMetric
-                  label="Éxito búsqueda"
-                  value={formatPercent(
-                    searchSuccess
-                  )}
-                  helper={`${formatCount(
-                    metrics.searches
-                  )} búsquedas registradas`}
-                />
-
-                <SummaryMetric
-                  label="WhatsApp"
-                  value={formatCount(
-                    metrics.whatsapp
-                  )}
-                  helper="Interacciones comerciales"
-                />
-              </div>
             </section>
 
             {/* ======================================
                 TIEMPO REAL
             ====================================== */}
-            <section className="mt-5 overflow-hidden rounded-[28px] border border-black/[0.055] bg-white shadow-[0_8px_30px_rgba(0,0,0,0.035)] sm:mt-6 sm:rounded-[24px] sm:shadow-[0_1px_2px_rgba(0,0,0,0.025)]">
+            <section className="mt-5 overflow-hidden rounded-2xl border border-black/[0.055] bg-white shadow-[0_8px_30px_rgba(0,0,0,0.035)] sm:mt-6 sm:rounded-2xl sm:shadow-[0_1px_2px_rgba(0,0,0,0.025)]">
               <div className="grid xl:grid-cols-[1.05fr_0.78fr_1.15fr]">
-                <div className="border-b border-black/[0.05] px-4 py-6 sm:px-7 sm:py-6 xl:border-b-0 xl:border-r">
+                <div className="border-b border-black/[0.05] px-4 py-4 sm:px-5 sm:py-4 xl:border-b-0 xl:border-r">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2.5">
@@ -3167,9 +3120,9 @@ export default function AdminAnalyticsPage() {
                     </div>
                   </div>
 
-                  <div className="mt-7 flex min-w-0 items-end gap-4 sm:gap-5">
+                  <div className="mt-4 flex min-w-0 items-end gap-4 sm:gap-5">
                     <div>
-                      <p className="text-[64px] font-semibold leading-none tracking-[-0.07em] text-neutral-950 sm:text-[56px] xl:text-[52px]">
+                      <p className="text-5xl font-semibold leading-none tracking-tight text-emerald-700 tabular-nums">
                         {formatCount(
                           realtimeSummary.online
                         )}
@@ -3224,7 +3177,7 @@ export default function AdminAnalyticsPage() {
                     </div>
                   </div>
 
-                  <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-2 xl:grid-cols-2 2xl:grid-cols-4">
+                  <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-2 xl:grid-cols-2 2xl:grid-cols-4">
                     {[
                       [
                         "Chile",
@@ -3253,7 +3206,7 @@ export default function AdminAnalyticsPage() {
                           key={
                             label
                           }
-                          className="min-h-[86px] rounded-[20px] border border-black/[0.05] bg-[#faf9f7] px-4 py-4 sm:min-h-0 sm:rounded-[16px] sm:px-3.5 sm:py-3"
+                          className="min-h-[64px] rounded-xl border border-black/[0.05] bg-[#faf9f7] px-4 py-4 sm:min-h-0 sm:rounded-xl sm:px-3.5 sm:py-3"
                         >
                           <p className="text-[8px] font-semibold uppercase tracking-[0.13em] text-neutral-400">
                             {
@@ -3277,7 +3230,7 @@ export default function AdminAnalyticsPage() {
                   ) : null}
                 </div>
 
-                <div className="border-b border-black/[0.05] px-4 py-6 sm:px-7 sm:py-6 xl:border-b-0 xl:border-r">
+                <div className="border-b border-black/[0.05] px-4 py-4 sm:px-5 sm:py-4 xl:border-b-0 xl:border-r">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
                     Páginas activas ahora
                   </p>
@@ -3301,7 +3254,7 @@ export default function AdminAnalyticsPage() {
                               title={
                                 pageMeta.raw
                               }
-                              className="group flex items-center justify-between gap-3 rounded-[18px] border border-black/[0.045] bg-[#faf9f7] px-3.5 py-3 transition-colors hover:bg-neutral-50 sm:rounded-[14px] sm:px-3 sm:py-2.5"
+                              className="group flex items-center justify-between gap-3 rounded-xl border border-black/[0.045] bg-[#faf9f7] px-3.5 py-3 transition-colors hover:bg-neutral-50 sm:rounded-[14px] sm:px-3 sm:py-2.5"
                             >
                               <div className="flex min-w-0 items-center gap-2.5">
                                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] border border-emerald-100 bg-emerald-50 text-emerald-700 sm:h-7 sm:w-7 sm:rounded-[9px] sm:border-black/[0.055] sm:bg-white sm:text-neutral-500">
@@ -3340,7 +3293,7 @@ export default function AdminAnalyticsPage() {
                   </div>
                 </div>
 
-                <div className="px-4 py-6 sm:px-7 sm:py-6">
+                <div className="px-4 py-4 sm:px-5 sm:py-4">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
                     Actividad de visitantes recientes
                   </p>
@@ -3368,7 +3321,7 @@ export default function AdminAnalyticsPage() {
                           return (
                             <div
                               key={`${item.current_path}-${item.last_seen_at}-${index}`}
-                              className="rounded-[20px] border border-black/[0.05] bg-[#faf9f7] p-3.5"
+                              className="rounded-xl border border-black/[0.05] bg-[#faf9f7] p-3.5"
                             >
                               <div className="flex items-center gap-3">
                                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-black/[0.05] bg-white text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
@@ -3553,6 +3506,53 @@ export default function AdminAnalyticsPage() {
                     </table>
                   </div>
                 </div>
+              </div>
+            </section>
+
+            <section className="mt-5">
+              <h2 className="mb-2 px-1 text-base font-semibold text-neutral-950">Rendimiento y conversión</h2>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <SummaryMetric
+                  label="Inicio de checkout"
+                  icon="checkout"
+                  value={formatPercent(
+                    checkoutRate
+                  )}
+                  helper={`${formatCount(
+                    metrics.checkoutStarts
+                  )} inicios registrados`}
+                />
+
+                <SummaryMetric
+                  label="CTR producto"
+                  icon="products" accent="#7A1F8A"
+                  value={formatPercent(
+                    productCtr
+                  )}
+                  helper={`${formatCount(
+                    metrics.productClicks
+                  )} clicks en productos`}
+                />
+
+                <SummaryMetric
+                  label="Éxito búsqueda"
+                  icon="search" accent="#059669"
+                  value={formatPercent(
+                    searchSuccess
+                  )}
+                  helper={`${formatCount(
+                    metrics.searches
+                  )} búsquedas registradas`}
+                />
+
+                <SummaryMetric
+                  label="WhatsApp"
+                  icon="message" accent="#059669"
+                  value={formatCount(
+                    metrics.whatsapp
+                  )}
+                  helper="Interacciones comerciales"
+                />
               </div>
             </section>
 
@@ -3933,7 +3933,7 @@ export default function AdminAnalyticsPage() {
                 title="Productos más clickeados"
                 description="Ranking según clicks reales del período seleccionado. Compara vistas, sesiones, búsquedas y contactos por WhatsApp."
                 action={
-                  <div className="flex shrink-0 items-center gap-3 rounded-[16px] border border-black/[0.06] bg-[#f7f6f4] px-3.5 py-2.5">
+                  <div className="flex shrink-0 items-center gap-3 rounded-xl border border-black/[0.06] bg-[#f7f6f4] px-3.5 py-2.5">
                     <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-neutral-600">
                       <svg
                         viewBox="0 0 24 24"
@@ -3972,10 +3972,10 @@ export default function AdminAnalyticsPage() {
                 {mostClickedProducts.length ? (
                   <div className="space-y-3">
                     {mostClickedProducts[0] ? (
-                      <article className="overflow-hidden rounded-[22px] border border-emerald-600/15 bg-gradient-to-r from-emerald-50/70 via-white to-white shadow-[0_4px_18px_rgba(16,185,129,0.06)]">
+                      <article className="overflow-hidden rounded-2xl border border-emerald-600/15 bg-gradient-to-r from-emerald-50/70 via-white to-white shadow-[0_4px_18px_rgba(16,185,129,0.06)]">
                         <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(420px,1fr)] lg:items-center">
                           <div className="flex min-w-0 items-center gap-4">
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-emerald-600 text-white shadow-sm">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
                               <span className="text-lg font-semibold">
                                 #1
                               </span>
@@ -4005,7 +4005,7 @@ export default function AdminAnalyticsPage() {
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-3 rounded-[18px] border border-black/[0.04] bg-white/80 p-3 sm:grid-cols-4">
+                          <div className="grid grid-cols-2 gap-3 rounded-xl border border-black/[0.04] bg-white/80 p-3 sm:grid-cols-4">
                             <ProductMetric
                               type="views"
                               label="Vistas"
@@ -4054,7 +4054,7 @@ export default function AdminAnalyticsPage() {
                             ) => (
                               <article
                                 key={`${row.code}-${index + 1}`}
-                                className="group rounded-[20px] border border-black/[0.055] bg-[#f7f6f4] p-4 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-black/[0.09] hover:shadow-[0_8px_22px_rgba(0,0,0,0.05)]"
+                                className="group rounded-xl border border-black/[0.055] bg-[#f7f6f4] p-4 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-black/[0.09] hover:shadow-[0_8px_22px_rgba(0,0,0,0.05)]"
                               >
                                 <div className="flex items-start justify-between gap-4">
                                   <div className="flex min-w-0 gap-3">
@@ -4361,7 +4361,7 @@ export default function AdminAnalyticsPage() {
                 description="Relaciones útiles para interpretar el comportamiento del período."
               >
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  <div className="rounded-[22px] border border-black/[0.05] bg-[#f7f6f4] p-5">
+                  <div className="rounded-2xl border border-black/[0.05] bg-[#f7f6f4] p-5">
                     <p className="text-[9px] uppercase tracking-[0.16em] text-neutral-400">
                       Click / vista producto
                     </p>
@@ -4375,7 +4375,7 @@ export default function AdminAnalyticsPage() {
                     </p>
                   </div>
 
-                  <div className="rounded-[22px] border border-black/[0.05] bg-[#f7f6f4] p-5">
+                  <div className="rounded-2xl border border-black/[0.05] bg-[#f7f6f4] p-5">
                     <p className="text-[9px] uppercase tracking-[0.16em] text-neutral-400">
                       Sesión → checkout
                     </p>
@@ -4389,7 +4389,7 @@ export default function AdminAnalyticsPage() {
                     </p>
                   </div>
 
-                  <div className="rounded-[22px] border border-black/[0.05] bg-[#f7f6f4] p-5">
+                  <div className="rounded-2xl border border-black/[0.05] bg-[#f7f6f4] p-5">
                     <p className="text-[9px] uppercase tracking-[0.16em] text-neutral-400">
                       Éxito búsqueda
                     </p>
@@ -4403,7 +4403,7 @@ export default function AdminAnalyticsPage() {
                     </p>
                   </div>
 
-                  <div className="rounded-[22px] bg-black p-5 text-white">
+                  <div className="rounded-2xl bg-black p-5 text-white">
                     <p className="text-[9px] uppercase tracking-[0.16em] text-white/45">
                       Conversión final
                     </p>
