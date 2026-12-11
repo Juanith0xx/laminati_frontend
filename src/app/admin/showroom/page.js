@@ -5294,20 +5294,28 @@ function ShowroomContent() {
                     return (
                       <div
                         key={item.id}
-                        className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm"
+                        className={`rounded-2xl border p-4 sm:p-5 ${promotionPricingActive ? "border-emerald-500 bg-emerald-50/60" : "border-neutral-200 bg-white"}`}
                       >
                         <div
                           className={`grid min-w-0 grid-cols-1 gap-4 [&>*]:min-w-0 ${
                             quotationMode
-                              ? "sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center"
-                              : "sm:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_80px_120px_160px_100px] 2xl:items-end"
+                              ? "sm:grid-cols-2 sm:items-end"
+                              : "sm:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)] 2xl:items-start"
                           }`}
                         >
-                          <div className="min-w-0">
+                          <div className="col-span-full flex items-start gap-4 border-b border-black/5 pb-4">
+                            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-black/5 bg-white">
+                              {item.primary_image_url || item.primary_image?.card_url || item.image_url ? (
+                                <img src={item.primary_image_url || item.primary_image?.card_url || item.image_url} alt={item.name || item.sku || "Producto"} loading="lazy" className="h-full w-full object-cover" />
+                              ) : (
+                                <div className="flex h-full items-center justify-center bg-neutral-100 text-neutral-400"><ShowroomCrmIcon name="products" className="h-7 w-7" /></div>
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
                             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
                               {item.sku}
                             </p>
-                            <p className="mt-1 text-sm font-medium text-neutral-900">
+                            <p className="mt-1 break-words text-base font-semibold text-neutral-900">
                               {item.name}
                             </p>
 
@@ -5370,14 +5378,21 @@ function ShowroomContent() {
                                     : ""}
                               </p>
                             )}
+                            {!isFexShippingItem(item) && !isManualServiceItem(item) && Number.isFinite(Number(item.available_pos)) && item.available_pos != null && (
+                              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"><ShowroomCrmIcon name="products" className="h-4 w-4" /> Stock: {Number(item.available_pos)}</span>
+                            )}
+                            </div>
                           </div>
 
                           {!isFexShippingItem(item) ? (
-                            <label className="block">
-                              <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                            <div className="block">
+                              <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                                 Cantidad
                               </span>
+                              <div className="flex h-12 items-center overflow-hidden rounded-xl border border-black/10 bg-white focus-within:border-black">
+                                <button type="button" aria-label={`Disminuir cantidad de ${item.name}`} disabled={Number(item.quantity) <= 1} onClick={() => updateQuantity(item.id, Number(item.quantity) - 1)} className="h-full w-11 shrink-0 text-xl font-semibold disabled:opacity-30">−</button>
                               <input
+                                aria-label={`Cantidad de ${item.name}`}
                                 type="number"
                                 min="1"
                                 max={
@@ -5392,15 +5407,17 @@ function ShowroomContent() {
                                     event.target.value
                                   )
                                 }
-                                className="h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-center text-sm outline-none transition focus:border-black"
+                                className="h-full min-w-0 flex-1 border-x border-black/10 bg-white px-1 text-center text-base font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                               />
-                            </label>
+                                <button type="button" aria-label={`Aumentar cantidad de ${item.name}`} disabled={!isManualServiceItem(item) && !(Number(item.quantity) < Number(item.available_pos))} onClick={() => updateQuantity(item.id, Number(item.quantity) + 1)} className="h-full w-11 shrink-0 bg-black text-xl font-semibold !text-white disabled:opacity-30">+</button>
+                              </div>
+                            </div>
                           ) : (
                             <div>
-                              <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                              <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                                 Cantidad
                               </span>
-                              <div className="flex h-10 items-center justify-center rounded-xl border border-black/5 bg-white px-3 text-sm font-medium text-neutral-700">
+                              <div className="flex h-12 items-center justify-center rounded-xl border border-black/5 bg-white px-3 text-sm font-medium text-neutral-700">
                                 1
                               </div>
                             </div>
@@ -5409,10 +5426,10 @@ function ShowroomContent() {
                           {quotationMode ? (
                             isFexShippingItem(item) ? (
                               <label className="block">
-                                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                                <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                                   Valor FEX
                                 </span>
-                                <div className="flex h-10 items-center rounded-xl border border-sky-200 bg-white px-3 focus-within:border-sky-500">
+                                <div className="flex h-12 items-center rounded-xl border border-sky-200 bg-white px-3 focus-within:border-sky-500">
                                   <span className="text-xs text-neutral-400">
                                     $
                                   </span>
@@ -5444,10 +5461,10 @@ function ShowroomContent() {
                           ) : promotionPricingActive ? (
                             <>
                               <div>
-                                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                                <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                                   Precio normal
                                 </span>
-                                <div className="flex h-10 items-center justify-end rounded-xl border border-black/5 bg-white px-3 text-sm font-medium text-neutral-500 line-through">
+                                <div className="flex h-12 items-center justify-end rounded-xl border border-black/5 bg-white px-3 text-sm font-medium text-neutral-500 line-through">
                                   {money(catalogUnitPrice)}
                                 </div>
                               </div>
@@ -5458,7 +5475,7 @@ function ShowroomContent() {
                                     ? "Precio volumen"
                                     : "Precio oferta"}
                                 </span>
-                                <div className="flex min-h-10 items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2">
+                                <div className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2">
                                   <span className="text-[10px] font-semibold text-emerald-700">
                                     {item.promotion_pricing_type === "QUANTITY_TIER"
                                       ? `${Number(promotionTier?.min_quantity || 0)}+ unidades`
@@ -5473,10 +5490,10 @@ function ShowroomContent() {
                           ) : !quotationMode && item.customer_pricing_auto === true ? (
                             <>
                               <div>
-                                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                                <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                                   Precio normal
                                 </span>
-                                <div className="flex h-10 items-center justify-end rounded-xl border border-black/5 bg-white px-3 text-sm font-medium text-neutral-500 line-through">
+                                <div className="flex h-12 items-center justify-end rounded-xl border border-black/5 bg-white px-3 text-sm font-medium text-neutral-500 line-through">
                                   {money(catalogUnitPrice)}
                                 </div>
                               </div>
@@ -5485,7 +5502,7 @@ function ShowroomContent() {
                                 <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-violet-500">
                                   Condición comercial
                                 </span>
-                                <div className="flex min-h-10 items-center justify-between gap-2 rounded-xl border border-violet-100 bg-violet-50 px-3 py-2">
+                                <div className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-violet-100 bg-violet-50 px-3 py-2">
                                   <span className="text-[10px] font-semibold text-violet-700">
                                     Precio exclusivo
                                   </span>
@@ -5498,7 +5515,7 @@ function ShowroomContent() {
                           ) : (
                             <>
                               <label className="block">
-                                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                                <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                                   {isManualServiceItem(item)
                                     ? "Valor neto"
                                     : isFexShippingItem(item)
@@ -5506,7 +5523,7 @@ function ShowroomContent() {
                                       : "Precio venta"}
                                 </span>
                                 <div
-                                  className={`flex h-10 items-center rounded-xl bg-white px-3 focus-within:border-black ${
+                                  className={`flex h-12 items-center rounded-xl bg-white px-3 focus-within:border-black ${
                                     isFexShippingItem(item)
                                       ? "border border-sky-200"
                                       : "border border-black/10"
@@ -5542,10 +5559,10 @@ function ShowroomContent() {
                               </label>
 
                               <div>
-                                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                                <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                                   Descuento
                                 </span>
-                                <div className="grid grid-cols-[minmax(0,1fr)_82px] gap-2">
+                                <div className="grid grid-cols-[minmax(0,1fr)_64px] gap-2">
                                   <input
                                     type="text"
                                     inputMode="numeric"
@@ -5560,7 +5577,7 @@ function ShowroomContent() {
                                       )
                                     }
                                     placeholder="0"
-                                    className="h-10 min-w-0 rounded-xl border border-black/10 bg-white px-3 text-right text-sm font-medium outline-none transition focus:border-black"
+                                    className="h-12 min-w-0 rounded-xl border border-black/10 bg-white px-3 text-right text-sm font-medium outline-none transition focus:border-black"
                                   />
                                   <select
                                     value={
@@ -5573,7 +5590,7 @@ function ShowroomContent() {
                                         event.target.value
                                       )
                                     }
-                                    className="h-10 rounded-xl border border-black/10 bg-white px-2 text-xs font-medium text-neutral-700 outline-none transition focus:border-black"
+                                    className="h-12 rounded-xl border border-black/10 bg-white px-2 text-xs font-medium text-neutral-700 outline-none transition focus:border-black"
                                   >
                                     <option value="PERCENT">
                                       %
@@ -5592,8 +5609,9 @@ function ShowroomContent() {
                             </>
                           )}
 
-                          <div className="flex items-end justify-between gap-3 xl:flex-col xl:items-end">
-                            <div className="text-right">
+                          <div className="col-span-full flex flex-wrap items-center justify-between gap-3 border-t border-black/5 pt-4">
+                            <div className="text-left">
+                              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Subtotal producto</p>
                               {!quotationMode &&
                                 lineDiscount > 0 && (
                                   <p className="text-[10px] text-neutral-400 line-through">
@@ -5636,7 +5654,7 @@ function ShowroomContent() {
                                 </div>
                               ) : (
                                 <p
-                                  className={`text-sm font-semibold ${
+                                  className={`text-xl font-bold tabular-nums ${
                                     isFexShippingItem(item) &&
                                     !hasValidFexPrice(item)
                                       ? "text-sky-700"
@@ -5658,9 +5676,11 @@ function ShowroomContent() {
                                   item.id
                                 )
                               }
-                              className="text-xs font-medium text-red-600 hover:text-red-800"
+                              aria-label={`Quitar ${item.name}`}
+                              title="Quitar producto"
+                              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-white text-red-600 transition hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-200"
                             >
-                              Quitar
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6" /></svg>
                             </button>
                           </div>
                         </div>
@@ -5669,10 +5689,8 @@ function ShowroomContent() {
                   })}
                 </div>
 
-                <div className="h-fit rounded-2xl bg-neutral-950 p-5 text-white shadow-sm xl:sticky xl:top-24">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">
-                    Total operación
-                  </p>
+                <div className="h-fit min-w-0 rounded-2xl bg-neutral-950 p-5 text-white xl:sticky xl:top-24">
+                  <div className="flex items-center gap-2 text-white"><ShowroomCrmIcon name="summary" className="h-5 w-5" /><h3 className="text-base font-semibold">Total operación</h3></div>
                   <div className="mt-5 space-y-2 text-sm">
                     {!quotationMode && (
                       <>
@@ -5748,7 +5766,7 @@ function ShowroomContent() {
                                   );
                                 }}
                                 placeholder="0"
-                                className="h-10 min-w-0 rounded-xl border border-white/15 bg-white/10 px-3 text-sm font-medium text-white outline-none placeholder:text-white/30 focus:border-white/40"
+                                className="h-12 min-w-0 rounded-xl border border-white/15 bg-white/10 px-3 text-sm font-medium text-white outline-none placeholder:text-white/30 focus:border-white/40"
                               />
 
                               <select
@@ -5759,7 +5777,7 @@ function ShowroomContent() {
                                     event.target.value
                                   );
                                 }}
-                                className="h-10 rounded-xl border border-white/15 bg-neutral-900 px-3 text-sm font-medium text-white outline-none focus:border-white/40"
+                                className="h-12 rounded-xl border border-white/15 bg-neutral-900 px-3 text-sm font-medium text-white outline-none focus:border-white/40"
                               >
                                 <option value="PERCENT">
                                   %
@@ -5797,9 +5815,9 @@ function ShowroomContent() {
                     <div className="mt-4 border-t border-white/10 pt-4">
                       <div className="flex items-end justify-between gap-4">
                         <span className="text-sm font-medium text-white/70">
-                          Total
+                          Total a pagar
                         </span>
-                        <span className="text-2xl font-semibold tracking-tight">
+                        <span className="text-3xl font-bold tracking-tight tabular-nums">
                           {money(total)}
                         </span>
                       </div>
