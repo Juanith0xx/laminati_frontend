@@ -4927,13 +4927,13 @@ function ShowroomContent() {
                         return (
                           <article
                             key={product.id}
-                            className={`group grid grid-cols-[72px_minmax(0,1fr)] items-start gap-x-4 gap-y-3 rounded-2xl border p-4 transition sm:grid-cols-[96px_minmax(0,1fr)_minmax(150px,auto)] sm:p-5 ${
+                            className={`group grid grid-cols-[72px_minmax(0,1fr)] items-start gap-x-4 gap-y-3 rounded-2xl border p-4 transition sm:grid-cols-[96px_minmax(0,1fr)_minmax(150px,auto)] sm:gap-y-2 sm:p-4 ${
                               promotionPricing && !isFexShipping
                                 ? "border-emerald-500 bg-emerald-50/60 hover:border-emerald-600"
                                 : "border-neutral-200 bg-white hover:border-neutral-400"
                             }`}
                           >
-                            <div className="row-span-2 h-[72px] w-[72px] overflow-hidden rounded-xl border border-black/5 bg-white sm:h-24 sm:w-24">
+                            <div className="row-span-3 h-[72px] w-[72px] overflow-hidden rounded-xl border border-black/5 bg-white sm:row-span-2 sm:h-24 sm:w-24">
                               {imageUrl ? (
                                 <img
                                   src={imageUrl}
@@ -4960,7 +4960,7 @@ function ShowroomContent() {
                               </p>
                             </div>
 
-                            <div className="col-start-2 min-w-0 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:border-l sm:border-black/10 sm:pl-4">
+                            <div className="col-start-2 min-w-0 sm:col-start-3 sm:row-start-1 sm:justify-self-end sm:text-right">
                               <span
                                 className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold ${
                                   isFexShipping
@@ -4977,11 +4977,9 @@ function ShowroomContent() {
                                     ? `Stock: ${Math.trunc(available)}`
                                     : "Sin stock"}
                               </span>
-                            <div className="mt-3 min-w-0">
-                              <p className="text-xs font-medium text-neutral-700">
-                                IVA incluido
-                              </p>
-                              <p className={`mt-1 break-words text-xs ${promotionPricing && !isFexShipping ? "font-medium text-emerald-800" : "text-neutral-500"}`}>
+                            {(isFexShipping || exclusivePricing || promotionPricing || quantityTiers.length > 0) && (
+                            <div className="mt-1 min-w-0">
+                              <p className={`break-words text-xs ${promotionPricing && !isFexShipping ? "font-medium text-emerald-800" : "text-neutral-500"}`}>
                                 {isFexShipping
                                   ? "Valor editable por operación"
                                   : exclusivePricing
@@ -4990,25 +4988,28 @@ function ShowroomContent() {
                                       ? `Ahorras ${money(promotionPricing.discount_per_unit)} por unidad`
                                       : quantityTiers.length > 0
                                         ? getPromotionTierCompactLabel(product)
-                                        : "Bodega principal"}
+                                        : null}
                               </p>
                             </div>
+                            )}
                             </div>
 
                             <div className="col-start-2 min-w-0 sm:col-start-2 sm:row-start-2">
                               <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Precio unitario</p>
                               {isFexShipping ? (
-                                <p className="text-lg font-semibold text-neutral-950">
-                                  Precio según FEX
-                                </p>
+                                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                  <p className="text-lg font-semibold text-neutral-950">Precio según FEX</p>
+                                  <span className="text-[11px] font-medium text-neutral-500">IVA incluido</span>
+                                </div>
                               ) : exclusivePricing ? (
                                 <>
                                   <p className="text-[10px] text-neutral-400 line-through">
                                     {money(exclusivePricing.base_price)}
                                   </p>
-                                  <p className="text-lg font-semibold text-violet-700">
-                                    {money(exclusivePricing.final_price)}
-                                  </p>
+                                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                  <p className="text-lg font-semibold text-violet-700">{money(exclusivePricing.final_price)}</p>
+                                  <span className="text-[11px] font-medium text-neutral-500">IVA incluido</span>
+                                </div>
                                   <p className="mt-0.5 text-[10px] font-medium text-violet-700">
                                     {getExclusiveDiscountLabel(exclusivePricing)}
                                   </p>
@@ -5018,9 +5019,10 @@ function ShowroomContent() {
                                   <p className="text-[10px] text-neutral-400 line-through">
                                     {money(promotionPricing.base_price)}
                                   </p>
-                                  <p className="text-2xl font-bold tabular-nums text-emerald-800">
-                                    {money(promotionPricing.final_price)}
-                                  </p>
+                                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                  <p className="text-2xl font-bold tabular-nums text-emerald-800">{money(promotionPricing.final_price)}</p>
+                                  <span className="text-[11px] font-medium text-neutral-500">IVA incluido</span>
+                                </div>
                                   <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
                                     <ShowroomCrmIcon name="tag" className="h-4 w-4" />
                                     {promotionPricing.promotion_type === "QUANTITY_TIER"
@@ -5030,9 +5032,10 @@ function ShowroomContent() {
                                 </>
                               ) : (
                                 <>
-                                  <p className="text-lg font-semibold text-neutral-950">
-                                    {money(product.base_price)}
-                                  </p>
+                                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                  <p className="text-lg font-semibold text-neutral-950">{money(product.base_price)}</p>
+                                  <span className="text-[11px] font-medium text-neutral-500">IVA incluido</span>
+                                </div>
                                   {nextQuantityTier ? (
                                     <p className="mt-0.5 text-[10px] font-medium text-emerald-700">
                                       {Number(nextQuantityTier.min_quantity)}+ desde {money(nextQuantityTier.unit_price)}
@@ -5042,7 +5045,7 @@ function ShowroomContent() {
                               )}
                             </div>
 
-                            <div className="col-span-full flex flex-wrap items-center justify-end gap-3 border-t border-black/10 pt-3">
+                            <div className="col-span-full flex min-w-0 flex-wrap items-center justify-end gap-2 sm:col-span-1 sm:col-start-3 sm:row-start-2 sm:self-end">
                             {isFexShipping ? (
                               <button
                                 type="button"
