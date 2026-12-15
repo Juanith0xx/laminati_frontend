@@ -10,6 +10,7 @@ import {
   useRouter,
 } from "next/navigation";
 
+import AddressAutocomplete from "@/components/shared/AddressAutocomplete";
 import QuotationProductSearch from "@/components/admin/quotations/shared/QuotationProductSearch";
 import ProjectQuotationStepperHeader from "@/components/admin/quotations/stepper/ProjectQuotationStepperHeader";
 import ProjectQuotationStepperNavigation from "@/components/admin/quotations/stepper/ProjectQuotationStepperNavigation";
@@ -2516,6 +2517,8 @@ export default function ProjectQuotationEditor({
     ]
   );
 
+  const [addressEditorVersion, setAddressEditorVersion] = useState(0);
+
   const selectCustomer =
     (
       selected
@@ -2525,6 +2528,7 @@ export default function ProjectQuotationEditor({
           selected
         )
       );
+      setAddressEditorVersion((current) => current + 1);
 
       setCustomerSearch(
         ""
@@ -3489,23 +3493,41 @@ export default function ProjectQuotationEditor({
                 />
               </Field>
 
-              <Field label="Dirección">
-                <input
+              <div className="md:col-span-2 xl:col-span-4">
+                <AddressAutocomplete
+                  key={`${addressEditorVersion}-${customer.relbase_customer_id}`}
                   className={INPUT}
-                  value={
-                    customer.address
-                  }
-                  onChange={(
-                    event
-                  ) =>
-                    updateCustomer(
-                      "address",
-                      event.target
-                        .value
-                    )
-                  }
+                  value={customer.address}
+                  onChange={(address) => setCustomer((current) => ({
+                    ...current,
+                    address,
+                    address_line: address,
+                    commune: "",
+                    city: "",
+                    region: "",
+                  }))}
+                  onSelect={(location) => setCustomer((current) => ({
+                    ...current,
+                    ...location,
+                    address_line: location.address,
+                  }))}
                 />
-              </Field>
+              </div>
+
+              {[
+                ["Comuna", "commune"],
+                ["Ciudad", "city"],
+                ["Región", "region"],
+              ].map(([label, key]) => (
+                <Field key={key} label={label}>
+                  <input
+                    className={INPUT}
+                    value={customer[key] || ""}
+                    onChange={(event) => updateCustomer(key, event.target.value)}
+                    placeholder={label}
+                  />
+                </Field>
+              ))}
 
               {documentType ===
               "FACTURA" ? (
@@ -3546,41 +3568,6 @@ export default function ProjectQuotationEditor({
                     />
                   </Field>
 
-                  <Field label="Comuna">
-                    <input
-                      className={INPUT}
-                      value={
-                        customer.commune
-                      }
-                      onChange={(
-                        event
-                      ) =>
-                        updateCustomer(
-                          "commune",
-                          event.target
-                            .value
-                        )
-                      }
-                    />
-                  </Field>
-
-                  <Field label="Ciudad">
-                    <input
-                      className={INPUT}
-                      value={
-                        customer.city
-                      }
-                      onChange={(
-                        event
-                      ) =>
-                        updateCustomer(
-                          "city",
-                          event.target
-                            .value
-                        )
-                      }
-                    />
-                  </Field>
                 </>
               ) : null}
             </div>
