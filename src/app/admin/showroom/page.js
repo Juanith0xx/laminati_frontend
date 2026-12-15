@@ -1790,6 +1790,74 @@ export default function ShowroomPage() {
   );
 }
 
+// Keep eight catalog cards visible, even when promotions change their height.
+function ShowroomCatalogScroll({ children, count, query, active }) {
+  const viewportRef = useRef(null);
+  const listRef = useRef(null);
+  const [maxHeight, setMaxHeight] = useState(null);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const list = listRef.current;
+    if (!viewport || !list || !active) return;
+
+    if (count <= 8) {
+      setMaxHeight(null);
+      return;
+    }
+
+    const measure = () => {
+      const eighth = list.children[7];
+      if (!eighth || !list.getClientRects().length) return;
+      const height = Math.ceil(
+        eighth.getBoundingClientRect().bottom -
+          list.getBoundingClientRect().top
+      );
+      if (height > 0) setMaxHeight(height);
+    };
+
+    measure();
+    const observer = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(measure)
+      : null;
+    if (observer) {
+      observer.observe(list);
+      Array.from(list.children).slice(0, 8).forEach((card) => observer.observe(card));
+    }
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [count, query, active]);
+
+  useEffect(() => {
+    if (viewportRef.current) viewportRef.current.scrollTop = 0;
+  }, [query]);
+
+  return (
+    <>
+      {count > 8 && (
+        <p className="mb-2 text-xs text-neutral-500">
+          {count} productos · Desplaza el listado para ver más.
+        </p>
+      )}
+      <div
+        ref={viewportRef}
+        role={count > 8 ? "region" : undefined}
+        aria-label={count > 8 ? "Catálogo de productos desplazable" : undefined}
+        tabIndex={count > 8 ? 0 : undefined}
+        style={count > 8 && maxHeight !== null ? { maxHeight } : undefined}
+        className={count > 8 ? "overflow-y-auto overscroll-y-contain rounded-xl pr-2 [scrollbar-gutter:stable] focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-400" : ""}
+      >
+        <div ref={listRef} className="space-y-3">
+          {children}
+        </div>
+      </div>
+    </>
+  );
+}
+
 function ShowroomContent() {
   const searchParams = useSearchParams();
 
@@ -4841,7 +4909,7 @@ function ShowroomContent() {
                 </div>
               ) : (
                 <>
-                  <div className="space-y-3">
+                  <ShowroomCatalogScroll count={products.length} query={query} active={activeStep === 2}>
                       {products.map((product) => {
                         const inCart = cart.find(
                           (item) => item.id === product.id
@@ -5134,7 +5202,7 @@ function ShowroomContent() {
                           </article>
                         );
                       })}
-                  </div>
+                  </ShowroomCatalogScroll>
                 </>
               )}
             </div>
