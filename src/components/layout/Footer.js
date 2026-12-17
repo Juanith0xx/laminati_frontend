@@ -134,7 +134,6 @@ export default function Footer() {
             <Link
               href="/"
               className="inline-block"
-              aria-label="Ir al inicio"
             >
               <span className="text-xl font-semibold tracking-tight text-neutral-950 sm:text-2xl">
                 Laminati Chile SPA.

@@ -342,7 +342,7 @@ export default function Navbar() {
                 setSessionUser(cachedUser);
             }
             try {
-                const response = await apiRequest("/auth/me");
+                const response = await apiRequest("/auth/viewer");
                 if (!active) {
                     return;
                 }

@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const FALLBACK_PANELS = [
   {
     name: "Natural Oak",
@@ -44,14 +46,10 @@ export default function HeroLaminateMotion({
 
   return (
     <div
-      className="relative min-h-[460px] w-full sm:min-h-[560px] lg:min-h-[650px]"
+      className="relative min-h-[300px] w-full sm:min-h-[560px] lg:min-h-[650px]"
       aria-hidden="true"
     >
       <style>{`
-        @keyframes laminate-enter {
-          from { opacity: 0; transform: translateY(34px) scale(.9); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
-        }
         @keyframes laminate-float {
           from { transform: translateY(-5px); }
           to { transform: translateY(5px); }
@@ -64,18 +62,14 @@ export default function HeroLaminateMotion({
           from { transform: scaleX(.94); opacity: .16; }
           to { transform: scaleX(1.03); opacity: .23; }
         }
-        .hero-laminate-enter {
-          opacity: 0;
-          animation: laminate-enter .72s cubic-bezier(.22,1,.36,1) forwards;
-        }
         .hero-laminate-float {
-          animation: laminate-float 5.2s ease-in-out infinite alternate;
+          animation: laminate-float 2s ease-in-out 2 alternate;
         }
         .hero-laminate-sheen {
-          animation: laminate-sheen 5.2s ease-in-out infinite;
+          animation: laminate-sheen 2s ease-in-out 1;
         }
         .hero-laminate-shadow {
-          animation: laminate-shadow 5.2s ease-in-out infinite alternate;
+          animation: laminate-shadow 2s ease-in-out 2 alternate;
         }
         @media (max-width: 639px) {
           .hero-laminate-float,
@@ -90,7 +84,6 @@ export default function HeroLaminateMotion({
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .hero-laminate-enter,
           .hero-laminate-float,
           .hero-laminate-sheen,
           .hero-laminate-shadow {
@@ -117,10 +110,7 @@ export default function HeroLaminateMotion({
             className={`absolute ${configs[index]}`}
           >
             <div
-              className="hero-laminate-enter h-full w-full"
-              style={{
-                animationDelay: `${index * 90}ms`,
-              }}
+              className="h-full w-full"
             >
               <div
                 className="hero-laminate-float relative h-full w-full"
@@ -130,11 +120,12 @@ export default function HeroLaminateMotion({
               >
                 <div className="relative z-10 h-full w-full overflow-hidden rounded-[1.8rem] border border-black/[0.05] bg-[#d3cabf] shadow-[0_18px_45px_rgba(0,0,0,0.14),0_4px_12px_rgba(0,0,0,0.08)] sm:rounded-[2.2rem]">
                   {source ? (
-                    <img
+                    <Image
                       src={source}
                       alt=""
-                      width="900"
-                      height="1200"
+                      fill
+                      sizes="(max-width: 639px) 48vw, (max-width: 1023px) 36vw, 22vw"
+                      unoptimized={!source.startsWith("/") && !source.startsWith("https://contained-rack-ctv164ff-h.t3.storageapi.dev/products/")}
                       loading={index === 0 ? "eager" : "lazy"}
                       fetchPriority={index === 0 ? "high" : "low"}
                       decoding="async"

@@ -6,10 +6,10 @@ import {
 } from "react";
 
 const FINAL_LINE_ONE =
-  "Materiales que";
+  "Laminados HPL";
 
 const FINAL_LINE_TWO =
-  "transforman.";
+  "para tus proyectos";
 
 const TOTAL_DURATION_MS =
   5000;
@@ -232,57 +232,8 @@ function useOrderedScramble(
       target
     );
 
-  const [
-    reducedMotion,
-    setReducedMotion,
-  ] =
-    useState(false);
-
   useEffect(() => {
-    if (
-      typeof window ===
-      "undefined"
-    ) {
-      return undefined;
-    }
-
-    const media =
-      window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      );
-
-    const sync =
-      () => {
-        setReducedMotion(
-          media.matches
-        );
-      };
-
-    sync();
-
-    media.addEventListener?.(
-      "change",
-      sync
-    );
-
-    return () => {
-      media.removeEventListener?.(
-        "change",
-        sync
-      );
-    };
-  }, []);
-
-  useEffect(() => {
-    if (
-      reducedMotion
-    ) {
-      setValue(
-        target
-      );
-
-      return undefined;
-    }
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let current =
       createScrambledState(
@@ -295,9 +246,9 @@ function useOrderedScramble(
     const startTimeoutId =
       window.setTimeout(
         () => {
-          setValue(
-            current.join("")
-          );
+          if (media.matches) return;
+
+          setValue(current.join(""));
 
           intervalId =
             window.setInterval(
@@ -347,7 +298,19 @@ function useOrderedScramble(
         delayMs
       );
 
+    const handleMotionPreferenceChange = () => {
+      if (media.matches) {
+        window.clearTimeout(startTimeoutId);
+        window.clearInterval(intervalId);
+        window.clearTimeout(finishTimeoutId);
+        setValue(target);
+      }
+    };
+
+    media.addEventListener("change", handleMotionPreferenceChange);
+
     return () => {
+      media.removeEventListener("change", handleMotionPreferenceChange);
       window.clearTimeout(
         startTimeoutId
       );
@@ -371,42 +334,41 @@ function useOrderedScramble(
   }, [
     target,
     delayMs,
-    reducedMotion,
   ]);
 
   return value;
 }
 
-export default function HeroScrambleTitle() {
-  const lineOne =
-    useOrderedScramble(
-      FINAL_LINE_ONE,
-      0
-    );
+function ScrambleWords({ target, value }) {
+  const animatedWords = value.split(" ");
 
-  const lineTwo =
-    useOrderedScramble(
-      FINAL_LINE_TWO,
-      180
-    );
+  return target.split(" ").map((word, index) => (
+    <span key={word}>
+      {index > 0 ? " " : null}
+      <span className="inline-grid align-baseline">
+        <span className="invisible col-start-1 row-start-1">{word}</span>
+        <span className="col-start-1 row-start-1 w-0 whitespace-nowrap">
+          {animatedWords[index]}
+        </span>
+      </span>
+    </span>
+  ));
+}
+
+export default function HeroScrambleTitle() {
+  const lineOne = useOrderedScramble(FINAL_LINE_ONE);
+  const lineTwo = useOrderedScramble(FINAL_LINE_TWO, 180);
 
   return (
     <h1
-      className="text-[clamp(3rem,5.5vw,5.2rem)] font-medium leading-[0.92] tracking-[-0.045em] text-neutral-950"
-      aria-label="Materiales que transforman."
+      className="text-[clamp(2.75rem,5.5vw,5.2rem)] font-medium leading-[1.02] tracking-[-0.045em] text-neutral-950"
+      aria-label={`${FINAL_LINE_ONE} ${FINAL_LINE_TWO}`}
     >
-      <span
-        aria-hidden="true"
-        className="block min-h-[1em]"
-      >
-        {lineOne}
-      </span>
-
-      <span
-        aria-hidden="true"
-        className="block min-h-[1em] text-neutral-600"
-      >
-        {lineTwo}
+      <span aria-hidden="true">
+        <ScrambleWords target={FINAL_LINE_ONE} value={lineOne} />{" "}
+        <span className="text-neutral-600">
+          <ScrambleWords target={FINAL_LINE_TWO} value={lineTwo} />
+        </span>
       </span>
     </h1>
   );

@@ -48,6 +48,12 @@ const nextConfig = {
           "contained-rack-ctv164ff-h.t3.storageapi.dev",
         pathname: "/products/**",
       },
+      {
+        protocol: "https",
+        hostname:
+          "contained-rack-ctv164ff-h.t3.storageapi.dev",
+        pathname: "/projects/**",
+      },
     ],
   },
 

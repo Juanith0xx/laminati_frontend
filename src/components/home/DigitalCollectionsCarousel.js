@@ -91,7 +91,7 @@ function CardContent({ collection, active }) {
     <>
       <Image
         src={collection.image}
-        alt={collection.title}
+        alt=""
         fill
         sizes="(max-width: 640px) 82vw, (max-width: 1024px) 68vw, 52vw"
         loading="lazy"
@@ -219,7 +219,6 @@ export default function DigitalCollectionsCarousel() {
                   key={collection.id}
                   href={collection.href}
                   prefetch={false}
-                  aria-label={`Ver colección ${collection.title}`}
                   className={commonClass}
                   style={ROLE_STYLE.center}
                 >
@@ -236,7 +235,6 @@ export default function DigitalCollectionsCarousel() {
                 key={collection.id}
                 type="button"
                 onClick={() => setActiveIndex(index)}
-                aria-label={`Mostrar colección ${collection.title}`}
                 className={`${commonClass} cursor-pointer border-0 p-0 text-left`}
                 style={ROLE_STYLE[role]}
               >
@@ -279,12 +277,17 @@ export default function DigitalCollectionsCarousel() {
               onClick={() => setActiveIndex(index)}
               aria-label={`Ir a ${collection.title}`}
               aria-current={activeIndex === index ? "true" : undefined}
-              className={`h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
-                activeIndex === index
-                  ? "w-7 bg-black"
-                  : "w-2 bg-black/25 hover:bg-black/45"
-              }`}
-            />
+              className="group flex h-8 min-w-8 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  activeIndex === index
+                    ? "w-7 bg-black"
+                    : "w-2 bg-black/35 group-hover:bg-black/60"
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>

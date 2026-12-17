@@ -646,7 +646,7 @@ export default async function Hero() {
   return (
     <section className="overflow-hidden bg-[#f5f4f0]">
 
-      <div className="site-container grid min-h-[calc(100svh-72px)] items-center gap-10 py-12 md:py-16 lg:grid-cols-[0.82fr_1.18fr] lg:gap-12 lg:py-16">
+      <div className="site-container grid lg:min-h-[calc(100svh-72px)] items-center gap-10 py-12 md:py-16 lg:grid-cols-[0.82fr_1.18fr] lg:gap-12 lg:py-16">
 
         {/* CONTENIDO */}
         <div className="relative z-10 max-w-3xl">
@@ -658,7 +658,7 @@ export default async function Hero() {
           <HeroScrambleTitle />
 
           <p className="mt-7 max-w-xl text-base leading-7 text-neutral-700 sm:text-lg sm:leading-8">
-            Laminados y soluciones pensadas para proyectos de arquitectura, mobiliario y diseño de interiores.
+            Explora colores, texturas y acabados para arquitectura, mobiliario y diseño de interiores.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -673,7 +673,7 @@ export default async function Hero() {
               className="inline-flex min-h-13 items-center justify-center rounded-full bg-neutral-950 px-7 text-sm font-semibold !text-white transition duration-300 hover:bg-neutral-800 hover:!text-white"
             >
               <span className="!text-white">
-                Explorar productos
+                Explorar catálogo
               </span>
 
               <span className="ml-2 !text-white">
@@ -699,7 +699,7 @@ export default async function Hero() {
 
         </div>
 
-        {/* MUESTRAS HPL REALES + ANIME.JS */}
+        {/* MUESTRAS HPL DEL CATÁLOGO */}
         <HeroLaminateMotion
           textures={
             textures

@@ -234,7 +234,7 @@ export default function LocationSection() {
 
           <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
             <div className="px-6 py-9 sm:px-9 sm:py-12 lg:px-12 lg:py-14">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#9b7747]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#76562e]">
                 Visítanos
               </p>
 

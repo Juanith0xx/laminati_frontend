@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import {
   useEffect,
   useMemo,
@@ -56,11 +58,12 @@ function ProjectTile({
         className="absolute inset-0 z-10"
       />
 
-      <img
+      <Image
         src={image}
         alt={project.title || "Proyecto Laminati"}
-        width="900"
-        height="1200"
+        fill
+        sizes="(max-width: 767px) 80vw, (max-width: 1023px) 40vw, 30vw"
+        unoptimized={!image.startsWith("/") && !image.startsWith("https://contained-rack-ctv164ff-h.t3.storageapi.dev/projects/")}
         loading="lazy"
         fetchPriority="low"
         decoding="async"
@@ -322,6 +325,7 @@ export default function ProjectsGallerySection() {
             href="/proyectos"
             className="
               inline-flex
+              min-h-11
               items-center
               gap-3
               text-sm
