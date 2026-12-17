@@ -181,7 +181,7 @@ export default function DigitalCollectionsCarousel() {
               Colecciones
             </p>
 
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-black sm:text-4xl lg:text-5xl">
+            <h2 className="mt-3 home-section-title">
               Colecciones Digitales
             </h2>
           </div>

@@ -67,7 +67,7 @@ export default async function FeaturedProductsSection() {
               Selección Laminati
             </p>
 
-            <h2 className="max-w-2xl text-[clamp(2.3rem,4vw,4.4rem)] font-medium leading-[0.95] tracking-[-0.055em] text-neutral-950">
+            <h2 className="max-w-2xl home-section-title">
               Productos destacados
             </h2>
 

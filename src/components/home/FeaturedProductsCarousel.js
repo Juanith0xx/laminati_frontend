@@ -389,7 +389,7 @@ function FeaturedCard({
               justify-center
               gap-2
               rounded-full
-              bg-black
+              bg-holiday-pine
               px-4
               py-2
               text-xs
@@ -398,7 +398,7 @@ function FeaturedCard({
               transition
               duration-300
               hover:gap-3
-              hover:bg-neutral-800
+              hover:bg-holiday-pine-hover
             "
           >
             Ver producto

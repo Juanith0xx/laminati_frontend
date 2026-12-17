@@ -238,7 +238,7 @@ export default function LocationSection() {
                 Visítanos
               </p>
 
-              <h2 className="mt-4 max-w-xl text-4xl font-medium tracking-[-0.045em] text-neutral-950 sm:text-5xl">
+              <h2 className="mt-4 max-w-xl home-section-title">
                 Nuestra ubicación
               </h2>
 
@@ -296,7 +296,7 @@ export default function LocationSection() {
                   href={MAP_LINK}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-black px-6 text-sm font-medium !text-white transition hover:bg-neutral-800 hover:!text-white"
+                  className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-holiday-pine px-6 text-sm font-medium !text-white transition hover:bg-holiday-pine-hover hover:!text-white"
                   style={{ color: "#ffffff" }}
                 >
                   <span className="!text-white">

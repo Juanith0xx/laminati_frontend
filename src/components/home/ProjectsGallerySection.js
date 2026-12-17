@@ -166,7 +166,8 @@ function LoadingTile({
 }) {
   return (
     <div
-      className={`rounded-[1.5rem] bg-black/[0.06] ${className}`}
+      aria-hidden="true"
+      className={`rounded-[1.5rem] bg-black/[0.06] motion-safe:animate-pulse ${className}`}
     />
   );
 }
@@ -296,11 +297,7 @@ export default function ProjectsGallerySection() {
             <h2
               className="
                 mt-3
-                text-[clamp(2.3rem,4vw,4.4rem)]
-                font-medium
-                leading-[0.95]
-                tracking-[-0.055em]
-                text-neutral-950
+                home-section-title
               "
             >
               Galería de proyectos
@@ -361,6 +358,8 @@ export default function ProjectsGallerySection() {
             {error}
           </div>
         ) : null}
+
+        {loading && <p role="status" className="sr-only">Cargando proyectos</p>}
 
         {/* MOBILE · carrusel */}
         <div

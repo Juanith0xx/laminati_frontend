@@ -1,7 +1,15 @@
 @import "tailwindcss";
 
+@utility home-section-title {
+  @apply text-3xl font-semibold tracking-[-0.04em] text-black sm:text-4xl lg:text-5xl;
+}
+
 @theme {
   --font-sans: var(--font-site);
+  --color-holiday-pine: #234838;
+  --color-holiday-pine-hover: #315b48;
+  --color-holiday-red: #922735;
+  --color-holiday-red-hover: #76202c;
 }
 
 /* ========================================

@@ -77,7 +77,7 @@ function SuccessModal({ onClose }) {
         <button
           type="button"
           onClick={onClose}
-          className="mt-7 h-12 w-full rounded-full bg-black text-sm font-semibold text-white transition hover:bg-neutral-800"
+          className="mt-7 h-12 w-full rounded-full bg-holiday-pine text-sm font-semibold text-white transition hover:bg-holiday-pine-hover"
         >
           Cerrar
         </button>
@@ -293,7 +293,7 @@ export default function ContactPage() {
             <button
               type="submit"
               disabled={sending}
-              className="mt-5 h-12 w-full rounded-full bg-black text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-5 h-12 w-full rounded-full bg-holiday-pine text-sm font-semibold text-white transition hover:bg-holiday-pine-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {sending ? "Enviando..." : "Enviar consulta"}
             </button>

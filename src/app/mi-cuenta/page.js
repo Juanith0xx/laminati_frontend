@@ -129,7 +129,7 @@ function ActionButton({ children, onClick, disabled = false, variant = "dark", t
       ? "border border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50"
       : variant === "danger"
         ? "border border-red-200 bg-white text-red-600 hover:bg-red-50"
-        : "bg-black text-white hover:bg-neutral-800";
+        : "bg-holiday-pine text-white hover:bg-holiday-pine-hover";
 
   return (
     <button
@@ -262,7 +262,7 @@ function ExclusiveProductCard({ product }) {
 
             <Link
               href={`/productos/${encodeURIComponent(product.slug)}`}
-              className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-3 text-xs font-medium !text-white transition hover:bg-neutral-800 hover:!text-white"
+              className="inline-flex items-center gap-2 rounded-full bg-holiday-pine px-5 py-3 text-xs font-medium !text-white transition hover:bg-holiday-pine-hover hover:!text-white"
             >
               Ver producto <span aria-hidden="true">→</span>
             </Link>
@@ -599,7 +599,7 @@ export default function MyAccountPage() {
       <main className="min-h-[calc(100vh-72px)] bg-[#f5f4f1] px-5 py-12 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-xl rounded-[2rem] border border-red-100 bg-white p-8 text-center shadow-sm">
           <p className="text-sm font-medium text-red-600">{error}</p>
-          <button type="button" onClick={loadAccount} className="mt-6 rounded-full bg-black px-5 py-3 text-sm font-medium text-white transition hover:bg-neutral-800">
+          <button type="button" onClick={loadAccount} className="mt-6 rounded-full bg-holiday-pine px-5 py-3 text-sm font-medium text-white transition hover:bg-holiday-pine-hover">
             Reintentar
           </button>
         </div>
@@ -664,7 +664,7 @@ export default function MyAccountPage() {
               {exclusiveProducts.length > 0 ? (
                 <a
                   href="#productos-exclusivos"
-                  className="ml-1 rounded-full bg-black px-5 py-2.5 font-medium !text-white transition hover:bg-neutral-800 hover:!text-white"
+                  className="ml-1 rounded-full bg-holiday-pine px-5 py-2.5 font-medium !text-white transition hover:bg-holiday-pine-hover hover:!text-white"
                 >
                   Mis productos exclusivos
                 </a>

@@ -590,7 +590,7 @@ export default async function OffersSection({
               <span className="h-px w-10 bg-emerald-200" />
             </div>
 
-            <h2 className="max-w-3xl text-[clamp(2.3rem,4vw,4.4rem)] font-medium leading-[0.95] tracking-[-0.055em] text-neutral-950">
+            <h2 className="max-w-3xl home-section-title">
               Oportunidades seleccionadas.
             </h2>
 

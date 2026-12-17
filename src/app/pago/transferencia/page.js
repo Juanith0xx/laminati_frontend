@@ -993,7 +993,7 @@ function TransferPageContent() {
 
             <Link
               href="/productos"
-              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-full bg-black px-7 text-sm font-medium text-white transition hover:bg-neutral-800"
+              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-full bg-holiday-pine px-7 text-sm font-medium text-white transition hover:bg-holiday-pine-hover"
             >
               Volver a productos
             </Link>
@@ -1511,7 +1511,7 @@ function TransferPageContent() {
                           ""
                         );
                       }}
-                      className="mt-6 flex min-h-12 w-full items-center justify-center rounded-full bg-black px-6 text-sm font-medium text-white transition hover:bg-neutral-800"
+                      className="mt-6 flex min-h-12 w-full items-center justify-center rounded-full bg-holiday-pine px-6 text-sm font-medium text-white transition hover:bg-holiday-pine-hover"
                     >
                       {rejected
                         ? "Enviar nuevo comprobante"
@@ -1669,7 +1669,7 @@ function TransferPageContent() {
                           disabled={
                             submittingProof
                           }
-                          className="min-h-12 flex-1 rounded-full bg-black px-6 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-400"
+                          className="min-h-12 flex-1 rounded-full bg-holiday-pine px-6 text-sm font-medium text-white transition hover:bg-holiday-pine-hover disabled:cursor-not-allowed disabled:bg-neutral-400"
                         >
                           {submittingProof
                             ? "Enviando..."

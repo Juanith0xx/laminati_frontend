@@ -382,7 +382,7 @@ export default function LoginPage() {
                 disabled={
                   isSubmitting
                 }
-                className="mt-8 flex h-14 w-full items-center justify-center rounded-2xl bg-black px-6 text-sm font-medium text-white transition duration-300 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-8 flex h-14 w-full items-center justify-center rounded-2xl bg-holiday-pine px-6 text-sm font-medium text-white transition duration-300 hover:bg-holiday-pine-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSubmitting
                   ? "Ingresando..."

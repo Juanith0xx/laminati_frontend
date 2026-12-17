@@ -16,10 +16,10 @@ import HeroScrambleTitle from "./HeroScrambleTitle";
 ========================================= */
 
 const HERO_TEXTURE_SKUS = [
-  "1210S",   // placa 1
-  "5726S",   // placa 2
-  "5835S",  // placa 3
-  "6119L",   // placa 4
+  "5747S",   // placa 1
+  "5746S",   // placa 2
+  "2704L",  // placa 3
+  "881L",   // placa 4
 ];
 
 function getStableProductImageUrl(
@@ -644,14 +644,18 @@ export default async function Hero() {
     await loadHeroTextures();
 
   return (
-    <section className="overflow-hidden bg-[#f5f4f0]">
+    <section className="relative isolate overflow-hidden border-t border-[#d4bb85]/60 bg-[#f8f4e9]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_55%,#e2e8d7_0%,transparent_58%),radial-gradient(ellipse_at_10%_12%,#fcf9f1_0%,transparent_60%)]"
+      />
 
       <div className="site-container grid lg:min-h-[calc(100svh-72px)] items-center gap-10 py-12 md:py-16 lg:grid-cols-[0.82fr_1.18fr] lg:gap-12 lg:py-16">
 
         {/* CONTENIDO */}
         <div className="relative z-10 max-w-3xl">
 
-          <p className="mb-5 text-xs font-medium uppercase tracking-[0.32em] text-neutral-600 sm:text-sm">
+          <p className="mb-5 text-xs font-medium uppercase tracking-[0.32em] text-[#3d5848] sm:text-sm">
             Diseño · Arquitectura · Superficies
           </p>
 
@@ -670,7 +674,7 @@ export default async function Hero() {
                 color:
                   "#ffffff",
               }}
-              className="inline-flex min-h-13 items-center justify-center rounded-full bg-neutral-950 px-7 text-sm font-semibold !text-white transition duration-300 hover:bg-neutral-800 hover:!text-white"
+              className="inline-flex min-h-13 items-center justify-center rounded-full bg-holiday-pine px-7 text-sm font-semibold !text-white transition-colors duration-200 hover:bg-holiday-pine-hover hover:!text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-holiday-pine"
             >
               <span className="!text-white">
                 Explorar catálogo
@@ -686,11 +690,11 @@ export default async function Hero() {
               prefetch={false}
               style={{
                 color:
-                  "#171717",
+                  "#ffffff",
               }}
-              className="inline-flex min-h-13 items-center justify-center rounded-full border border-black/15 bg-white/40 px-7 text-sm font-semibold !text-neutral-900 transition duration-300 hover:bg-white hover:!text-black"
+              className="inline-flex min-h-13 items-center justify-center rounded-full border border-holiday-red bg-holiday-red px-7 text-sm font-semibold !text-white transition-colors duration-200 hover:bg-holiday-red-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-holiday-red"
             >
-              <span className="!text-neutral-900">
+              <span>
                 Ver colecciones
               </span>
             </Link>

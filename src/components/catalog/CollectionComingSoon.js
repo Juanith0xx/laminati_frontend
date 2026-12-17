@@ -68,7 +68,7 @@ export default function CollectionComingSoon({
           <div className="mt-10 flex w-full max-w-[560px] flex-col items-stretch justify-center gap-3 sm:flex-row">
             <Link
               href={productsHref}
-              className="inline-flex min-h-14 w-full items-center justify-center gap-3 whitespace-nowrap rounded-full bg-black px-8 text-sm font-semibold !text-white shadow-sm transition hover:bg-neutral-800 sm:min-w-[240px] sm:flex-1"
+              className="inline-flex min-h-14 w-full items-center justify-center gap-3 whitespace-nowrap rounded-full bg-holiday-pine px-8 text-sm font-semibold !text-white shadow-sm transition hover:bg-holiday-pine-hover sm:min-w-[240px] sm:flex-1"
               style={{ color: "#ffffff" }}
             >
               <span>Ver otros productos</span>

@@ -282,7 +282,7 @@ export default function CartPage() {
               style={{
                 color: "#ffffff",
               }}
-              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-full bg-black px-7 text-sm font-medium text-white transition hover:bg-neutral-800"
+              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-full bg-holiday-pine px-7 text-sm font-medium text-white transition hover:bg-holiday-pine-hover"
             >
               Ver productos
             </Link>
@@ -680,7 +680,7 @@ export default function CartPage() {
                 style={{
                   color: "#ffffff",
                 }}
-                className="flex min-h-13 w-full items-center justify-center rounded-full bg-black px-6 py-3.5 text-sm font-medium text-white transition hover:bg-neutral-800"
+                className="flex min-h-13 w-full items-center justify-center rounded-full bg-holiday-pine px-6 py-3.5 text-sm font-medium text-white transition hover:bg-holiday-pine-hover"
               >
                 Continuar con la compra
               </button>
