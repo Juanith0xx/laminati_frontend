@@ -2188,7 +2188,7 @@ export default function CheckoutPage() {
 
             href="/productos"
 
-            className="mt-8 inline-flex min-h-12 items-center justify-center rounded-full bg-holiday-pine px-7 text-sm font-medium text-white transition hover:bg-holiday-pine-hover"
+            className="mt-8 inline-flex min-h-12 items-center justify-center rounded-full bg-black px-7 text-sm font-medium text-white transition hover:bg-neutral-800"
 
           >
 
@@ -4713,7 +4713,7 @@ export default function CheckoutPage() {
 
                   }
 
-                  className="flex min-h-13 w-full items-center justify-center rounded-full bg-holiday-pine px-6 py-3.5 text-sm font-medium text-white transition hover:bg-holiday-pine-hover"
+                  className="flex min-h-13 w-full items-center justify-center rounded-full bg-black px-6 py-3.5 text-sm font-medium text-white transition hover:bg-neutral-800"
 
                 >
 
@@ -4739,7 +4739,7 @@ export default function CheckoutPage() {
 
                   }
 
-                  className="flex min-h-13 w-full items-center justify-center rounded-full bg-holiday-pine px-6 py-3.5 text-sm font-medium text-white transition hover:bg-holiday-pine-hover disabled:cursor-not-allowed disabled:bg-neutral-400"
+                  className="flex min-h-13 w-full items-center justify-center rounded-full bg-black px-6 py-3.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-400"
 
                 >
 

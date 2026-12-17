@@ -413,7 +413,7 @@ export default function ProductCard({ product }) {
           disabled={!canAdd}
           className={`mt-5 flex min-h-12 w-full items-center justify-center rounded-full px-5 text-sm font-medium transition duration-300 ${
             canAdd
-              ? "bg-holiday-pine text-white hover:bg-holiday-pine-hover"
+              ? "bg-black text-white hover:bg-neutral-800"
               : "cursor-not-allowed bg-neutral-100 text-neutral-400"
           }`}
         >

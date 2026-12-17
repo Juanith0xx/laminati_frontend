@@ -189,7 +189,7 @@ export default function HolidayClosureModal() {
           <button
             type="button"
             onClick={handleAccept}
-            className="mt-8 flex w-full items-center justify-center rounded-2xl bg-holiday-pine px-6 py-4 text-sm font-semibold text-white transition hover:bg-holiday-pine-hover"
+            className="mt-8 flex w-full items-center justify-center rounded-2xl bg-black px-6 py-4 text-sm font-semibold text-white transition hover:bg-neutral-800"
           >
             Entendido
           </button>

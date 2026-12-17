@@ -574,10 +574,7 @@ export default function Navbar() {
             if (item.label ===
                 "Productos") {
                 return (<div key={item.href} className="relative" onMouseEnter={openDesktopProducts}>
-                      <button type="button" onClick={toggleDesktopProducts} aria-expanded={productsOpen} aria-controls="desktop-products-menu" className={`relative flex items-center gap-1.5 py-2 text-sm font-medium transition-colors ${active ||
-                        productsOpen
-                        ? "text-black"
-                        : "text-neutral-600 hover:text-black"}`}>
+                      <button type="button" onClick={toggleDesktopProducts} aria-expanded={productsOpen} aria-controls="desktop-products-menu" className="relative flex items-center gap-1.5 py-2 text-sm! font-medium! text-neutral-950">
                         <span>
                           Productos
                         </span>
@@ -592,9 +589,7 @@ export default function Navbar() {
                       </button>
                     </div>);
             }
-            return (<Link key={item.href} href={item.href} onMouseEnter={() => setProductsOpen(false)} className={`relative py-2 text-sm font-medium transition-colors ${active
-                    ? "text-black"
-                    : "text-neutral-600 hover:text-black"}`}>
+            return (<Link key={item.href} href={item.href} onMouseEnter={() => setProductsOpen(false)} className="relative py-2 text-sm font-medium text-neutral-950!">
                     {item.label}
 
                     {active && (<span className="absolute inset-x-0 -bottom-1 h-px bg-black"/>)}
@@ -655,7 +650,7 @@ export default function Navbar() {
                 setAccountMenuOpen((current) => !current);
                 setSearchOpen(false);
                 setProductsOpen(false);
-            }} aria-expanded={accountMenuOpen} aria-haspopup="menu" className="rounded-full px-4 py-2.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 hover:text-black">
+            }} aria-expanded={accountMenuOpen} aria-haspopup="menu" className="rounded-full px-4 py-2.5 text-sm! font-medium! text-neutral-950 transition hover:bg-neutral-100">
                   Ingresar
                 </button>
 
@@ -772,7 +767,7 @@ export default function Navbar() {
         <>
 
           {productsOpen &&
-            !searchOpen && (<div id="desktop-products-menu" className="absolute left-0 top-full hidden w-full border-t border-black/5 bg-white shadow-[0_24px_50px_rgba(0,0,0,0.08)] lg:block" onMouseEnter={openDesktopProducts}>
+            !searchOpen && (<div id="desktop-products-menu" className="absolute left-0 top-full hidden w-full border-t border-black/5 bg-white shadow-[0_24px_50px_rgba(0,0,0,0.08)] lg:block motion-safe:animate-[desktop-products-menu-enter_220ms_ease-out_both]" onMouseEnter={openDesktopProducts}>
               <div className="site-container py-8 xl:py-10">
 
                 <div className="grid grid-cols-[220px_minmax(0,1fr)] gap-10 xl:grid-cols-[250px_minmax(0,1fr)] xl:gap-14">
@@ -1593,25 +1588,6 @@ export default function Navbar() {
 
       </header>
 
-      {!isAdminArea && !pathname?.startsWith("/gerencia") && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-[35] select-none text-[#8f6a31]/50"
-        >
-          <span className="absolute right-0.5 top-[18%] -rotate-12 text-[22px] leading-none opacity-80 sm:right-4 sm:text-3xl xl:right-12 xl:text-4xl">✦</span>
-          <span className="absolute right-1 top-[calc(18%+26px)] text-[8px] leading-none opacity-70 sm:right-2 sm:top-[calc(18%+34px)] sm:text-[11px] xl:right-8">✦</span>
-          <span className="absolute left-0.5 top-[59%] rotate-12 text-lg leading-none opacity-75 sm:left-4 sm:text-2xl xl:left-12 xl:text-3xl">✦</span>
-          <span className="absolute left-1 top-[calc(59%+22px)] text-[8px] leading-none opacity-65 sm:left-2 sm:top-[calc(59%+30px)] sm:text-[10px] xl:left-8">✦</span>
-          <span className="absolute left-0.5 top-[25%] -rotate-12 text-[9px] opacity-75 sm:left-5 sm:text-sm xl:left-15">✦</span>
-          <span className="absolute left-1 top-[29%] hidden text-[9px] opacity-60 sm:left-2 sm:block xl:left-9">✦</span>
-          <span className="absolute right-0.5 top-[43%] rotate-12 text-[9px] opacity-75 sm:right-5 sm:text-sm xl:right-16">✦</span>
-          <span className="absolute right-1 top-[48%] hidden text-[10px] opacity-50 sm:right-2 sm:block xl:right-9">✦</span>
-          <span className="absolute right-0.5 top-[75%] -rotate-12 text-base leading-none opacity-70 sm:right-4 sm:text-2xl xl:right-12 xl:text-3xl">✦</span>
-          <span className="absolute right-1 top-[calc(75%+21px)] hidden text-[9px] leading-none opacity-60 sm:right-2 sm:top-[calc(75%+30px)] sm:block xl:right-7">✦</span>
-          <span className="absolute left-0.5 top-[82%] text-[9px] opacity-60 sm:left-5 sm:text-xs xl:left-16">✦</span>
-        </div>
-      )}
-
       {!isStaffSession && !isAdminArea && (
         <header className="sticky top-0 z-50 border-b border-black/5 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
           <div className="site-container flex min-h-14 items-center justify-between gap-4">
@@ -1737,7 +1713,7 @@ export default function Navbar() {
       <div
         className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] px-2 min-[360px]:px-3 pb-[calc(10px+env(safe-area-inset-bottom))] lg:hidden"
       >
-        <nav aria-label="Navegación móvil" className="pointer-events-auto mx-auto flex max-w-[520px] items-center justify-between gap-0.5 rounded-[26px] border border-white/25 bg-holiday-red p-1.5 shadow-[0_18px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl min-[360px]:gap-1 min-[360px]:p-2">
+        <nav aria-label="Navegación móvil" className="pointer-events-auto mx-auto flex max-w-[520px] items-center justify-between gap-0.5 rounded-[26px] border border-black/[0.07] bg-white/95 p-1.5 shadow-[0_18px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl min-[360px]:gap-1 min-[360px]:p-2">
 
           <Link
             href="/"
@@ -1745,8 +1721,8 @@ export default function Navbar() {
             aria-label="Inicio"
             className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] transition [&_svg]:size-8 [&_svg]:rounded-xl [&_svg]:p-1 ${
               !searchOpen && !menuOpen && isActive("/")
-                ? "!text-white [&_svg]:bg-white [&_svg]:text-holiday-red"
-                : "!text-white"
+                ? "text-neutral-950 [&_svg]:bg-black [&_svg]:text-white"
+                : "!text-neutral-700"
             }`}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1761,8 +1737,8 @@ export default function Navbar() {
             aria-label="Productos"
             className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] transition [&_svg]:size-8 [&_svg]:rounded-xl [&_svg]:p-1 ${
               !searchOpen && !menuOpen && isActive("/productos")
-                ? "!text-white [&_svg]:bg-white [&_svg]:text-holiday-red"
-                : "!text-white"
+                ? "text-neutral-950 [&_svg]:bg-black [&_svg]:text-white"
+                : "!text-neutral-700"
             }`}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1779,7 +1755,7 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Contactar por WhatsApp"
-              className="flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] !text-white transition"
+              className="flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] !text-neutral-700 transition"
             >
               <svg
                 width="22"
@@ -1803,8 +1779,8 @@ export default function Navbar() {
             aria-current={pathname === "/carrito" ? "page" : undefined}
             className={`relative flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] transition [&_svg]:h-8 [&_svg]:w-9 [&_svg]:rounded-xl [&_svg]:p-1 ${
               !searchOpen && !menuOpen && isActive("/carrito")
-                ? "!text-white [&_svg]:bg-white [&_svg]:text-holiday-red"
-                : "!text-white"
+                ? "text-neutral-950 [&_svg]:bg-black [&_svg]:text-white"
+                : "!text-neutral-700"
             }`}
           >
             <span className="relative">
@@ -1815,7 +1791,7 @@ export default function Navbar() {
               </svg>
 
               {totalProducts > 0 && (
-                <span aria-hidden="true" className="absolute -right-1.5 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-green-700 px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-holiday-red">
+                <span aria-hidden="true" className="absolute -right-1.5 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-emerald-500 px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-white">
                   {totalProducts}
                 </span>
               )}
@@ -1837,8 +1813,8 @@ export default function Navbar() {
             aria-controls={menuOpen ? "mobile-navigation-menu" : undefined}
             className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] transition [&_svg]:size-8 [&_svg]:rounded-xl [&_svg]:p-1 ${
               menuOpen
-                ? "!text-white [&_svg]:bg-white [&_svg]:text-holiday-red"
-                : "!text-white"
+                ? "text-neutral-950 [&_svg]:bg-black [&_svg]:text-white"
+                : "!text-neutral-700"
             }`}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -2045,7 +2021,7 @@ export default function Navbar() {
                   href={accountHref}
                   onClick={closeMobileNavigation}
                   aria-label={accountAriaLabel}
-                  className="flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-holiday-pine px-5 text-sm font-semibold !text-white hover:bg-holiday-pine-hover"
+                  className="flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-black px-5 text-sm font-semibold !text-white"
                 >
                   <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white/15 text-[10px] font-semibold uppercase text-white">
                     {userAvatarUrl ? (
@@ -2068,7 +2044,7 @@ export default function Navbar() {
                   <Link
                     href="/login"
                     onClick={closeMobileNavigation}
-                    className="flex min-h-14 w-full items-center justify-center rounded-2xl bg-holiday-pine px-5 text-sm font-semibold !text-white hover:bg-holiday-pine-hover"
+                    className="flex min-h-14 w-full items-center justify-center rounded-2xl bg-black px-5 text-sm font-semibold !text-white"
                   >
                     Ingresar
                   </Link>

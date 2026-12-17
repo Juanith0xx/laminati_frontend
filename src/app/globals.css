@@ -6,10 +6,6 @@
 
 @theme {
   --font-sans: var(--font-site);
-  --color-holiday-pine: #234838;
-  --color-holiday-pine-hover: #315b48;
-  --color-holiday-red: #922735;
-  --color-holiday-red-hover: #76202c;
 }
 
 /* ========================================
@@ -157,6 +153,17 @@ a {
     transform: translateY(-100%);
   }
   to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes desktop-products-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
     transform: translateY(0);
   }
 }

@@ -309,7 +309,7 @@ export function OfferCard({
           En oferta
         </span>
 
-        <span className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-neutral-950 shadow-sm transition duration-300 group-hover:bg-holiday-red group-hover:text-white">
+        <span className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-neutral-950 shadow-sm transition duration-300 group-hover:bg-emerald-700 group-hover:text-white">
           <ArrowIcon />
         </span>
       </TrackedProductLink>
@@ -468,7 +468,7 @@ export function OfferCard({
               transition
               duration-300
               hover:gap-3
-              hover:bg-holiday-red
+              hover:bg-emerald-700
               hover:!text-white
             "
           >
@@ -656,7 +656,7 @@ export default function OffersCarousel({
               text-emerald-800
               shadow-sm
               transition
-              hover:bg-holiday-red
+              hover:bg-emerald-700
               hover:text-white
               disabled:pointer-events-none
               disabled:opacity-30
@@ -692,12 +692,12 @@ export default function OffersCarousel({
               items-center
               justify-center
               rounded-full
-              bg-holiday-red
+              bg-emerald-700
               text-lg
               text-white
               shadow-sm
               transition
-              hover:bg-holiday-red-hover
+              hover:bg-emerald-800
               hover:scale-105
               disabled:pointer-events-none
               disabled:opacity-30
@@ -743,7 +743,7 @@ export default function OffersCarousel({
                     className={`h-2 rounded-full transition-all duration-300 ${
                       activePage ===
                       index
-                        ? "w-7 bg-holiday-red"
+                        ? "w-7 bg-emerald-700"
                         : "w-2 bg-emerald-900/30"
                     }`}
                   />

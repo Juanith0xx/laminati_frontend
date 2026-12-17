@@ -4420,7 +4420,7 @@ className={`flex min-h-14 flex-1 items-center justify-center rounded-full px-5 t
 
 canAdd
 
-? "bg-holiday-pine text-white hover:bg-holiday-pine-hover"
+? "bg-black text-white hover:bg-neutral-800"
 
 : "cursor-not-allowed bg-neutral-100 text-neutral-400"
 

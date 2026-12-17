@@ -16,10 +16,10 @@ import HeroScrambleTitle from "./HeroScrambleTitle";
 ========================================= */
 
 const HERO_TEXTURE_SKUS = [
-  "5747S",   // placa 1
-  "5746S",   // placa 2
-  "2704L",  // placa 3
-  "881L",   // placa 4
+  "STRAT-5747",   // placa 1
+  "5835s",   // placa 2
+  "STRAT-5746",  // placa 3
+  "2704L",   // placa 4
 ];
 
 function getStableProductImageUrl(
@@ -41,6 +41,12 @@ function getStableProductImageUrl(
   );
 }
 
+const HERO_TEXTURE_FALLBACK_IMAGES = {
+  "STRAT-5747": "/images/home/strat-5747.webp",
+  "STRAT-5746": "/images/home/strat-5746.webp",
+  "STRAT-881": "/images/home/strat-881.webp",
+};
+
 function getProductImage(
   product
 ) {
@@ -57,6 +63,7 @@ function getProductImage(
       "card"
     ) ||
     product?.primary_image?.detail_url ||
+    HERO_TEXTURE_FALLBACK_IMAGES[normalizeSku(product?.sku)] ||
     null
   );
 }
@@ -419,11 +426,13 @@ function pickTextureProducts(
 async function loadProductBySku(
   sku
 ) {
+  const normalizedSku = normalizeSku(sku);
+  const search = normalizedSku.replace(/^(STRAT|LAB|MEG)-/, "");
+
   try {
     const response =
       await getPublicProducts({
-        search:
-          sku,
+        search,
         limit:
           6,
         sort:
@@ -435,11 +444,6 @@ async function loadProductBySku(
         response
       );
 
-    const normalizedSku =
-      normalizeSku(
-        sku
-      );
-
     return (
       products.find(
         (
@@ -449,9 +453,6 @@ async function loadProductBySku(
             product?.sku
           ) ===
             normalizedSku &&
-          product
-            ?.commercial_mode !==
-            "PROJECT_ONLY" &&
           getProductImage(
             product
           )
@@ -644,18 +645,14 @@ export default async function Hero() {
     await loadHeroTextures();
 
   return (
-    <section className="relative isolate overflow-hidden border-t border-[#d4bb85]/60 bg-[#f8f4e9]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_55%,#e2e8d7_0%,transparent_58%),radial-gradient(ellipse_at_10%_12%,#fcf9f1_0%,transparent_60%)]"
-      />
+    <section className="overflow-hidden bg-white">
 
       <div className="site-container grid lg:min-h-[calc(100svh-72px)] items-center gap-10 py-12 md:py-16 lg:grid-cols-[0.82fr_1.18fr] lg:gap-12 lg:py-16">
 
         {/* CONTENIDO */}
         <div className="relative z-10 max-w-3xl">
 
-          <p className="mb-5 text-xs font-medium uppercase tracking-[0.32em] text-[#3d5848] sm:text-sm">
+          <p className="mb-5 text-xs font-medium uppercase tracking-[0.32em] text-neutral-600 sm:text-sm">
             Diseño · Arquitectura · Superficies
           </p>
 
@@ -674,7 +671,7 @@ export default async function Hero() {
                 color:
                   "#ffffff",
               }}
-              className="inline-flex min-h-13 items-center justify-center rounded-full bg-holiday-pine px-7 text-sm font-semibold !text-white transition-colors duration-200 hover:bg-holiday-pine-hover hover:!text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-holiday-pine"
+              className="inline-flex min-h-13 items-center justify-center rounded-full bg-neutral-950 px-7 text-sm font-semibold !text-white transition duration-300 hover:bg-neutral-800 hover:!text-white"
             >
               <span className="!text-white">
                 Explorar catálogo
@@ -690,11 +687,11 @@ export default async function Hero() {
               prefetch={false}
               style={{
                 color:
-                  "#ffffff",
+                  "#171717",
               }}
-              className="inline-flex min-h-13 items-center justify-center rounded-full border border-holiday-red bg-holiday-red px-7 text-sm font-semibold !text-white transition-colors duration-200 hover:bg-holiday-red-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-holiday-red"
+              className="inline-flex min-h-13 items-center justify-center rounded-full border border-black/15 bg-white/40 px-7 text-sm font-semibold !text-neutral-900 transition duration-300 hover:bg-white hover:!text-black"
             >
-              <span>
+              <span className="!text-neutral-900">
                 Ver colecciones
               </span>
             </Link>
