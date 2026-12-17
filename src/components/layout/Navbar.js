@@ -1685,16 +1685,15 @@ export default function Navbar() {
 
       {!isAdminArea && (
       <div
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] px-3 pb-[calc(10px+env(safe-area-inset-bottom))] lg:hidden"
-        aria-label="Navegación móvil"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] px-2 min-[360px]:px-3 pb-[calc(10px+env(safe-area-inset-bottom))] lg:hidden"
       >
-        <nav className="pointer-events-auto mx-auto flex max-w-[520px] items-center justify-between gap-1 rounded-[26px] border border-black/[0.07] bg-white/95 p-2 shadow-[0_18px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl">
+        <nav aria-label="Navegación móvil" className="pointer-events-auto mx-auto flex max-w-[520px] items-center justify-between gap-0.5 rounded-[26px] border border-black/[0.07] bg-white/95 p-1.5 shadow-[0_18px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl min-[360px]:gap-1 min-[360px]:p-2">
 
           <Link
             href="/"
             onClick={closeMobileNavigation}
             aria-label="Inicio"
-            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+            className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] transition ${
               isActive("/")
                 ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
                 : "!text-neutral-700"
@@ -1703,13 +1702,14 @@ export default function Navbar() {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M3.5 10.5 12 3l8.5 7.5V21h-6v-6h-5v6h-6V10.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
             </svg>
+            <span className="text-[9px] font-medium leading-none min-[360px]:text-[10px]">Inicio</span>
           </Link>
 
           <Link
             href="/productos"
             onClick={closeMobileNavigation}
             aria-label="Productos"
-            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+            className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] transition ${
               isActive("/productos")
                 ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
                 : "!text-neutral-700"
@@ -1719,6 +1719,7 @@ export default function Navbar() {
               <path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
               <path d="m4 12 8 4.5 8-4.5M4 16.5l8 4.5 8-4.5" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
             </svg>
+            <span className="text-[9px] font-medium leading-none min-[360px]:text-[10px]">Productos</span>
           </Link>
 
 {!isStaffSession && (
@@ -1732,7 +1733,7 @@ export default function Navbar() {
             }}
             aria-label={searchOpen ? "Cerrar búsqueda" : "Buscar productos"}
             aria-expanded={searchOpen}
-            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+            className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] transition ${
               searchOpen
                 ? "bg-black text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
                 : "text-neutral-700"
@@ -1742,6 +1743,7 @@ export default function Navbar() {
               <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="1.7"/>
               <path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
             </svg>
+            <span className="text-[9px] font-medium leading-none min-[360px]:text-[10px]">Buscar</span>
           </button>
           )}
 
@@ -1752,18 +1754,20 @@ export default function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Contactar por WhatsApp"
-              className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[20px] px-1 py-2.5 text-[10px] font-medium !text-neutral-700 transition"
+              className="flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] !text-neutral-700 transition"
             >
               <svg
                 width="22"
                 height="22"
                 viewBox="0 0 32 32"
+                className="text-[#25D366]"
                 fill="currentColor"
                 aria-hidden="true"
               >
                 <path d="M19.11 17.37c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.67.85-.82 1.02-.15.17-.3.2-.56.07-.26-.13-1.1-.41-2.1-1.29-.78-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.07-.13-.59-1.41-.8-1.93-.21-.51-.43-.44-.59-.45h-.5c-.17 0-.46.07-.69.33-.24.26-.91.89-.91 2.17s.93 2.52 1.06 2.69c.13.17 1.83 2.79 4.43 3.91.62.27 1.1.43 1.48.55.62.2 1.19.17 1.64.1.5-.07 1.54-.63 1.76-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.17-.5-.3Z" />
                 <path d="M16.03 3C8.84 3 3 8.75 3 15.84c0 2.26.6 4.47 1.74 6.41L3 29l6.93-1.8a13.1 13.1 0 0 0 6.1 1.5h.01C23.22 28.7 29 22.95 29 15.86 29 8.76 23.22 3 16.03 3Zm0 23.53h-.01a10.9 10.9 0 0 1-5.56-1.52l-.4-.24-4.11 1.07 1.1-3.96-.26-.41a10.56 10.56 0 0 1-1.65-5.63c0-5.89 4.89-10.68 10.9-10.68 2.91 0 5.64 1.12 7.69 3.14a10.5 10.5 0 0 1 3.19 7.55c0 5.89-4.89 10.68-10.89 10.68Z" />
               </svg>
+              <span className="text-[9px] font-medium leading-none min-[360px]:text-[10px]">WhatsApp</span>
               </a>
           ) : null}
 
@@ -1771,7 +1775,7 @@ export default function Navbar() {
             href="/carrito"
             onClick={closeMobileNavigation}
             aria-label={cartAriaLabel}
-            className={`relative flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+            className={`relative flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] transition ${
               isActive("/carrito")
                 ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
                 : "!text-neutral-700"
@@ -1790,6 +1794,7 @@ export default function Navbar() {
                 </span>
               )}
             </span>
+            <span className="text-[9px] font-medium leading-none min-[360px]:text-[10px]">Carrito</span>
           </Link>
 
 {!isStaffSession && (
@@ -1803,7 +1808,8 @@ export default function Navbar() {
             }}
             aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={menuOpen}
-            className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-[18px] px-1 transition ${
+            aria-controls={menuOpen ? "mobile-navigation-menu" : undefined}
+            className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] transition ${
               menuOpen
                 ? "bg-black text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
                 : "text-neutral-700"
@@ -1812,6 +1818,7 @@ export default function Navbar() {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
             </svg>
+            <span className="text-[9px] font-medium leading-none min-[360px]:text-[10px]">Menú</span>
           </button>
           )}
 
@@ -1883,7 +1890,11 @@ export default function Navbar() {
             className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
           />
 
-          <section className="absolute inset-x-0 top-0 max-h-[88dvh] overflow-y-auto rounded-b-[30px] bg-white pb-6 pt-[calc(10px+env(safe-area-inset-top))] shadow-[0_24px_70px_rgba(0,0,0,0.22)]">
+          <section
+            id="mobile-navigation-menu"
+            aria-label="Menú principal"
+            className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[30px] bg-white pb-[calc(98px+env(safe-area-inset-bottom))] shadow-[0_-24px_70px_rgba(0,0,0,0.22)] motion-safe:animate-[mobile-menu-enter_320ms_cubic-bezier(0.22,1,0.36,1)_both]"
+          >
             <div className="sticky top-0 z-10 border-b border-black/[0.06] bg-white/95 px-5 pb-4 pt-3 backdrop-blur-xl">
               <div className="mx-auto h-1.5 w-12 rounded-full bg-neutral-300" />
 
