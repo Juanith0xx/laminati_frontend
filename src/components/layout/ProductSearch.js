@@ -768,7 +768,7 @@ export default function ProductSearch({
           placeholder={
             allowTechnicalSearch
               ? "Buscar código (ej. 421) o SKU STRAT-, MEG-, LAB-..."
-              : "Ej: Formica negra, lámina blanca, negro mate..."
+              : "Ej. laminado negro mate"
           }
           autoComplete="off"
           spellCheck="false"

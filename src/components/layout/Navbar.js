@@ -1593,6 +1593,37 @@ export default function Navbar() {
 
       </header>
 
+      {!isStaffSession && !isAdminArea && (
+        <header className="sticky top-0 z-50 border-b border-black/5 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
+          <div className="site-container flex min-h-14 items-center justify-between gap-4">
+            <Link href="/" onClick={closeMobileNavigation}>
+              <Image
+                src="/images/logo-laminati-world.png"
+                alt="Laminati World"
+                width={600}
+                height={180}
+                sizes="125px"
+                className="h-auto w-[125px]"
+              />
+            </Link>
+
+            <button
+              type="button"
+              onClick={toggleSearch}
+              aria-expanded={searchOpen}
+              aria-controls={searchOpen ? "mobile-product-search" : undefined}
+              className="flex min-h-11 items-center gap-2 rounded-full border border-black/10 px-3 text-neutral-800"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="1.7"/>
+                <path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
+              </svg>
+              <span className="text-xs font-medium">Buscar</span>
+            </button>
+          </div>
+        </header>
+      )}
+
       {/* =====================================
           ACCIONES STAFF RESPONSIVE PERSISTENTES
           ADMIN / VENDEDOR también en "Ver tienda".
@@ -1693,9 +1724,9 @@ export default function Navbar() {
             href="/"
             onClick={closeMobileNavigation}
             aria-label="Inicio"
-            className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] transition ${
-              isActive("/")
-                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+            className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] transition [&_svg]:size-8 [&_svg]:rounded-xl [&_svg]:p-1 ${
+              !searchOpen && !menuOpen && isActive("/")
+                ? "text-neutral-950 [&_svg]:bg-black [&_svg]:text-white"
                 : "!text-neutral-700"
             }`}
           >
@@ -1709,9 +1740,9 @@ export default function Navbar() {
             href="/productos"
             onClick={closeMobileNavigation}
             aria-label="Productos"
-            className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] transition ${
-              isActive("/productos")
-                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+            className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] transition [&_svg]:size-8 [&_svg]:rounded-xl [&_svg]:p-1 ${
+              !searchOpen && !menuOpen && isActive("/productos")
+                ? "text-neutral-950 [&_svg]:bg-black [&_svg]:text-white"
                 : "!text-neutral-700"
             }`}
           >
@@ -1721,31 +1752,6 @@ export default function Navbar() {
             </svg>
             <span className="text-[9px] font-medium leading-none min-[360px]:text-[10px]">Productos</span>
           </Link>
-
-{!isStaffSession && (
-          <button
-            type="button"
-            onClick={() => {
-              setSearchOpen((current) => !current);
-              setMenuOpen(false);
-              setProductsOpen(false);
-              setAccountMenuOpen(false);
-            }}
-            aria-label={searchOpen ? "Cerrar búsqueda" : "Buscar productos"}
-            aria-expanded={searchOpen}
-            className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] transition ${
-              searchOpen
-                ? "bg-black text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
-                : "text-neutral-700"
-            }`}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="1.7"/>
-              <path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
-            </svg>
-            <span className="text-[9px] font-medium leading-none min-[360px]:text-[10px]">Buscar</span>
-          </button>
-          )}
 
           {WHATSAPP_NUMBER ? (
             <a
@@ -1775,9 +1781,9 @@ export default function Navbar() {
             href="/carrito"
             onClick={closeMobileNavigation}
             aria-label={cartAriaLabel}
-            className={`relative flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] transition ${
-              isActive("/carrito")
-                ? "bg-black !text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+            className={`relative flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] transition [&_svg]:size-8 [&_svg]:rounded-xl [&_svg]:p-1 ${
+              !searchOpen && !menuOpen && isActive("/carrito")
+                ? "text-neutral-950 [&_svg]:bg-black [&_svg]:text-white"
                 : "!text-neutral-700"
             }`}
           >
@@ -1809,9 +1815,9 @@ export default function Navbar() {
             aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? "mobile-navigation-menu" : undefined}
-            className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] transition ${
+            className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] transition [&_svg]:size-8 [&_svg]:rounded-xl [&_svg]:p-1 ${
               menuOpen
-                ? "bg-black text-white shadow-[0_8px_20px_rgba(0,0,0,0.18)]"
+                ? "text-neutral-950 [&_svg]:bg-black [&_svg]:text-white"
                 : "text-neutral-700"
             }`}
           >
@@ -1839,11 +1845,9 @@ export default function Navbar() {
             className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
           />
 
-          <section className="absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-y-auto rounded-t-[30px] bg-white pb-[calc(98px+env(safe-area-inset-bottom))] shadow-[0_-24px_70px_rgba(0,0,0,0.20)]">
+          <section id="mobile-product-search" className="absolute inset-x-0 top-0 max-h-[82dvh] overflow-y-auto overscroll-contain rounded-b-[30px] bg-white pt-[env(safe-area-inset-top)] shadow-[0_24px_70px_rgba(0,0,0,0.20)] motion-safe:animate-[mobile-search-enter_320ms_cubic-bezier(0.22,1,0.36,1)_both]">
             <div className="sticky top-0 z-10 border-b border-black/[0.06] bg-white/95 px-5 pb-4 pt-3 backdrop-blur-xl">
-              <div className="mx-auto h-1.5 w-12 rounded-full bg-neutral-300" />
-
-              <div className="mt-5 flex items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
                     Laminati World

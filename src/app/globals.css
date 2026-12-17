@@ -143,3 +143,12 @@ a {
     transform: translateY(0);
   }
 }
+
+@keyframes mobile-search-enter {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
