@@ -1,3 +1,4 @@
+import PresaleArrival from "@/components/products/PresaleArrival";
 import Image from "next/image";
 import Link from "next/link";
 import { cache } from "react";
@@ -30,17 +31,12 @@ export async function generateMetadata({ searchParams }) {
   };
 }
 
-const arrivalFormat = new Intl.DateTimeFormat("es-CL", {
-  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-});
-
 function PresaleCard({ product, estimatedArrival }) {
   const cardId = `producto-${product.slug}`;
   const hasDetail = product.allow_sale !== false || product.commercial_mode === "PROJECT_ONLY";
   const ProductLabel = hasDetail ? Link : "div";
   const image = product.primary_image?.card_url || product.primary_image_url;
   const code = product.sku || product.internal_code;
-  const arrival = estimatedArrival ? new Date(`${estimatedArrival}T00:00:00Z`) : null;
 
   return (
     <article id={cardId} className="min-w-0 scroll-mt-24">
@@ -69,18 +65,7 @@ function PresaleCard({ product, estimatedArrival }) {
         name={product.name}
         sharePath={hasDetail ? undefined : `/preventa#${encodeURIComponent(cardId)}`}
       />
-      <div className="mt-3 flex items-start gap-2.5 border-t border-neutral-200 pt-3 text-sm text-neutral-800">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="mt-0.5 size-5 shrink-0">
-          <rect x="3" y="5" width="18" height="16" rx="2" />
-          <path strokeLinecap="round" d="M7 3v4m10-4v4M3 10h18" />
-        </svg>
-        <div>
-          <p className="text-xs font-medium text-neutral-600">Llegada estimada</p>
-          {arrival && Number.isFinite(arrival.getTime()) ? (
-            <time dateTime={estimatedArrival} className="font-semibold">{arrivalFormat.format(arrival)}</time>
-          ) : <p className="font-medium">Por confirmar</p>}
-        </div>
-      </div>
+      <PresaleArrival estimatedArrival={estimatedArrival} />
     </article>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import PresaleArrival from "@/components/products/PresaleArrival";
+
 import ProductCardActions from "@/components/products/ProductCardActions";
 
 import {
@@ -4249,6 +4251,10 @@ loading="eager"
 
 *              =============================== */
 }
+
+{product?.is_presale && (
+  <PresaleArrival estimatedArrival={product.presale_estimated_arrival} />
+)}
 
 <div className="mt-6 border-y border-neutral-200 py-5">
 

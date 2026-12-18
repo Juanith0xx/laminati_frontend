@@ -1,5 +1,7 @@
 "use client";
 
+import PresaleArrival from "@/components/products/PresaleArrival";
+
 import {
   useEffect,
   useMemo,
@@ -1003,6 +1005,10 @@ export default function ProjectProductDetailClient({
                 )}
               </p>
             )}
+
+{product?.is_presale && (
+  <PresaleArrival estimatedArrival={product.presale_estimated_arrival} />
+)}
 
             <div className="mt-5 flex flex-wrap gap-2">
 
