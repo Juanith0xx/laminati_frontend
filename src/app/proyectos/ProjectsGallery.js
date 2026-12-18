@@ -7,6 +7,7 @@ import {
 } from "react";
 
 import Link from "next/link";
+import ProjectImage from "./ProjectImage";
 
 import {
   getPublicProjects,
@@ -57,7 +58,7 @@ function ProjectsHero({
         overflow-hidden
         border-b
         border-black/[0.06]
-        bg-[#f4f1eb]
+        bg-white
       "
     >
       <div
@@ -163,7 +164,11 @@ function ProjectsHero({
             lg:min-h-[620px]
           "
         >
-          <img
+          <ProjectImage
+            fill
+            sizes="(max-width: 1023px) 100vw, 65vw"
+            loading="eager"
+            fetchPriority="high"
             src={
               heroImage ||
               FALLBACK_HERO_IMAGE
@@ -271,7 +276,10 @@ function ProjectCard({
             lg:min-h-[700px]
           "
         >
-          <img
+          <ProjectImage
+            fill
+            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1535px) 33vw, 480px"
+            loading="lazy"
             src={image}
             alt={
               project.title
@@ -489,7 +497,7 @@ function FeaturedProject({
         mt-20
         overflow-hidden
         rounded-[2rem]
-        bg-[#ddd5c8]
+        border border-black/10 bg-white
         lg:mt-28
       "
     >
@@ -612,7 +620,10 @@ function FeaturedProject({
             lg:min-h-[540px]
           "
         >
-          <img
+          <ProjectImage
+            fill
+            sizes="(max-width: 1023px) 100vw, (max-width: 1535px) 66vw, 960px"
+            loading="lazy"
             src={
               project.cover_image_url ||
               FALLBACK_HERO_IMAGE

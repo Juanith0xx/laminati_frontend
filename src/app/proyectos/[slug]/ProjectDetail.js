@@ -3,10 +3,12 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
 import Link from "next/link";
+import ProjectImage from "../ProjectImage";
 
 
 function ArrowIcon() {
@@ -649,6 +651,35 @@ export default function ProjectDetail({
       );
     };
 
+  const swipeStart = useRef(null);
+
+  const galleryTouchHandlers = {
+    onTouchStart(event) {
+      const touch = event.touches[0];
+      swipeStart.current = event.touches.length === 1
+        ? { id: touch.identifier, x: touch.clientX, y: touch.clientY }
+        : null;
+    },
+    onTouchEnd(event) {
+      const start = swipeStart.current;
+      swipeStart.current = null;
+      if (!start || event.touches.length > 0) return;
+
+      const touch = Array.from(event.changedTouches).find(({ identifier }) => identifier === start.id);
+      if (!touch) return;
+
+      const horizontal = touch.clientX - start.x;
+      const vertical = touch.clientY - start.y;
+      if (Math.abs(horizontal) < 45 || Math.abs(horizontal) < Math.abs(vertical) * 1.4) return;
+
+      if (horizontal < 0) goNext();
+      else goPrevious();
+    },
+    onTouchCancel() {
+      swipeStart.current = null;
+    },
+  };
+
   return (
     <main
       className="bg-white text-[#151515]"
@@ -767,8 +798,12 @@ export default function ProjectDetail({
               <h2 id="project-gallery-title" className="mb-3 text-sm font-semibold text-neutral-800">
                 Galería del proyecto
               </h2>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[1.65rem] bg-neutral-900 sm:aspect-[16/10]">
-                <img
+              <div {...galleryTouchHandlers} className="relative aspect-[4/3] touch-pan-y touch-pinch-zoom overflow-hidden rounded-[1.65rem] bg-neutral-900 sm:aspect-[16/10]">
+                <ProjectImage
+                  fill
+                  sizes="(max-width: 1023px) 100vw, (max-width: 1535px) 66vw, 960px"
+                  loading="eager"
+                  fetchPriority={activeIndex === 0 ? "high" : "auto"}
                   src={activeImage.detailUrl}
                   alt={activeImage.alt_text || `${project.title} · Foto ${activeIndex + 1}`}
                   className="absolute inset-0 h-full w-full object-contain"
@@ -806,7 +841,7 @@ export default function ProjectDetail({
                         index === activeIndex ? "border-black" : "border-transparent hover:border-neutral-400"
                       }`}
                     >
-                      <img src={image.thumbnailUrl || image.cardUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                      <ProjectImage src={image.thumbnailUrl || image.cardUrl} alt="" width={96} height={72} sizes="(max-width: 639px) 80px, 96px" loading="lazy" className="h-full w-full object-cover" />
                     </button>
                   ))}
                 </div>
@@ -931,7 +966,10 @@ export default function ProjectDetail({
                         }}
                       >
                         {decorImage ? (
-                          <img
+                          <ProjectImage
+                            fill
+                            sizes="(max-width: 639px) 50vw, 250px"
+                            loading="lazy"
                             src={
                               decorImage
                             }
@@ -1032,7 +1070,8 @@ export default function ProjectDetail({
       {lightboxOpen &&
       activeImage ? (
         <div
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-4 sm:p-8"
+          className="fixed inset-0 z-[200] flex items-center justify-center touch-pan-y touch-pinch-zoom bg-black/90 p-4 sm:p-8"
+          {...galleryTouchHandlers}
           role="dialog"
           aria-modal="true"
           aria-label="Galería de proyecto"

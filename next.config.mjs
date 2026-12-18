@@ -54,6 +54,11 @@ const nextConfig = {
           "contained-rack-ctv164ff-h.t3.storageapi.dev",
         pathname: "/projects/**",
       },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/photo-1600566753086-00f18fb6b3ea",
+      },
     ],
   },
 
