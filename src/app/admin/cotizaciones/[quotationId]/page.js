@@ -180,12 +180,21 @@ export default function QuotationDetailPage() {
     [quotation]
   );
 
-  const load = async () => {
+  const load = async ({ openEmail = false } = {}) => {
     try {
       setLoading(true);
       setError("");
       const response = await getQuotation(quotationId);
-      setData(response?.data || null);
+      const detail = response?.data || null;
+      setData(detail);
+
+      if (
+        openEmail &&
+        detail?.quotation &&
+        !["CANCELLED", "CONVERTED"].includes(detail.quotation.status)
+      ) {
+        openEmailModal();
+      }
     } catch (err) {
       setError(
         err?.message ||
@@ -197,7 +206,11 @@ export default function QuotationDetailPage() {
   };
 
   useEffect(() => {
-    if (quotationId) load();
+    if (quotationId) {
+      const url = new URL(window.location.href);
+      const openEmail = url.searchParams.get("action") === "email";
+      load({ openEmail });
+    }
   }, [quotationId]);
 
   useEffect(() => {

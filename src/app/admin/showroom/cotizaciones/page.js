@@ -1968,6 +1968,17 @@ export default function QuotationsPage() {
                           <EyeIcon className="h-5 w-5" />
                         </Link>
 
+                        {!["CANCELLED", "CONVERTED"].includes(quotation.status) && (
+                          <Link
+                            href={`/admin/cotizaciones/${quotation.id}?action=email`}
+                            aria-label={`Enviar cotización ${quotation.quote_number} por correo`}
+                            title="Enviar por correo"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-black/10 bg-white text-neutral-700 transition hover:border-black/20 hover:bg-neutral-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-black/15"
+                          >
+                            <MailIcon className="h-5 w-5" />
+                          </Link>
+                        )}
+
                         {(
                           <button
                             disabled={!canConvert}
