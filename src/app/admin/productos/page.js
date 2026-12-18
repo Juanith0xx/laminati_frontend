@@ -1480,6 +1480,9 @@ const EMPTY_FORM = {
 
     false,
 
+  is_presale: false,
+  presale_estimated_arrival: "",
+
   allow_sale:
 
     true,
@@ -1625,6 +1628,9 @@ function productToForm(
       Boolean(
         product?.is_featured
       ),
+
+    is_presale: Boolean(product?.is_presale),
+    presale_estimated_arrival: product?.presale_estimated_arrival || "",
 
     allow_sale:
       Boolean(
@@ -5992,6 +5998,9 @@ export default function AdminProductsPage() {
               .is_featured
 
           ),
+
+        is_presale: Boolean(form.is_presale),
+        presale_estimated_arrival: form.is_presale ? form.presale_estimated_arrival || null : null,
 
         allow_sale:
 
@@ -10649,6 +10658,28 @@ export default function AdminProductsPage() {
                       description="Permite priorizarlo en secciones destacadas del ecommerce."
 
                     />
+
+                    <Toggle
+                      checked={form.is_presale}
+                      onChange={(value) => setField("is_presale", value)}
+                      label="Mostrar en preventa"
+                      description="Se muestra en Preventa si el producto está activo y publicado."
+                    />
+
+                    {form.is_presale && (
+                      <label className="rounded-2xl border border-neutral-200 p-4 text-sm font-medium">
+                        Fecha estimada de llegada
+                        <input
+                          type="date"
+                          value={form.presale_estimated_arrival}
+                          onChange={(event) => setField("presale_estimated_arrival", event.target.value)}
+                          className="mt-2 block w-full rounded-lg border border-neutral-200 px-3 py-2"
+                        />
+                        <span className="mt-1 block text-xs font-normal text-neutral-600">
+                          Si la dejas vacía, se mostrará «Por confirmar».
+                        </span>
+                      </label>
+                    )}
 
                   </div>
 

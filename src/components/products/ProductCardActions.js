@@ -15,7 +15,7 @@ function subscribe(callback) {
 
 const actionClass = "inline-flex h-10 w-full min-w-0 items-center justify-center rounded-full border border-neutral-200 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-800";
 
-export default function ProductCardActions({ slug, name, onWhatsApp, onFacebook, onInstagram }) {
+export default function ProductCardActions({ slug, name, sharePath, onWhatsApp, onFacebook, onInstagram }) {
   const storageKey = `laminati:liked:${slug}`;
   const liked = useSyncExternalStore(subscribe, () => {
     try {
@@ -27,7 +27,7 @@ export default function ProductCardActions({ slug, name, onWhatsApp, onFacebook,
   const [sessionLike, setSessionLike] = useState(null);
   const [feedback, setFeedback] = useState("");
   const pressed = sessionLike ?? liked;
-  const url = `https://laminati.cl/productos/${encodeURIComponent(slug)}`;
+  const url = `https://laminati.cl${sharePath || `/productos/${encodeURIComponent(slug)}`}`;
 
   const toggleLike = () => {
     try {

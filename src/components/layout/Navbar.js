@@ -47,7 +47,7 @@ const getWhatsAppContextMessage = (pathname) => {
     return "Hola Laminati, quisiera hacer una consulta desde su sitio web.";
 };
 
-const navItems = [
+const storefrontNavItems = [
     {
         label: "Inicio",
         href: "/",
@@ -134,6 +134,37 @@ const desktopMenuOptionClass =
 export default function Navbar() {
     const pathname = usePathname();
     const isAdminArea = pathname?.startsWith("/admin");
+    const showStorefrontPresale = !isAdminArea && !pathname?.startsWith("/gerencia");
+    const [hasPresale, setHasPresale] = useState(false);
+    const navItems = showStorefrontPresale && hasPresale
+        ? [...storefrontNavItems.slice(0, 2), { label: "Preventa", href: "/preventa" }, ...storefrontNavItems.slice(2)]
+        : storefrontNavItems;
+
+    useEffect(() => {
+        if (!showStorefrontPresale) return;
+
+        const controller = new AbortController();
+        const refresh = async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/catalog/presale-availability`, {
+                    cache: "no-store",
+                    signal: controller.signal,
+                });
+                const data = response.ok ? await response.json() : null;
+                if (!controller.signal.aborted) setHasPresale(data?.available === true);
+            } catch {
+                if (!controller.signal.aborted) setHasPresale(false);
+            }
+        };
+
+        refresh();
+        window.addEventListener("focus", refresh);
+        return () => {
+            controller.abort();
+            window.removeEventListener("focus", refresh);
+        };
+    }, [showStorefrontPresale]);
+
     const [menuOpen, setMenuOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     /* =========================================
