@@ -1,0 +1,41 @@
+.digit {
+  --horizontal-segment: polygon(15% 0, 85% 0, 100% 50%, 85% 100%, 15% 100%, 0 50%);
+  --vertical-segment: polygon(50% 0, 100% 16%, 100% 84%, 50% 100%, 0 84%, 0 16%);
+
+  position: relative;
+  width: 9px;
+  height: 16px;
+  flex: none;
+  transform: skewX(-7deg);
+}
+
+.segment {
+  position: absolute;
+  background: currentColor;
+  opacity: 0.13;
+}
+
+.lit {
+  opacity: 1;
+}
+
+.horizontal {
+  left: 1px;
+  width: 7px;
+  height: 2px;
+  clip-path: var(--horizontal-segment);
+}
+
+.vertical {
+  width: 2px;
+  height: 7px;
+  clip-path: var(--vertical-segment);
+}
+
+.a { top: 0; }
+.b { top: 1px; right: 0; }
+.c { bottom: 1px; right: 0; }
+.d { bottom: 0; }
+.e { bottom: 1px; left: 0; }
+.f { top: 1px; left: 0; }
+.g { top: 7px; }
