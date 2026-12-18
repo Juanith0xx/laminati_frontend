@@ -10,8 +10,6 @@ import {
 import {
   Bar,
   BarChart,
-  Line,
-  LineChart,
   CartesianGrid,
   Cell,
   Pie,
@@ -1573,6 +1571,42 @@ function LocationList({
 }
 
 
+const clickDateTime = new Intl.DateTimeFormat("es-CL", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "America/Santiago",
+});
+
+function RecentProductClicks({ clicks }) {
+  return (
+    <details className="border-t border-neutral-200 px-4 py-3 text-xs">
+      <summary className="cursor-pointer font-semibold text-neutral-800">Últimos clics · hora de Chile continental</summary>
+      {clicks.length ? (
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-left">
+            <thead className="text-neutral-600">
+              <tr>
+                <th scope="col" className="pr-3 pb-2">Fecha y hora</th>
+                <th scope="col" className="pr-3 pb-2">Ciudad</th>
+                <th scope="col" className="pb-2">Comuna</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-200">
+              {clicks.map((click) => (
+                <tr key={click.id}>
+                  <td className="whitespace-nowrap py-2 pr-3"><time dateTime={click.created_at}>{clickDateTime.format(new Date(click.created_at))}</time></td>
+                  <td className="py-2 pr-3">{click.city || "Sin dato"}</td>
+                  <td className="py-2">{click.commune || "Sin dato"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : <p className="mt-3 text-neutral-600">Detalle de clics no disponible.</p>}
+    </details>
+  );
+}
+
 function AnonymousVisitorsPanel({
   visitors,
   selectedVisitorId,
@@ -1635,94 +1669,32 @@ function AnonymousVisitorsPanel({
 
   return (
     <div className="min-w-0">
-      <div className="grid max-h-[720px] gap-3 overflow-y-auto pr-1 md:grid-cols-2 2xl:grid-cols-3">
-        {visitors.map((visitor) => {
-          const sessionId = visitor.session_id;
-          const active = sessionId === selectedVisitorId;
-          const clickedProducts = Array.isArray(visitor.clicked_products)
-            ? visitor.clicked_products.filter(Boolean)
-            : [];
-          const clickedProductDetails = Array.isArray(visitor.clicked_product_details)
-            ? visitor.clicked_product_details.filter(Boolean)
-            : [];
-
-          const location = [
-            visitor.commune || visitor.city,
-            visitor.country_code,
-          ]
-            .filter(Boolean)
-            .join(" · ");
-
-          return (
-            <button
-              key={sessionId}
-              type="button"
-              onClick={() => { setDetailOpen(true); onSelect(sessionId); }}
-              className={`w-full rounded-2xl border px-4 py-3 text-left transition ${
-                active
-                  ? "border-black bg-black text-white"
-                  : "border-black/[0.06] bg-[#f7f6f4] text-neutral-900 hover:border-black/15"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className={`text-xs font-semibold ${active ? "text-white" : "text-neutral-950"}`}>
-                      Visitante {visitor.visitor_label || "anónimo"}
-                    </span>
-                    <span className={`rounded-full px-2 py-1 text-[9px] font-semibold ${
-                      active ? "bg-white/10 text-white/70" : "bg-white text-neutral-400"
-                    }`}>
-                      {visitor.device_type || "dispositivo desconocido"}
-                    </span>
-                  </div>
-
-                  <p className={`mt-1 text-[10px] ${active ? "text-white/50" : "text-neutral-400"}`}>
-                    {location || "Ubicación no disponible"}
-                  </p>
-
-                  {clickedProductDetails.length || clickedProducts.length ? (
-                    <p className={`mt-2 truncate text-[10px] ${active ? "text-white/70" : "text-neutral-500"}`}>
-                      Clicks: {(clickedProductDetails.length
-                        ? clickedProductDetails.slice(0, 4).map((item) =>
-                            `${item.code}${item.name && item.name !== item.code ? ` · ${item.name}` : ""}`
-                          )
-                        : clickedProducts.slice(0, 5)
-                      ).join(", ")}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="shrink-0 text-right">
-                  <p className={`text-[9px] uppercase tracking-[0.12em] ${active ? "text-white/45" : "text-neutral-400"}`}>
-                    Score
-                  </p>
-                  <p className={`mt-1 text-lg font-semibold ${active ? "text-white" : "text-neutral-950"}`}>
-                    {formatCount(visitor.engagement_score)}
-                  </p>
-                </div>
-              </div>
-
-              <div className={`mt-3 grid grid-cols-4 gap-2 border-t pt-2.5 ${active ? "border-white/10" : "border-black/[0.05]"}`}>
-                {[
-                  ["Vistas", visitor.product_views],
-                  ["Clicks", visitor.product_clicks],
-                  ["Búsquedas", visitor.searches],
-                  ["WhatsApp", visitor.whatsapp_clicks],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <p className={`text-[8px] uppercase tracking-[0.1em] ${active ? "text-white/40" : "text-neutral-400"}`}>
-                      {label}
-                    </p>
-                    <p className={`mt-1 text-xs font-semibold ${active ? "text-white" : "text-neutral-800"}`}>
-                      {formatCount(value)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </button>
-          );
-        })}
+      <div className="max-h-[580px] overflow-auto rounded-xl border border-neutral-200">
+        <table className="w-full min-w-[640px] text-left text-xs">
+          <thead className="sticky top-0 bg-neutral-50 text-neutral-700">
+            <tr>
+              {["Visitante", "Ubicación", "Dispositivo", "Actividad", "Interés", "Recorrido"].map((label) => (
+                <th key={label} scope="col" className="px-3 py-3">{label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-neutral-100">
+            {visitors.map((visitor) => (
+              <tr key={visitor.session_id} className={visitor.session_id === selectedVisitorId ? "bg-neutral-50" : undefined}>
+                <th scope="row" className="px-3 py-3 font-semibold">{visitor.visitor_label || "Anónimo"}</th>
+                <td className="px-3 py-3">{[...new Set([visitor.city, visitor.commune, visitor.country_code].filter(Boolean))].join(" · ") || "Sin ubicación"}</td>
+                <td className="px-3 py-3">{visitor.device_type || "Sin dato"}</td>
+                <td className="px-3 py-3">{formatCount(visitor.product_views)} vistas · {formatCount(visitor.product_clicks)} clics · {formatCount(visitor.searches)} búsquedas · {formatCount(visitor.whatsapp_clicks)} WhatsApp</td>
+                <td className="px-3 py-3 font-semibold tabular-nums">{formatCount(visitor.engagement_score)}</td>
+                <td className="px-3 py-3">
+                  <button type="button" className="min-h-10 whitespace-nowrap rounded-lg border border-neutral-200 px-3 font-medium hover:bg-neutral-100" onClick={() => { setDetailOpen(true); onSelect(visitor.session_id); }}>
+                    Ver recorrido
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {detailOpen && (
@@ -2583,7 +2555,8 @@ export default function AdminAnalyticsPage() {
       () =>
         products
           .slice(0, 8)
-          .map((row) => ({
+          .map((row, index) => ({
+            key: `${row.product_id ?? ""}-${row.product_code ?? index}`,
             product:
               pick(
                 row,
@@ -2673,6 +2646,7 @@ export default function AdminAnalyticsPage() {
       () =>
         [...products]
           .map((row) => ({
+            recentClicks: Array.isArray(row.recent_clicks) ? row.recent_clicks : [],
             code: pick(row, ["product_code", "product_sku", "sku", "code"], "—"),
             name: pick(row, ["product_name", "name"], "Producto"),
             clicks: toNumber(pick(row, ["clicks", "product_clicks", "click_count"], 0)),
@@ -3575,7 +3549,7 @@ export default function AdminAnalyticsPage() {
                     width="100%"
                     height="100%"
                   >
-                    <LineChart
+                    <BarChart
                       data={
                         timeline
                       }
@@ -3642,47 +3616,11 @@ export default function AdminAnalyticsPage() {
                         }
                       />
 
-                      <Line
-                        type="monotone"
-                        dataKey="sessions"
-                        name="Visitas reales"
-                        stroke="#111111"
-                        strokeWidth={2.4}
-                        dot={false}
-                        activeDot={{ r: 4, fill: "#111111" }}
-                      />
-
-                      <Line
-                        type="monotone"
-                        dataKey="chileSessions"
-                        name="Chile"
-                        stroke="#7A1F8A"
-                        strokeWidth={2}
-                        dot={false}
-                        activeDot={{ r: 4, fill: "#7A1F8A" }}
-                      />
-
-                      <Line
-                        type="monotone"
-                        dataKey="internationalSessions"
-                        name="Internacional"
-                        stroke="#55A9A3"
-                        strokeWidth={2}
-                        dot={false}
-                        activeDot={{ r: 4, fill: "#55A9A3" }}
-                      />
-
-                      <Line
-                        type="monotone"
-                        dataKey="suspectedBotSessions"
-                        name="Bots filtrados"
-                        stroke="#C7423A"
-                        strokeWidth={1.6}
-                        strokeDasharray="5 5"
-                        dot={false}
-                        activeDot={{ r: 4, fill: "#C7423A" }}
-                      />
-                    </LineChart>
+                      <Bar dataKey="sessions" name="Visitas reales" fill="#111111" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                      <Bar dataKey="chileSessions" name="Chile" fill="#7A1F8A" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                      <Bar dataKey="internationalSessions" name="Internacional" fill="#55A9A3" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                      <Bar dataKey="suspectedBotSessions" name="Bots filtrados" fill="#C7423A" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                    </BarChart>
                   </ResponsiveContainer>
                 </div>
 
@@ -3765,158 +3703,30 @@ export default function AdminAnalyticsPage() {
                 description="Vistas, clicks, búsquedas y señales comerciales de los productos con mayor interés del período."
               >
                 {productChart.length ? (
-                  <div className="h-[340px]">
-                    <ResponsiveContainer
-                      width="100%"
-                      height="100%"
-                    >
-                      <BarChart
-                        data={
-                          productChart
-                        }
-                        layout="vertical"
-                        margin={{
-                          top: 4,
-                          right: 10,
-                          left: 14,
-                          bottom: 4,
-                        }}
-                      >
-                        <CartesianGrid
-                          horizontal={
-                            false
-                          }
-                          stroke="#efede9"
-                          strokeDasharray="3 5"
-                        />
-
-                        <XAxis
-                          type="number"
-                          allowDecimals={
-                            false
-                          }
-                          axisLine={
-                            false
-                          }
-                          tickLine={
-                            false
-                          }
-                          tick={{
-                            fill: "#9a9a9a",
-                            fontSize: 10,
-                          }}
-                        />
-
-                        <YAxis
-                          type="category"
-                          dataKey="product"
-                          width={92}
-                          axisLine={
-                            false
-                          }
-                          tickLine={
-                            false
-                          }
-                          tick={{
-                            fill: "#737373",
-                            fontSize: 10,
-                          }}
-                        />
-
-                        <Tooltip
-                          content={
-                            <ChartTooltip />
-                          }
-                        />
-
-                        <Bar
-                          dataKey="views"
-                          name="Vistas"
-                          fill="#6d4bc3"
-                          radius={[
-                            0,
-                            6,
-                            6,
-                            0,
-                          ]}
-                          barSize={
-                            10
-                          }
-                        />
-
-                        <Bar
-                          dataKey="clicks"
-                          name="Clicks"
-                          fill="#111111"
-                          radius={[
-                            0,
-                            6,
-                            6,
-                            0,
-                          ]}
-                          barSize={
-                            10
-                          }
-                        />
-
-                        <Bar
-                          dataKey="searchClicks"
-                          name="Desde búsqueda"
-                          fill="#a3a3a3"
-                          radius={[
-                            0,
-                            6,
-                            6,
-                            0,
-                          ]}
-                          barSize={
-                            10
-                          }
-                        />
-
-                        <Bar
-                          dataKey="whatsapp"
-                          name="WhatsApp"
-                          fill="#d4d4d4"
-                          radius={[
-                            0,
-                            6,
-                            6,
-                            0,
-                          ]}
-                          barSize={
-                            10
-                          }
-                        />
-                      </BarChart>
-                    </ResponsiveContainer>
-
-                    <div className="mt-5 space-y-2 border-t border-neutral-100 pt-4">
-                      {productChart.slice(0, 5).map((row) => (
-                        <div
-                          key={row.product}
-                          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-xl bg-[#f7f6f4] px-3 py-2.5"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-neutral-900">
-                              {row.product}
-                            </p>
-                            <p className="mt-1 text-[10px] text-neutral-400">
-                              {formatCount(row.views)} vistas · {formatCount(row.clicks)} clicks · {formatCount(row.searchClicks)} desde búsqueda · {formatCount(row.whatsapp)} WhatsApp
-                            </p>
-                          </div>
-
-                          <div className="text-right">
-                            <p className="text-[9px] uppercase tracking-[0.12em] text-neutral-400">
-                              Score
-                            </p>
-                            <p className="text-sm font-semibold text-neutral-900">
-                              {formatCount(row.score)}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[500px] text-left text-xs">
+                      <thead className="border-b border-neutral-200 text-neutral-600">
+                        <tr>
+                          <th scope="col" className="py-3 pr-3">Producto</th>
+                          {["Vistas", "Clics", "Desde búsqueda", "WhatsApp", "Interés"].map((label) => (
+                            <th key={label} scope="col" className="px-2 py-3 text-right">{label}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-neutral-100">
+                        {productChart.map((row, index) => (
+                          <tr key={row.key} className="hover:bg-neutral-50">
+                            <th scope="row" className="py-3 pr-3 font-medium">
+                              <span className="mr-2 text-neutral-500">{index + 1}.</span>{row.product}
+                            </th>
+                            {[row.views, row.clicks, row.searchClicks, row.whatsapp, row.score].map((value, column) => (
+                              <td key={column} className="px-2 py-3 text-right tabular-nums">{formatCount(value)}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p className="mt-3 text-xs text-neutral-600">Interés: 1 punto por vista, 3 por clic y 8 por contacto en WhatsApp.</p>
                   </div>
                 ) : (
                   <EmptyState
@@ -3931,7 +3741,7 @@ export default function AdminAnalyticsPage() {
               <DashboardCard
                 eyebrow="03.1 · Productos"
                 title="Productos más clickeados"
-                description="Ranking según clicks reales del período seleccionado. Compara vistas, sesiones, búsquedas y contactos por WhatsApp."
+                description="Ranking según clicks reales del período seleccionado. Incluye hasta cinco clics recientes por producto, con hora y ubicación registrada."
                 action={
                   <div className="flex shrink-0 items-center gap-3 rounded-xl border border-black/[0.06] bg-[#f7f6f4] px-3.5 py-2.5">
                     <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-neutral-600">
@@ -4040,6 +3850,7 @@ export default function AdminAnalyticsPage() {
                             />
                           </div>
                         </div>
+                        <RecentProductClicks clicks={mostClickedProducts[0].recentClicks} />
                       </article>
                     ) : null}
 
@@ -4120,6 +3931,7 @@ export default function AdminAnalyticsPage() {
                                     }
                                   />
                                 </div>
+                                <RecentProductClicks clicks={row.recentClicks} />
                               </article>
                             )
                           )}
@@ -4360,63 +4172,20 @@ export default function AdminAnalyticsPage() {
                 title="Indicadores comerciales"
                 description="Relaciones útiles para interpretar el comportamiento del período."
               >
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  <div className="rounded-2xl border border-black/[0.05] bg-[#f7f6f4] p-5">
-                    <p className="text-[9px] uppercase tracking-[0.16em] text-neutral-400">
-                      Click / vista producto
-                    </p>
-                    <p className="mt-2 text-3xl font-semibold tracking-[-0.05em] text-neutral-950">
-                      {formatPercent(
-                        productCtr
-                      )}
-                    </p>
-                    <p className="mt-2 text-[10px] leading-4 text-neutral-400">
-                      Clicks respecto de vistas de producto.
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-black/[0.05] bg-[#f7f6f4] p-5">
-                    <p className="text-[9px] uppercase tracking-[0.16em] text-neutral-400">
-                      Sesión → checkout
-                    </p>
-                    <p className="mt-2 text-3xl font-semibold tracking-[-0.05em] text-neutral-950">
-                      {formatPercent(
-                        checkoutRate
-                      )}
-                    </p>
-                    <p className="mt-2 text-[10px] leading-4 text-neutral-400">
-                      Sesiones que avanzaron al checkout.
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-black/[0.05] bg-[#f7f6f4] p-5">
-                    <p className="text-[9px] uppercase tracking-[0.16em] text-neutral-400">
-                      Éxito búsqueda
-                    </p>
-                    <p className="mt-2 text-3xl font-semibold tracking-[-0.05em] text-neutral-950">
-                      {formatPercent(
-                        searchSuccess
-                      )}
-                    </p>
-                    <p className="mt-2 text-[10px] leading-4 text-neutral-400">
-                      Búsquedas sin término fallido.
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl bg-black p-5 text-white">
-                    <p className="text-[9px] uppercase tracking-[0.16em] text-white/45">
-                      Conversión final
-                    </p>
-                    <p className="mt-2 text-3xl font-semibold tracking-[-0.05em] text-white">
-                      {formatPercent(
-                        metrics.conversion
-                      )}
-                    </p>
-                    <p className="mt-2 text-[10px] leading-4 text-white/45">
-                      Pedidos creados respecto de sesiones.
-                    </p>
-                  </div>
-                </div>
+                <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  {[
+                    ["Clics por vista", productCtr, metrics.productClicks, metrics.productViews, "clics", "vistas"],
+                    ["Inicio de checkout", checkoutRate, metrics.checkoutStarts, metrics.sessions, "inicios", "sesiones"],
+                    ["Búsquedas sin resultados", null, metrics.noResults, metrics.searches, "avisos sin resultados", "búsquedas registradas"],
+                    ["Conversión a pedido", metrics.conversion, metrics.ordersCreated, metrics.sessions, "pedidos", "sesiones"],
+                  ].map(([label, rate, count, base, unit, baseUnit]) => (
+                    <div key={label} className="rounded-xl border border-neutral-200 bg-white p-4">
+                      <dt className="text-sm font-medium text-neutral-700">{label}</dt>
+                      <dd className="mt-2 text-3xl font-semibold tabular-nums text-neutral-950">{rate === null ? formatCount(count) : base > 0 ? formatPercent(rate) : "—"}</dd>
+                      <dd className="mt-2 text-xs text-neutral-600">{rate === null ? `${formatCount(base)} ${baseUnit}` : `${formatCount(count)} ${unit} / ${formatCount(base)} ${baseUnit}`}</dd>
+                    </div>
+                  ))}
+                </dl>
               </DashboardCard>
             </div>
 
