@@ -192,7 +192,7 @@ function CollectionCard({
             : "p-5 sm:p-6"}
         `}
       >
-        <p
+        <h3
           className={`
             font-semibold
             leading-[0.98]
@@ -204,7 +204,7 @@ function CollectionCard({
           `}
         >
           {name}
-        </p>
+        </h3>
 
         <p
           className={`

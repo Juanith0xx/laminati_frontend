@@ -51,7 +51,7 @@ export default async function FeaturedProductsSection() {
   }
 
   return (
-    <section
+    <section aria-labelledby="productos-destacados"
       style={{
         contentVisibility:
           "auto",
@@ -67,7 +67,7 @@ export default async function FeaturedProductsSection() {
               Selección Laminati
             </p>
 
-            <h2 className="max-w-2xl home-section-title">
+            <h2 id="productos-destacados" className="max-w-2xl home-section-title">
               Productos destacados
             </h2>
 

@@ -186,7 +186,7 @@ function ContactRow({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-black/[0.05] bg-[#f7f5f1] text-[#6f5b3e]">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black text-white">
         {icon}
       </span>
 
@@ -208,7 +208,7 @@ function FeatureCard({
 }) {
   return (
     <article className="flex items-start gap-4 rounded-[22px] border border-black/[0.05] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.03)]">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#f5f1ea] text-[#6f5b3e]">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-950">
         {icon}
       </span>
 
@@ -227,7 +227,7 @@ function FeatureCard({
 
 export default function LocationSection() {
   return (
-    <section style={{ contentVisibility: "auto", containIntrinsicSize: "900px" }} className="bg-[#f7f6f3] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+    <section aria-labelledby="nuestra-ubicacion" style={{ contentVisibility: "auto", containIntrinsicSize: "900px" }} className="bg-[#f7f6f3] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
       <div className="mx-auto max-w-[1440px]">
         <div className="overflow-hidden rounded-[32px] border border-black/[0.06] bg-white shadow-[0_16px_60px_rgba(0,0,0,.06)]">
           <div className="h-1 bg-gradient-to-r from-[#d8ad66] via-[#ead2a4] to-[#9f7e47]" />
@@ -238,7 +238,7 @@ export default function LocationSection() {
                 Visítanos
               </p>
 
-              <h2 className="mt-4 max-w-xl home-section-title">
+              <h2 id="nuestra-ubicacion" className="mt-4 max-w-xl home-section-title">
                 Nuestra ubicación
               </h2>
 

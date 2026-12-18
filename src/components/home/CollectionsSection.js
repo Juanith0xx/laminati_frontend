@@ -388,7 +388,7 @@ export default async function CollectionsSection() {
   }
 
   return (
-    <section style={{ contentVisibility: "auto", containIntrinsicSize: "900px" }} className="bg-white py-16 text-neutral-950 sm:py-20 lg:py-24">
+    <section aria-labelledby="colecciones-laminati" style={{ contentVisibility: "auto", containIntrinsicSize: "900px" }} className="bg-white py-16 text-neutral-950 sm:py-20 lg:py-24">
 
       <div className="site-container">
 
@@ -400,7 +400,7 @@ export default async function CollectionsSection() {
               Colecciones
             </p>
 
-            <h2 className="max-w-4xl text-[clamp(2.6rem,5vw,5.4rem)] font-semibold leading-[0.95] tracking-[-0.055em] text-neutral-950">
+            <h2 id="colecciones-laminati" className="max-w-4xl text-[clamp(2.6rem,5vw,5.4rem)] font-semibold leading-[0.95] tracking-[-0.055em] text-neutral-950">
               Explora nuestras colecciones.
             </h2>
 

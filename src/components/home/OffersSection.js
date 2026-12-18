@@ -570,7 +570,7 @@ export default async function OffersSection({
   }
 
   return (
-    <section
+    <section aria-labelledby="ofertas-laminati"
       style={{
         contentVisibility:
           "auto",
@@ -590,7 +590,7 @@ export default async function OffersSection({
               <span className="h-px w-10 bg-emerald-200" />
             </div>
 
-            <h2 className="max-w-3xl home-section-title">
+            <h2 id="ofertas-laminati" className="max-w-3xl home-section-title">
               Oportunidades seleccionadas.
             </h2>
 

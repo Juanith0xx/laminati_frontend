@@ -150,7 +150,7 @@ export default function DigitalCollectionsCarousel() {
   }
 
   return (
-    <section
+    <section aria-labelledby="colecciones-digitales"
       className="relative overflow-hidden py-16 sm:py-20 lg:py-24"
       style={{
         contentVisibility: "auto",
@@ -181,7 +181,7 @@ export default function DigitalCollectionsCarousel() {
               Colecciones
             </p>
 
-            <h2 className="mt-3 home-section-title">
+            <h2 id="colecciones-digitales" className="mt-3 home-section-title">
               Colecciones Digitales
             </h2>
           </div>

@@ -261,7 +261,7 @@ export default function ProjectsGallerySection() {
     );
 
   return (
-    <section
+    <section aria-labelledby="galeria-proyectos"
       className="bg-white py-16 sm:py-20 lg:py-24"
       style={{
         contentVisibility: "auto",
@@ -294,7 +294,7 @@ export default function ProjectsGallerySection() {
               Proyectos
             </p>
 
-            <h2
+            <h2 id="galeria-proyectos"
               className="
                 mt-3
                 home-section-title
