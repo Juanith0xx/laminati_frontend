@@ -1,5 +1,7 @@
 "use client";
 
+import ProductCardActions from "@/components/products/ProductCardActions";
+
 import {
 
 useEffect,
@@ -4697,169 +4699,13 @@ Compartir producto
 
 </p>
 
-<div className="mt-4 flex items-center gap-3">
-
-{
-/* WHATSAPP */
-}
-
-<button
-
-type="button"
-
-onClick={
-
-handleShareWhatsApp
-
-}
-
-aria-label="Compartir por WhatsApp"
-
-title="Compartir por WhatsApp"
-
-className="flex h-12 w-12 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 transition duration-300 hover:border-neutral-950 hover:bg-neutral-950 hover:text-white"
-
->
-
-<svg
-
-viewBox="0 0 24 24"
-
-aria-hidden="true"
-
-className="h-5 w-5"
-
-fill="currentColor"
-
->
-
-<path d="M12.04 2C6.52 2 2.03 6.48 2.03 12c0 1.76.46 3.49 1.34 5.01L2 22l5.12-1.34A9.95 9.95 0 0 0 12.04 22C17.55 22 22 17.52 22 12S17.55 2 12.04 2Zm0 18.18a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.04.8.81-2.96-.2-.31A8.19 8.19 0 0 1 3.87 12a8.18 8.18 0 1 1 8.17 8.18Zm4.49-6.13c-.25-.13-1.46-.72-1.69-.8-.23-.09-.4-.13-.57.12-.17.25-.65.8-.8.97-.14.17-.29.19-.54.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.71-.15-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.57-1.38-.78-1.89-.21-.5-.42-.43-.57-.44h-.49c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.43 1.02 2.6c.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.52.6.19 1.15.16 1.58.1.48-.07 1.46-.6 1.67-1.17.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28Z" />
-
-</svg>
-
-</button>
-
-{
-/* INSTAGRAM */
-}
-
-<button
-
-type="button"
-
-onClick={
-
-handleShareInstagram
-
-}
-
-aria-label="Compartir por Instagram"
-
-title="Compartir por Instagram"
-
-className="flex h-12 w-12 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 transition duration-300 hover:border-neutral-950 hover:bg-neutral-950 hover:text-white"
-
->
-
-<svg
-
-viewBox="0 0 24 24"
-
-aria-hidden="true"
-
-className="h-5 w-5"
-
-fill="none"
-
-stroke="currentColor"
-
-strokeWidth="1.8"
-
->
-
-<rect
-
-x="3"
-
-y="3"
-
-width="18"
-
-height="18"
-
-rx="5"
-
+<ProductCardActions
+  slug={product.slug}
+  name={product.name}
+  onWhatsApp={handleShareWhatsApp}
+  onFacebook={handleShareFacebook}
+  onInstagram={handleShareInstagram}
 />
-
-<circle
-
-cx="12"
-
-cy="12"
-
-r="4"
-
-/>
-
-<circle
-
-cx="17.5"
-
-cy="6.5"
-
-r="1"
-
-fill="currentColor"
-
-stroke="none"
-
-/>
-
-</svg>
-
-</button>
-
-{
-/* FACEBOOK */
-}
-
-<button
-
-type="button"
-
-onClick={
-
-handleShareFacebook
-
-}
-
-aria-label="Compartir por Facebook"
-
-title="Compartir por Facebook"
-
-className="flex h-12 w-12 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 transition duration-300 hover:border-neutral-950 hover:bg-neutral-950 hover:text-white"
-
->
-
-<svg
-
-viewBox="0 0 24 24"
-
-aria-hidden="true"
-
-className="h-5 w-5"
-
-fill="currentColor"
-
->
-
-<path d="M13.5 22v-9h3l.5-3.5h-3.5V7.3c0-1.01.28-1.7 1.74-1.7H17V2.47c-.31-.04-1.39-.13-2.65-.13-2.62 0-4.42 1.6-4.42 4.54V9.5H7v3.5h2.93v9h3.57Z" />
-
-</svg>
-
-</button>
-
-</div>
 
 {shareFeedback && (
 

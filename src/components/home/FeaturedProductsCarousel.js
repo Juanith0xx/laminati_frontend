@@ -1,5 +1,7 @@
 "use client";
 
+import ProductCardActions from "@/components/products/ProductCardActions";
+
 import Image from "next/image";
 import {
   useMemo,
@@ -408,6 +410,7 @@ function FeaturedCard({
           </TrackedProductLink>
         </div>
       </div>
+      {product?.slug && <ProductCardActions slug={product.slug} name={product.name || "Producto Laminati"} />}
     </article>
   );
 }

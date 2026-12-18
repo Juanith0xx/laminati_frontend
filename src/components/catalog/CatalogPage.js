@@ -1,3 +1,4 @@
+import ProductCardActions from "@/components/products/ProductCardActions";
 import Link from "next/link";
 import { getProducts } from "@/services/products.service";
 import CollectionComingSoon from "@/components/catalog/CollectionComingSoon";
@@ -490,8 +491,8 @@ function ProductCatalogCard({
                 "Producto Laminati";
 
               return (
+                <article className="min-w-0">
                 <Link
-                  key={product.id}
                   href={`/productos/${product.slug}`}
                   className="group block min-w-0"
                 >
@@ -703,6 +704,8 @@ function ProductCatalogCard({
                       </div>
                     )}
                 </Link>
+                {product.slug && <ProductCardActions slug={product.slug} name={productName} />}
+                </article>
               );
             
 }

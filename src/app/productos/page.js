@@ -1,3 +1,4 @@
+import ProductCardActions from "@/components/products/ProductCardActions";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import {
@@ -523,8 +524,8 @@ function ProductCatalogCard({
                 "Producto Laminati";
 
               return (
+                <article className="min-w-0">
                 <TrackedProductLink
-                  key={product.id}
                   href={`/productos/${product.slug}`}
                   className="group block min-w-0"
                   productId={product.id}
@@ -761,6 +762,8 @@ function ProductCatalogCard({
                       </div>
                     )}
                 </TrackedProductLink>
+                {product.slug && <ProductCardActions slug={product.slug} name={productName} />}
+                </article>
               );
             
 }

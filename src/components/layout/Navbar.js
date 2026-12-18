@@ -128,6 +128,9 @@ const getUserInitials = (user) => {
     }
     return "AD";
 };
+const desktopMenuOptionClass =
+    "group relative flex h-11 w-full min-w-0 items-center overflow-hidden rounded-xl px-3 text-left text-sm! font-medium!";
+
 export default function Navbar() {
     const pathname = usePathname();
     const isAdminArea = pathname?.startsWith("/admin");
@@ -798,7 +801,7 @@ export default function Navbar() {
             ].map((group) => {
                 const selected = activeProductGroup ===
                     group.id;
-                return (<button key={group.id} type="button" onMouseEnter={() => setActiveProductGroup(group.id)} onFocus={() => setActiveProductGroup(group.id)} onClick={() => setActiveProductGroup(group.id)} className="group relative w-full overflow-hidden rounded-xl px-3 py-3 text-left text-sm font-medium">
+                return (<button key={group.id} type="button" onMouseEnter={() => setActiveProductGroup(group.id)} onFocus={() => setActiveProductGroup(group.id)} onClick={() => setActiveProductGroup(group.id)} className={desktopMenuOptionClass}>
                               <span className={`absolute inset-0 origin-left bg-black transition-transform duration-700 ease-out ${selected
                         ? "scale-x-100"
                         : "scale-x-0 group-hover:scale-x-100"}`} aria-hidden="true"/>
@@ -868,7 +871,7 @@ export default function Navbar() {
                     const selected = activeLaminateBrand
                         ?.id ===
                         brand.id;
-                    return (<button key={brand.id} type="button" onMouseEnter={() => setActiveLaminateBrandId(brand.id)} onFocus={() => setActiveLaminateBrandId(brand.id)} onClick={() => setActiveLaminateBrandId(brand.id)} className="group relative w-full overflow-hidden rounded-xl px-3 py-3 text-left text-sm font-medium">
+                    return (<button key={brand.id} type="button" onMouseEnter={() => setActiveLaminateBrandId(brand.id)} onFocus={() => setActiveLaminateBrandId(brand.id)} onClick={() => setActiveLaminateBrandId(brand.id)} className={desktopMenuOptionClass}>
                                           <span className={`absolute inset-0 origin-left bg-black transition-transform duration-700 ease-out ${selected
                             ? "scale-x-100"
                             : "scale-x-0 group-hover:scale-x-100"}`} aria-hidden="true"/>
@@ -914,13 +917,10 @@ export default function Navbar() {
                             .length >
                             0 ? (<div className="mt-4 grid grid-cols-2 gap-x-5 gap-y-1 xl:grid-cols-3 xl:gap-x-7">
 
-                                      {activeLaminateBrand.collections.map((collection) => (<Link key={collection.id} href={`/productos?collection=${encodeURIComponent(collection.slug)}`} onClick={() => setProductsOpen(false)} className="group relative flex min-h-11 w-full min-w-0 items-center overflow-hidden rounded-lg px-3 py-2 text-sm">
+                                      {activeLaminateBrand.collections.map((collection) => (<Link key={collection.id} href={`/productos?collection=${encodeURIComponent(collection.slug)}`} onClick={() => setProductsOpen(false)} className={desktopMenuOptionClass}>
                                             <span className="absolute inset-0 origin-left scale-x-0 bg-black transition-transform duration-700 ease-out group-hover:scale-x-100" aria-hidden="true"/>
 
-                                            <span title={collection.name} className={`relative z-10 block min-w-0 max-w-full truncate leading-5 tracking-[-0.01em] text-neutral-600 transition-colors duration-300 group-hover:text-white ${String(collection.name ||
-                                "").length > 24
-                                ? "text-[12px] xl:text-[13px]"
-                                : "text-sm"}`}>
+                                            <span title={collection.name} className="relative z-10 block min-w-0 max-w-full truncate text-neutral-600 transition-colors duration-300 group-hover:text-white">
                                               {collection.name}
                                             </span>
 
@@ -980,7 +980,7 @@ export default function Navbar() {
 
                               <div className="mt-3 flex flex-col gap-1">
 
-                                <button type="button" onMouseEnter={() => setActiveHplBrand("abet")} onFocus={() => setActiveHplBrand("abet")} onClick={() => setActiveHplBrand("abet")} className="group relative w-full overflow-hidden rounded-xl px-3 py-3 text-left text-sm font-medium">
+                                <button type="button" onMouseEnter={() => setActiveHplBrand("abet")} onFocus={() => setActiveHplBrand("abet")} onClick={() => setActiveHplBrand("abet")} className={desktopMenuOptionClass}>
                                   <span className={`absolute inset-0 origin-left bg-black transition-transform duration-700 ease-out ${activeHplBrand ===
                     "abet"
                     ? "scale-x-100"
@@ -994,7 +994,7 @@ export default function Navbar() {
                                   </span>
                                 </button>
 
-                                <button type="button" onMouseEnter={() => setActiveHplBrand("karikal")} onFocus={() => setActiveHplBrand("karikal")} onClick={() => setActiveHplBrand("karikal")} className="group relative w-full overflow-hidden rounded-xl px-3 py-3 text-left text-sm font-medium">
+                                <button type="button" onMouseEnter={() => setActiveHplBrand("karikal")} onFocus={() => setActiveHplBrand("karikal")} onClick={() => setActiveHplBrand("karikal")} className={desktopMenuOptionClass}>
                                   <span className={`absolute inset-0 origin-left bg-black transition-transform duration-700 ease-out ${activeHplBrand ===
                     "karikal"
                     ? "scale-x-100"
