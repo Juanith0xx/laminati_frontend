@@ -1,0 +1,14 @@
+.segment {
+  width: 36%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment {
+    animation: email-progress 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes email-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(280%); }
+}
