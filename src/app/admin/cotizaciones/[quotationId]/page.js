@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import QuotationEmailStatus from "@/components/admin/QuotationEmailStatus";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -112,6 +113,7 @@ export default function QuotationDetailPage() {
   const [externalReference, setExternalReference] = useState("");
   const [dteValidation, setDteValidation] = useState(null);
   const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [emailStatus, setEmailStatus] = useState(null);
   const [sendToContact, setSendToContact] = useState(true);
   const [sendToAdditional, setSendToAdditional] = useState(false);
   const [additionalEmail, setAdditionalEmail] = useState("");
@@ -359,6 +361,7 @@ export default function QuotationDetailPage() {
     };
 
   const openEmailModal = () => {
+    setEmailStatus(null);
     setError("");
     setMessage("");
     setSendToContact(true);
@@ -380,6 +383,7 @@ export default function QuotationDetailPage() {
   };
 
   const sendEmail = async () => {
+    if (actionLoading === "email") return;
     const contactEmail =
       normalizeEmail(
         quotation?.email
@@ -467,44 +471,47 @@ export default function QuotationDetailPage() {
       return;
     }
 
+    const requestedRecipients = [...recipients];
+    setActionLoading("email");
+    setError("");
+    setMessage("");
+    setEmailStatus({ state: "sending", recipients: requestedRecipients });
+
     try {
-      setActionLoading(
-        "email"
-      );
-
-      setError("");
-      setMessage("");
-
-      const response =
-        await sendQuotationEmail(
-          quotationId,
-          {
-            send_to_contact:
-              sendToContact,
-            additional_emails:
-              emailsToSend,
-          }
-        );
-
-      setMessage(
-        response?.message ||
-          "Cotización enviada correctamente."
-      );
-
+      const response = await sendQuotationEmail(quotationId, {
+        send_to_contact: sendToContact,
+        additional_emails: emailsToSend,
+      });
+      const partial = response?.data?.partial === true;
+      setEmailStatus({
+        state: partial ? "partial" : "sent",
+        recipients: response?.data?.emails || requestedRecipients,
+        message: partial ? response.message : "El correo fue enviado correctamente.",
+      });
       setEmailModalOpen(false);
       setAdditionalEmail("");
       setAdditionalEmails([]);
       setSendToAdditional(false);
-
-      await load();
     } catch (err) {
-      setError(
-        err?.message ||
-          "No fue posible enviar la cotización."
-      );
+      const confirmedFailure = err?.code === "QUOTATION_EMAIL_DELIVERY_FAILED";
+      const uncertain = !confirmedFailure && (!err?.status || err.status >= 500);
+      setEmailStatus({
+        state: uncertain ? "unknown" : "failed",
+        recipients: requestedRecipients,
+        message: uncertain
+          ? "Revisa la actividad de la cotización antes de volver a enviar."
+          : err?.message || "No fue posible enviar la cotización.",
+        canRetry: confirmedFailure,
+      });
     } finally {
       setActionLoading("");
     }
+  };
+
+  const closeEmailStatus = () => {
+    setEmailStatus(null);
+    if (emailStatus?.state === "sent" || emailStatus?.state === "partial") load();
+    if (emailStatus?.state === "unknown") setEmailModalOpen(false);
   };
 
   const cancel = async () => {
@@ -1249,7 +1256,11 @@ export default function QuotationDetailPage() {
         </div>
       )}
 
-      {emailModalOpen && (
+      {emailStatus && (
+        <QuotationEmailStatus status={emailStatus} quoteNumber={quotation.quote_number} onClose={closeEmailStatus} onRetry={sendEmail} />
+      )}
+
+      {emailModalOpen && !emailStatus && (
         <div className="fixed inset-0 z-[165] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
           <div className="w-full max-w-xl rounded-[2rem] bg-white p-6 shadow-2xl sm:p-7">
             <div className="flex items-start justify-between gap-4">
