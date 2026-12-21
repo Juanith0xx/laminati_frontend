@@ -1,15 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 const STORAGE_KEY =
-  "laminati-holiday-closure-2026-12-07-08";
+  "laminati-holiday-closure-2026-12-24-31";
 
 const START_AT =
-  "2026-12-03T00:00:00-03:00";
+  "2026-12-21T00:00:00-03:00";
 
 const END_AT =
-  "2026-12-09T00:00:00-03:00";
+  "2027-01-04T00:00:00-03:00";
 
 export default function HolidayClosureModal() {
   const [open, setOpen] =
@@ -125,7 +126,7 @@ export default function HolidayClosureModal() {
         aria-modal="true"
         aria-labelledby="holiday-notice-title"
         aria-describedby="holiday-notice-description"
-        className="relative w-full max-w-[560px] overflow-hidden rounded-[28px] bg-white shadow-[0_28px_90px_rgba(0,0,0,0.28)]"
+        className="relative max-h-[calc(100dvh-4rem)] w-full max-w-[560px] overflow-y-auto rounded-[28px] bg-white shadow-[0_28px_90px_rgba(0,0,0,0.28)]"
       >
         <div className="h-[6px] w-full bg-gradient-to-r from-[#b77a3f] via-[#efc08d] to-[#b77a3f]" />
 
@@ -140,7 +141,10 @@ export default function HolidayClosureModal() {
 
         <div className="px-7 pb-8 pt-8 sm:px-10 sm:pb-10">
           <div className="flex items-center justify-center">
-            <img
+            <Image
+              width={883}
+              height={282}
+              sizes="138px"
               src="/images/logo-laminati-world.png"
               alt="Laminati World"
               className="h-11 w-auto max-w-[220px] object-contain"
@@ -161,22 +165,17 @@ export default function HolidayClosureModal() {
             className="mt-7 text-[15px] leading-7 text-neutral-700 sm:text-[16px]"
           >
             <p>
-              Informamos a nuestros
-              clientes que el{" "}
+              Informamos a nuestros clientes que el{" "}
               <strong className="font-semibold text-neutral-950">
-                lunes 7 y martes 8 de
-                diciembre
+                jueves 24 y jueves 31 de diciembre
               </strong>{" "}
-              permaneceremos cerrados
-              por feriado.
+              permaneceremos cerrados y no habrá atención.
             </p>
 
             <p className="mt-5">
-              Retomaremos nuestra
-              atención habitual el{" "}
+              Retomaremos nuestra atención habitual el{" "}
               <strong className="font-semibold text-neutral-950">
-                miércoles 9 de
-                diciembre.
+                lunes 4 de enero.
               </strong>
             </p>
 

@@ -7,6 +7,7 @@ import CollectionsSection from "@/components/home/CollectionsSection";
 import OffersSection, { getHomeOffers } from "@/components/home/OffersSection";
 import FeaturedProductsSection from "@/components/home/FeaturedProductsSection";
 import LocationSection from "@/components/home/LocationSection";
+import HolidayClosureModal from "@/components/public/HolidayClosureModal";
 
 export const revalidate = 60;
 
@@ -71,6 +72,7 @@ export default function HomePage() {
   return (
     <main id="home-main">
       <Hero />
+      <HolidayClosureModal />
 
       <DigitalCollectionsCarousel />
 
