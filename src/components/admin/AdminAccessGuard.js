@@ -30,6 +30,8 @@ const SELLER_ALLOWED_PATHS = [
   "/admin/notificaciones",
 ];
 
+const quotationDetailPath = /^\/admin\/cotizaciones\/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}\/?$/i;
+
 const normalizeRole = (value) =>
   String(value || "")
     .trim()
@@ -81,7 +83,7 @@ export default function AdminAccessGuard({
   const sellerAllowed =
     useMemo(
       () =>
-        SELLER_ALLOWED_PATHS.some(
+        quotationDetailPath.test(pathname) || SELLER_ALLOWED_PATHS.some(
           (root) =>
             matchesAllowedPath(
               pathname,

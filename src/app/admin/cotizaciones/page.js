@@ -1491,7 +1491,7 @@ export default function QuotationsPage() {
   );
 
   return (
-    <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:pb-6">
       <div className="space-y-5">
         <section className="relative overflow-visible rounded-[28px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.05)]">
           <div className="h-[3px] rounded-t-[28px] bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />

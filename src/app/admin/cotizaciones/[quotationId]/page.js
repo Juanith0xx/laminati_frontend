@@ -97,6 +97,26 @@ function getPreflightBlockingIssues(preflight) {
   return [];
 }
 
+const quotationActionClass =
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
+
+const actionIconPaths = {
+  edit: "m4 16-1 5 5-1L20 8l-4-4L4 16Zm10-10 4 4",
+  pdf: "M6 3h8l4 4v14H6zM14 3v5h4M9 13h6m-6 4h6",
+  mail: "M3 5h18v14H3zM3 6l9 7 9-7",
+  convert: "M4 9h16m-4-4 4 4-4 4M20 15H4m4-4-4 4 4 4",
+  validate: "M6 3h8l4 4v14H6zM14 3v5h4m-9 7 2 2 4-4",
+  cancel: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.8 8.8l6.4 6.4",
+};
+
+function QuotationActionIcon({ name }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d={actionIconPaths[name]} />
+    </svg>
+  );
+}
+
 export default function QuotationDetailPage() {
   const params = useParams();
   const quotationId = String(params?.quotationId || "");
@@ -789,7 +809,7 @@ export default function QuotationDetailPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f6f5f2] px-4 py-6 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[#f6f5f2] px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:pb-6">
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -1089,6 +1109,108 @@ export default function QuotationDetailPage() {
 
 
           <section className="mt-5 rounded-[2rem] border border-black/5 bg-white p-5 shadow-sm sm:p-6">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
+                Gestión
+              </p>
+
+              <h2 className="mt-1 text-base font-semibold text-neutral-950">
+                Acciones de la cotización
+              </h2>
+
+              <p className="mt-1 text-xs leading-5 text-neutral-500">
+                Edita, descarga, envía o administra esta cotización desde aquí.
+              </p>
+            </div>
+
+            <div role="group" aria-label="Acciones de la cotización" className="mt-4 flex flex-wrap items-center gap-2">
+              {canEdit && (
+                <Link
+                  href={`/admin/cotizaciones/${quotation.id}/editar`}
+                  aria-label="Editar cotización"
+                  title="Editar cotización"
+                  className={`${quotationActionClass} border-black/10 bg-white !text-neutral-800 hover:bg-neutral-100`}
+                >
+                  <QuotationActionIcon name="edit" />
+                </Link>
+              )}
+
+              <button
+                type="button"
+                onClick={openPdf}
+                disabled={actionLoading === "pdf"}
+                aria-busy={actionLoading === "pdf"}
+                aria-label="Previsualizar o descargar PDF"
+                title="Previsualizar o descargar PDF"
+                className={`${quotationActionClass} border-black/10 bg-white text-neutral-800 hover:bg-neutral-100`}
+              >
+                <QuotationActionIcon name="pdf" />
+              </button>
+
+              <button
+                type="button"
+                onClick={openEmailModal}
+                disabled={Boolean(actionLoading) || ["CANCELLED", "CONVERTED"].includes(quotation.status)}
+                aria-label="Enviar por correo"
+                title="Enviar por correo"
+                className={`${quotationActionClass} border-black bg-black text-white hover:bg-neutral-800`}
+              >
+                <QuotationActionIcon name="mail" />
+              </button>
+
+              {canConvert && (
+                <button
+                  type="button"
+                  onClick={() => setConvertOpen(true)}
+                  aria-label={quotation.intended_document_type === "FACTURA" ? "Generar factura" : "Generar boleta"}
+                  title={quotation.intended_document_type === "FACTURA" ? "Generar factura" : "Generar boleta"}
+                  className={`${quotationActionClass} border-black/10 bg-white text-neutral-800 hover:bg-neutral-100`}
+                >
+                  <QuotationActionIcon name="convert" />
+                </button>
+              )}
+
+              {quotation.status === "CONVERTED" && (
+                <button
+                  type="button"
+                  onClick={retryTaxDocumentValidation}
+                  disabled={Boolean(actionLoading)}
+                  aria-busy={actionLoading === "dte-validation"}
+                  aria-label="Validar documento tributario"
+                  title="Validar documento tributario"
+                  className={`${quotationActionClass} border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100`}
+                >
+                  <QuotationActionIcon name="validate" />
+                </button>
+              )}
+
+              {canCancel && (
+                <button
+                  type="button"
+                  onClick={cancel}
+                  disabled={actionLoading === "cancel"}
+                  aria-busy={actionLoading === "cancel"}
+                  aria-label="Cancelar cotización"
+                  title="Cancelar cotización"
+                  className={`${quotationActionClass} border-red-200 bg-white text-red-600 hover:bg-red-50`}
+                >
+                  <QuotationActionIcon name="cancel" />
+                </button>
+              )}
+            </div>
+
+            {quotation.status === "CONVERTED" && (
+              <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-sm font-medium text-emerald-800">
+                Convertida en venta
+                {quotation.converted_order_number
+                  ? ` ${quotation.converted_order_number}`
+                  : ""}
+                .
+              </div>
+            )}
+          </section>
+
+          <section className="mt-5 rounded-[2rem] border border-black/5 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
@@ -1128,112 +1250,6 @@ export default function QuotationDetailPage() {
                 </div>
               </div>
             </div>
-          </section>
-
-          <section className="mt-5 rounded-[2rem] border border-black/5 bg-white p-5 shadow-sm sm:p-6">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                Gestión
-              </p>
-
-              <h2 className="mt-1 text-base font-semibold text-neutral-950">
-                Acciones de la cotización
-              </h2>
-
-              <p className="mt-1 text-xs leading-5 text-neutral-500">
-                Edita, descarga, envía o administra esta cotización desde aquí.
-              </p>
-            </div>
-
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-              {canEdit && (
-                <Link
-                  href={`/admin/cotizaciones/${quotation.id}/editar`}
-                  className="inline-flex h-11 w-full items-center justify-center rounded-full bg-black px-5 text-center text-sm font-semibold !text-white transition-colors hover:bg-[#679300] focus:outline-none focus:ring-2 focus:ring-black/15 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
-                  style={{ color: "#ffffff" }}
-                >
-                  Editar cotización
-                </Link>
-              )}
-
-              <button
-                type="button"
-                onClick={openPdf}
-                disabled={actionLoading === "pdf"}
-                className="inline-flex h-11 w-full items-center justify-center rounded-full border border-black/10 bg-white px-5 text-center text-sm font-semibold text-black transition-colors hover:border-black hover:bg-black hover:text-white focus:outline-none focus:ring-2 focus:ring-black/10 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
-              >
-                {actionLoading === "pdf"
-                  ? "Abriendo..."
-                  : "Previsualizar / descargar PDF"}
-              </button>
-
-              <button
-                type="button"
-                onClick={openEmailModal}
-                disabled={
-                  Boolean(actionLoading) ||
-                  ["CANCELLED", "CONVERTED"].includes(
-                    quotation.status
-                  )
-                }
-                className="inline-flex h-11 w-full items-center justify-center rounded-full bg-black px-5 text-center text-sm font-semibold !text-white transition-colors hover:bg-[#679300] focus:outline-none focus:ring-2 focus:ring-black/15 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
-                style={{ color: "#ffffff" }}
-              >
-                {actionLoading === "email"
-                  ? "Enviando..."
-                  : "Enviar por correo"}
-              </button>
-
-              {canConvert && (
-                <button
-                  type="button"
-                  onClick={() => setConvertOpen(true)}
-                  className="inline-flex h-11 w-full items-center justify-center rounded-full bg-black px-5 text-center text-sm font-semibold !text-white transition-colors hover:bg-[#679300] focus:outline-none focus:ring-2 focus:ring-black/15 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
-                  style={{ color: "#ffffff" }}
-                >
-                  Generar{" "}
-                  {quotation.intended_document_type === "FACTURA"
-                    ? "Factura"
-                    : "Boleta"}
-                </button>
-              )}
-
-              {quotation.status === "CONVERTED" && (
-                <button
-                  type="button"
-                  onClick={retryTaxDocumentValidation}
-                  disabled={Boolean(actionLoading)}
-                  className="inline-flex h-11 w-full items-center justify-center rounded-full border border-amber-200 bg-amber-50 px-5 text-center text-sm font-semibold text-amber-900 transition-colors hover:border-amber-300 hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-200 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
-                >
-                  {actionLoading === "dte-validation"
-                    ? "Validando documento..."
-                    : "Validar documento tributario"}
-                </button>
-              )}
-
-              {canCancel && (
-                <button
-                  type="button"
-                  onClick={cancel}
-                  disabled={actionLoading === "cancel"}
-                  className="inline-flex h-11 w-full items-center justify-center rounded-full border border-red-200 bg-white px-5 text-center text-sm font-semibold text-red-600 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-200 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
-                >
-                  {actionLoading === "cancel"
-                    ? "Cancelando..."
-                    : "Cancelar cotización"}
-                </button>
-              )}
-            </div>
-
-            {quotation.status === "CONVERTED" && (
-              <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-sm font-medium text-emerald-800">
-                Convertida en venta
-                {quotation.converted_order_number
-                  ? ` ${quotation.converted_order_number}`
-                  : ""}
-                .
-              </div>
-            )}
           </section>
         </div>
       </div>
