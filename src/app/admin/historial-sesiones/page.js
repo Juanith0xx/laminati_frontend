@@ -9,7 +9,9 @@ import {
 
 import {
   listAdminAuthHistory,
+  listAdminOnlineUsers,
 } from "@/services/adminUsers.service";
+import { connectRealtimeSocket } from "@/services/realtimeSocket.service";
 
 const EMPTY_SUMMARY = {
   total_events: 0,
@@ -52,17 +54,28 @@ const ROLE_LABELS = {
   USUARIO_EMPRESA: "Usuario empresa",
 };
 
-function formatDate(value) {
-  if (!value) return "—";
+const sessionDate = new Intl.DateTimeFormat("es-CL", {
+  dateStyle: "medium",
+  timeZone: "America/Santiago",
+});
 
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+const sessionTime = new Intl.DateTimeFormat("es-CL", {
+  timeStyle: "short",
+  hourCycle: "h23",
+  timeZone: "America/Santiago",
+});
 
-  return new Intl.DateTimeFormat("es-CL", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "America/Santiago",
-  }).format(date);
+function SessionTimestamp({ value, stacked = false }) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return "—";
+
+  return (
+    <time dateTime={date.toISOString()} className="tabular-nums">
+      {sessionDate.format(date)}
+      {stacked ? <br /> : " · "}
+      <span className="whitespace-nowrap">{sessionTime.format(date)} Hrs</span>
+    </time>
+  );
 }
 
 function formatEvent(eventType) {
@@ -98,25 +111,111 @@ function getEventStyle(eventType) {
   };
 }
 
-function StatCard({ label, value, detail, tone = "neutral" }) {
-  const tones = {
-    neutral: "text-neutral-950",
-    success: "text-emerald-700",
-    danger: "text-red-600",
-  };
+const EVENT_FILTERS = [
+  { type: "ALL", label: "Eventos", key: "total_events", color: "border-neutral-200 bg-white text-neutral-800" },
+  { type: "LOGIN_SUCCESS", label: "Accesos exitosos", key: "login_success", last: "last_login_success_at", color: "border-emerald-200 bg-emerald-50 text-emerald-900" },
+  { type: "LOGIN_FAILED", label: "Intentos fallidos", key: "login_failed", last: "last_login_failed_at", color: "border-red-200 bg-red-50 text-red-900" },
+  { type: "LOGOUT", label: "Cierres de sesión", key: "logout", color: "border-slate-200 bg-slate-50 text-slate-900" },
+];
+
+const DEVICE_LABELS = { DESKTOP: "Escritorio", MOBILE: "Móvil", TABLET: "Tablet" };
+
+function OnlineUsers() {
+  const [users, setUsers] = useState(null);
+  const [error, setError] = useState(false);
+  const [live, setLive] = useState(false);
+
+  useEffect(() => {
+    const socket = connectRealtimeSocket();
+    let refreshTimer;
+    let request;
+
+    const refresh = async () => {
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+
+      try {
+        const response = await listAdminOnlineUsers({ signal: controller.signal });
+        if (controller.signal.aborted) return;
+        setUsers(Array.isArray(response?.data) ? response.data : []);
+        setError(false);
+      } catch {
+        if (!controller.signal.aborted) setError(true);
+      }
+    };
+
+    const scheduleRefresh = () => {
+      // Multiple sessions may connect or disconnect together.
+      if (refreshTimer) return;
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = null;
+        refresh();
+      }, 150);
+    };
+
+    const handleConnect = () => {
+      setLive(true);
+      scheduleRefresh();
+    };
+    const handleDisconnect = () => setLive(false);
+
+    socket?.on("connect", handleConnect);
+    socket?.on("disconnect", handleDisconnect);
+    socket?.on("presence:update", scheduleRefresh);
+    if (socket?.connected) handleConnect();
+    else scheduleRefresh();
+
+    const poll = window.setInterval(scheduleRefresh, 30000);
+    return () => {
+      window.clearInterval(poll);
+      window.clearTimeout(refreshTimer);
+      request?.abort();
+      socket?.off("connect", handleConnect);
+      socket?.off("disconnect", handleDisconnect);
+      socket?.off("presence:update", scheduleRefresh);
+    };
+  }, []);
 
   return (
-    <article className="rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)]">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-        {label}
-      </p>
-      <p className={`mt-2 text-3xl font-semibold tracking-tight ${tones[tone] || tones.neutral}`}>
-        {value}
-      </p>
-      {detail ? (
-        <p className="mt-1 text-xs text-neutral-500">{detail}</p>
-      ) : null}
-    </article>
+    <section aria-labelledby="online-users-title" className="rounded-[26px] border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="online-users-title" className="text-lg font-semibold text-neutral-950">Usuarios en línea</h2>
+        {users !== null && !error && (
+          <span role="status" className={`rounded-full px-3 py-1 text-xs font-semibold ${live ? "bg-emerald-50 text-emerald-800" : "bg-neutral-100 text-neutral-700"}`}>
+            {users.length} en línea · {live ? "En vivo" : "Actualización periódica"}
+          </span>
+        )}
+      </div>
+
+      {error ? (
+        <p role="status" className="mt-3 text-sm text-neutral-600">No se pudo actualizar la presencia. Se reintentará automáticamente.</p>
+      ) : users === null ? (
+        <p role="status" className="mt-3 text-sm text-neutral-600">Consultando usuarios conectados…</p>
+      ) : users.length === 0 ? (
+        <p className="mt-3 text-sm text-neutral-600">No hay usuarios conectados en este momento.</p>
+      ) : (
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {users.map((user) => {
+            const name = [user.first_name, user.last_name].filter(Boolean).join(" ");
+            return (
+              <li key={user.id} className="min-w-0 rounded-xl border border-emerald-100 bg-emerald-50/50 px-4 py-3">
+                <p className="flex items-center gap-2 break-words text-sm font-semibold text-neutral-950">
+                  <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-emerald-500" />
+                  <span className="min-w-0">{name || user.email}</span>
+                </p>
+                {name && user.email && <p className="mt-0.5 break-all text-xs text-neutral-600">{user.email}</p>}
+                <p className="mt-1 text-xs text-neutral-700">
+                  {formatRole(user.role)} · {user.active_sessions} {user.active_sessions === 1 ? "sesión" : "sesiones"}
+                  {user.device_type && ` · ${DEVICE_LABELS[user.device_type] || user.device_type}`}
+                </p>
+                {user.connected_at && <p className="mt-1 text-xs text-neutral-600">Desde <SessionTimestamp value={user.connected_at} /></p>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -190,9 +289,12 @@ export default function AdminSessionHistoryPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    loadHistory(1, controller.signal);
+    const timer = window.setTimeout(() => loadHistory(1, controller.signal), 0);
 
-    return () => controller.abort();
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [loadHistory]);
 
   const hasFilters = useMemo(
@@ -229,7 +331,7 @@ export default function AdminSessionHistoryPage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-6">
       <section className="overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.05)]">
         <div className="h-[3px] bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
         <div className="flex flex-col gap-5 px-6 py-6 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
@@ -256,46 +358,38 @@ export default function AdminSessionHistoryPage() {
         </div>
       </section>
 
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <StatCard
-            label="Eventos"
-            value={Number(summary.total_events || 0)}
-            detail={`${Number(summary.distinct_users || 0)} usuarios distintos`}
-          />
-          <StatCard
-            label="Accesos exitosos"
-            value={Number(summary.login_success || 0)}
-            detail={formatDate(summary.last_login_success_at)}
-            tone="success"
-          />
-          <StatCard
-            label="Intentos fallidos"
-            value={Number(summary.login_failed || 0)}
-            detail={formatDate(summary.last_login_failed_at)}
-            tone="danger"
-          />
-          <StatCard
-            label="Cierres"
-            value={Number(summary.logout || 0)}
-          />
-          <StatCard
-            label="Último evento"
-            value={summary.last_event_at ? "Registrado" : "—"}
-            detail={formatDate(summary.last_event_at)}
-          />
+        <section aria-label="Filtros rápidos por evento" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {EVENT_FILTERS.map(({ type, label, key, last, color }) => (
+            <button
+              key={type}
+              type="button"
+              aria-pressed={filters.event_type === type}
+              onClick={() => setFilters((previous) => ({ ...previous, event_type: type, success: "ALL" }))}
+              className={`rounded-3xl border p-4 text-left shadow-sm transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-5 ${color} ${filters.event_type === type ? "ring-1 ring-current" : ""}`}
+            >
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.12em]">{label}</span>
+              <span className="mt-1 block text-3xl font-semibold tabular-nums">{summary[key] || 0}</span>
+              {type === "ALL" && <span className="mt-0.5 block text-xs">{summary.distinct_users || 0} usuarios distintos</span>}
+              {last && summary[last] && (
+                <span className="mt-0.5 block text-xs"><SessionTimestamp value={summary[last]} /></span>
+              )}
+            </button>
+          ))}
         </section>
 
         <section className="rounded-[26px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:p-6">
           <form
             onSubmit={applySearch}
-            className="grid gap-3 xl:grid-cols-[minmax(220px,1.4fr)_repeat(5,minmax(130px,.8fr))_auto] xl:items-end"
+            className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 xl:grid-cols-3"
           >
-            <label className="space-y-1.5">
-              <span className="text-xs font-semibold text-neutral-700">
+            <div className="space-y-1.5 sm:col-span-2">
+              <label htmlFor="session-search" className="text-xs font-semibold text-neutral-700">
                 Usuario, correo o IP
-              </span>
+              </label>
               <div className="flex gap-2">
                 <input
+                  id="session-search"
+                  type="search"
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
                   placeholder="Buscar..."
@@ -308,9 +402,18 @@ export default function AdminSessionHistoryPage() {
                   Buscar
                 </button>
               </div>
-            </label>
+            </div>
 
-            <label className="space-y-1.5">
+            <button
+              type="button"
+              onClick={clearFilters}
+              disabled={!hasFilters && !searchInput}
+              className="h-11 justify-self-start xl:justify-self-end rounded-xl border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-40"
+            >
+              Limpiar
+            </button>
+
+            <label className="min-w-0 space-y-1.5">
               <span className="text-xs font-semibold text-neutral-700">
                 Evento
               </span>
@@ -322,7 +425,7 @@ export default function AdminSessionHistoryPage() {
                     event_type: event.target.value,
                   }))
                 }
-                className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
+                className="h-11 w-full min-w-0 rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
               >
                 <option value="ALL">Todos</option>
                 <option value="LOGIN_SUCCESS">Inicio exitoso</option>
@@ -331,7 +434,7 @@ export default function AdminSessionHistoryPage() {
               </select>
             </label>
 
-            <label className="space-y-1.5">
+            <label className="min-w-0 space-y-1.5">
               <span className="text-xs font-semibold text-neutral-700">
                 Resultado
               </span>
@@ -343,7 +446,7 @@ export default function AdminSessionHistoryPage() {
                     success: event.target.value,
                   }))
                 }
-                className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
+                className="h-11 w-full min-w-0 rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
               >
                 <option value="ALL">Todos</option>
                 <option value="true">Exitoso</option>
@@ -351,7 +454,7 @@ export default function AdminSessionHistoryPage() {
               </select>
             </label>
 
-            <label className="space-y-1.5">
+            <label className="min-w-0 space-y-1.5">
               <span className="text-xs font-semibold text-neutral-700">
                 Dispositivo
               </span>
@@ -363,7 +466,7 @@ export default function AdminSessionHistoryPage() {
                     device_type: event.target.value,
                   }))
                 }
-                className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
+                className="h-11 w-full min-w-0 rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
               >
                 <option value="ALL">Todos</option>
                 <option value="DESKTOP">Desktop</option>
@@ -372,7 +475,7 @@ export default function AdminSessionHistoryPage() {
               </select>
             </label>
 
-            <label className="space-y-1.5">
+            <label className="min-w-0 space-y-1.5">
               <span className="text-xs font-semibold text-neutral-700">
                 Desde
               </span>
@@ -385,11 +488,11 @@ export default function AdminSessionHistoryPage() {
                     date_from: event.target.value,
                   }))
                 }
-                className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
+                className="h-11 w-full min-w-0 rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
               />
             </label>
 
-            <label className="space-y-1.5">
+            <label className="min-w-0 space-y-1.5">
               <span className="text-xs font-semibold text-neutral-700">
                 Hasta
               </span>
@@ -402,20 +505,14 @@ export default function AdminSessionHistoryPage() {
                     date_to: event.target.value,
                   }))
                 }
-                className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
+                className="h-11 w-full min-w-0 rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
               />
             </label>
 
-            <button
-              type="button"
-              onClick={clearFilters}
-              disabled={!hasFilters && !searchInput}
-              className="h-11 rounded-xl border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-40"
-            >
-              Limpiar
-            </button>
           </form>
         </section>
+
+        <OnlineUsers />
 
         {error ? (
           <div className="rounded-[20px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -433,9 +530,10 @@ export default function AdminSessionHistoryPage() {
                 {Number(pagination.total || 0)} registro{Number(pagination.total || 0) === 1 ? "" : "s"}
               </p>
             </div>
-            <p className="text-[10px] text-neutral-400">
-              Horario mostrado: Chile continental
-            </p>
+            <div className="text-xs text-neutral-600 sm:text-right">
+              {summary.last_event_at && <p>Último evento · <SessionTimestamp value={summary.last_event_at} /></p>}
+              <p className="mt-0.5">Hora de Santiago</p>
+            </div>
           </div>
 
           {loading ? (
@@ -452,112 +550,59 @@ export default function AdminSessionHistoryPage() {
               </p>
             </div>
           ) : (
-            <>
-              <div className="hidden overflow-x-auto lg:block">
-                <table className="w-full min-w-[1050px] border-collapse text-left">
-                  <thead className="bg-neutral-50/80">
-                    <tr className="text-xs font-semibold text-neutral-700">
-                      <th className="px-5 py-3">Fecha</th>
-                      <th className="px-5 py-3">Usuario</th>
-                      <th className="px-5 py-3">Evento</th>
-                      <th className="px-5 py-3">Dispositivo</th>
-                      <th className="px-5 py-3">Navegador / SO</th>
-                      <th className="px-5 py-3">IP</th>
-                      <th className="px-5 py-3">Detalle</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-neutral-100">
-                    {events.map((event) => {
-                      const style = getEventStyle(event.event_type);
-                      const fullName = [event.first_name, event.last_name]
-                        .filter(Boolean)
-                        .join(" ") || "Usuario no disponible";
+            <div className="grid items-start gap-4 bg-neutral-50 p-4 xl:grid-cols-2 sm:p-6">
+              {events.map((event) => {
+                const style = getEventStyle(event.event_type);
+                const fullName = [event.first_name, event.last_name].filter(Boolean).join(" ");
 
-                      return (
-                        <tr key={event.id} className="align-top text-xs text-neutral-600 hover:bg-neutral-50/50">
-                          <td className="whitespace-nowrap px-5 py-4 font-medium text-neutral-700">
-                            {formatDate(event.created_at)}
-                          </td>
-                          <td className="px-5 py-4">
-                            <p className="font-semibold text-neutral-900">{fullName}</p>
-                            <p className="mt-0.5 max-w-[220px] truncate text-[10px] text-neutral-400">{event.email || "—"}</p>
-                            <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.08em] text-neutral-400">{formatRole(event.role)}</p>
-                          </td>
-                          <td className="px-5 py-4">
-                            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ${style.badge}`}>
-                              <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
-                              {formatEvent(event.event_type)}
-                            </span>
-                          </td>
-                          <td className="px-5 py-4">{event.device_type || "—"}</td>
-                          <td className="px-5 py-4">
-                            <p className="font-medium text-neutral-700">{event.browser || "—"}</p>
-                            <p className="mt-0.5 text-[10px] text-neutral-400">{event.operating_system || "—"}</p>
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-4 font-mono text-[10px] text-neutral-500">{event.ip_address || "—"}</td>
-                          <td className="px-5 py-4">
-                            <p className={event.failure_reason ? "font-medium text-red-600" : "text-neutral-400"}>
-                              {event.failure_reason ? formatFailure(event.failure_reason) : "—"}
-                            </p>
-                            <p className="mt-1 max-w-[250px] truncate text-[9px] text-neutral-300" title={event.user_agent || ""}>
-                              {event.user_agent || ""}
-                            </p>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="divide-y divide-neutral-100 lg:hidden">
-                {events.map((event) => {
-                  const style = getEventStyle(event.event_type);
-                  const fullName = [event.first_name, event.last_name]
-                    .filter(Boolean)
-                    .join(" ") || "Usuario no disponible";
-
-                  return (
-                    <article key={event.id} className="space-y-3 px-4 py-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-neutral-900">{fullName}</p>
-                          <p className="truncate text-[10px] text-neutral-400">{event.email || "—"}</p>
-                        </div>
-                        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-semibold ring-1 ${style.badge}`}>
-                          {formatEvent(event.event_type)}
-                        </span>
+                return (
+                  <article key={event.id} className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="break-words text-sm font-semibold text-neutral-950">{fullName || "Usuario no disponible"}</h3>
+                        {event.email && <p className="mt-0.5 break-all text-xs text-neutral-600">{event.email}</p>}
+                        {event.role && <p className="mt-1 text-xs text-neutral-600">{formatRole(event.role)}</p>}
                       </div>
+                      <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${style.badge}`}>
+                        <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${style.dot}`} />
+                        {formatEvent(event.event_type)}
+                      </span>
+                    </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-[10px]">
-                        <div className="rounded-xl bg-neutral-50 p-3">
-                          <p className="uppercase tracking-[0.1em] text-neutral-400">Fecha</p>
-                          <p className="mt-1 font-medium text-neutral-700">{formatDate(event.created_at)}</p>
-                        </div>
-                        <div className="rounded-xl bg-neutral-50 p-3">
-                          <p className="uppercase tracking-[0.1em] text-neutral-400">Equipo</p>
-                          <p className="mt-1 font-medium text-neutral-700">{event.device_type || "—"}</p>
-                        </div>
-                        <div className="rounded-xl bg-neutral-50 p-3">
-                          <p className="uppercase tracking-[0.1em] text-neutral-400">Navegador</p>
-                          <p className="mt-1 font-medium text-neutral-700">{event.browser || "—"} · {event.operating_system || "—"}</p>
-                        </div>
-                        <div className="rounded-xl bg-neutral-50 p-3">
-                          <p className="uppercase tracking-[0.1em] text-neutral-400">IP</p>
-                          <p className="mt-1 break-all font-mono text-neutral-700">{event.ip_address || "—"}</p>
-                        </div>
+                    <dl className="mt-4 grid grid-cols-2 gap-4 rounded-xl bg-neutral-50 p-3 text-xs text-neutral-700 sm:grid-cols-3">
+                      <div>
+                        <dt className="mb-1 font-semibold text-neutral-900">Fecha</dt>
+                        <dd><SessionTimestamp value={event.created_at} stacked /></dd>
                       </div>
+                      <div className="min-w-0 break-words">
+                        <dt className="mb-1 font-semibold text-neutral-900">Dispositivo</dt>
+                        <dd>{DEVICE_LABELS[event.device_type] || event.device_type || "—"}</dd>
+                        {(event.browser || event.operating_system) && (
+                          <dd className="mt-0.5">{[event.browser, event.operating_system].filter(Boolean).join(" · ")}</dd>
+                        )}
+                      </div>
+                      <div>
+                        <dt className="mb-1 font-semibold text-neutral-900">Dirección IP</dt>
+                        <dd className="break-all font-mono">{event.ip_address || "—"}</dd>
+                      </div>
+                    </dl>
 
-                      {event.failure_reason ? (
-                        <p className="rounded-xl bg-red-50 px-3 py-2 text-[10px] font-medium text-red-700">
-                          {formatFailure(event.failure_reason)}
-                        </p>
-                      ) : null}
-                    </article>
-                  );
-                })}
-              </div>
-            </>
+                    {event.failure_reason && (
+                      <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
+                        {formatFailure(event.failure_reason)}
+                      </p>
+                    )}
+
+                    {event.user_agent && (
+                      <details className="mt-3 text-xs text-neutral-700">
+                        <summary className="cursor-pointer font-medium hover:underline">Detalle técnico</summary>
+                        <p className="mt-2 break-all rounded-xl bg-neutral-50 p-3 font-mono">{event.user_agent}</p>
+                      </details>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
           )}
 
           <div className="flex flex-col gap-3 border-t border-neutral-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">

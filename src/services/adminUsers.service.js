@@ -67,6 +67,9 @@ export const listAdminAuthHistory = async (filters = {}, options = {}) =>
     signal: options.signal,
   });
 
+export const listAdminOnlineUsers = async ({ signal } = {}) =>
+  apiRequest("/admin/auth-history/online-users", { signal });
+
 export const getAdminUserAuthHistory = async (
   userId,
   filters = {},
