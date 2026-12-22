@@ -704,7 +704,7 @@ function ProductCatalogCard({
                       </div>
                     )}
                 </Link>
-                {product.slug && <ProductCardActions slug={product.slug} name={productName} />}
+                {product.slug && <ProductCardActions imageId={product.primary_image?.id} slug={product.slug} name={productName} />}
                 </article>
               );
             

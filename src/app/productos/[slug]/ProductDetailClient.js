@@ -2,7 +2,7 @@
 
 import PresaleArrival from "@/components/products/PresaleArrival";
 
-import ProductCardActions from "@/components/products/ProductCardActions";
+import ProductCardActions, { whatsappProductUrl } from "@/components/products/ProductCardActions";
 
 import {
 
@@ -2241,9 +2241,10 @@ null,
 }
 );
 
-const url =
-
-getCurrentUrl();
+const url = whatsappProductUrl(
+  getCurrentUrl(),
+  product.primary_image?.id || product.images?.[0]?.id
+);
 
 const message =
 

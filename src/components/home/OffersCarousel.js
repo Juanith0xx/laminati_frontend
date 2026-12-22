@@ -481,7 +481,7 @@ export function OfferCard({
           </TrackedProductLink>
         </div>
       </div>
-      {product?.slug && <ProductCardActions slug={product.slug} name={product.name || "Producto Laminati"} />}
+      {product?.slug && <ProductCardActions imageId={product.primary_image?.id} slug={product.slug} name={product.name || "Producto Laminati"} />}
     </article>
   );
 }

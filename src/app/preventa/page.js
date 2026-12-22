@@ -61,6 +61,7 @@ function PresaleCard({ product, estimatedArrival }) {
         </h3>
       </ProductLabel>
       <ProductCardActions
+        imageId={product.primary_image?.id}
         slug={product.slug}
         name={product.name}
         sharePath={hasDetail ? undefined : `/preventa#${encodeURIComponent(cardId)}`}
