@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -38,7 +39,47 @@ function formatDate(value) {
   return new Intl.DateTimeFormat("es-CL", {
     dateStyle: "medium",
     timeStyle: "short",
+    hourCycle: "h23",
+    timeZone: "America/Santiago",
   }).format(date);
+}
+
+const inboxDateFormatter = new Intl.DateTimeFormat("es-CL", {
+  dateStyle: "medium",
+  timeZone: "America/Santiago",
+});
+
+const inboxTimeFormatter = new Intl.DateTimeFormat("es-CL", {
+  timeStyle: "short",
+  hourCycle: "h23",
+  timeZone: "America/Santiago",
+});
+
+function InboxContactDate({ value }) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return "—";
+
+  return (
+    <time dateTime={date.toISOString()} className="block tabular-nums">
+      <span className="block">{inboxDateFormatter.format(date)}</span>
+      <span className="mt-0.5 block whitespace-nowrap font-normal text-neutral-600">
+        {inboxTimeFormatter.format(date)} Hrs
+      </span>
+    </time>
+  );
+}
+
+function ContactEventTime({ label, value }) {
+  const formatted = formatDate(value);
+
+  return (
+    <p className="text-xs text-neutral-600">
+      {label}{" "}
+      {formatted === "—" ? "· Fecha y hora no disponibles" : (
+        <time dateTime={new Date(value).toISOString()}>{formatted}</time>
+      )}
+    </p>
+  );
 }
 
 function getInitials(contact) {
@@ -61,20 +102,6 @@ function StatusBadge({ status }) {
     >
       {STATUS_LABELS[status] || status}
     </span>
-  );
-}
-
-function MetricCard({ label, value, caption }) {
-  return (
-    <article className="rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)]">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-        {label}
-      </p>
-      <p className="mt-2 text-3xl font-semibold tracking-tight text-black">
-        {value}
-      </p>
-      <p className="mt-1 text-xs text-neutral-500">{caption}</p>
-    </article>
   );
 }
 
@@ -111,41 +138,28 @@ function DetailModal({
   onStatusChange,
   onReplySent,
 }) {
-  const [replyOpen, setReplyOpen] = useState(false);
-  const [replySubject, setReplySubject] = useState("");
+  const dialogRef = useRef(null);
+  const [replySubject, setReplySubject] = useState(() => getDefaultReplySubject(contact));
   const [replyMessage, setReplyMessage] = useState("");
   const [replyBusy, setReplyBusy] = useState(false);
   const [replyError, setReplyError] = useState("");
   const [replySuccess, setReplySuccess] = useState("");
   const [replies, setReplies] = useState([]);
-  const [repliesLoading, setRepliesLoading] = useState(false);
+  const [repliesLoading, setRepliesLoading] = useState(true);
 
   const contactId = contact?.id || null;
 
   useEffect(() => {
-    setReplyOpen(false);
-    setReplyMessage("");
-    setReplyError("");
-    setReplySuccess("");
-    setReplies([]);
+    const dialog = dialogRef.current;
+    if (contactId && dialog && !dialog.open) dialog.showModal();
+  }, [contactId]);
 
-    if (!contactId) {
-      setReplySubject("");
-      setRepliesLoading(false);
-      return;
-    }
-
-    setReplySubject(
-      getDefaultReplySubject(contact)
-    );
-
+  useEffect(() => {
     const controller =
       new AbortController();
 
     const loadReplies = async () => {
       try {
-        setRepliesLoading(true);
-
         const response =
           await listAdminContactReplies(
             contactId,
@@ -190,8 +204,6 @@ function DetailModal({
       controller.abort();
     };
   }, [contactId]);
-
-  if (!contact) return null;
 
   const nextActions = [];
 
@@ -295,7 +307,6 @@ function DetailModal({
         }
 
         setReplyMessage("");
-        setReplyOpen(false);
         setReplySuccess(
           "Respuesta enviada correctamente."
         );
@@ -313,229 +324,60 @@ function DetailModal({
     busy || replyBusy;
 
   return (
-    <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 sm:p-6">
-      <button
-        type="button"
-        aria-label="Cerrar detalle"
-        className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
-        onClick={
-          modalBusy
-            ? undefined
-            : onClose
-        }
-      />
-
-      <section className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[28px] bg-white shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-neutral-100 bg-white/95 px-6 py-5 backdrop-blur sm:px-7">
-          <div>
-            <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
-              Laminati · Contactos
-            </p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-black">
-              {contact.first_name}{" "}
-              {contact.last_name}
-            </h2>
-            <p className="mt-1 text-sm text-neutral-500">
-              {SUBJECT_LABELS[
-                contact.subject
-              ] || contact.subject}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={modalBusy}
-            className="rounded-full border border-black/10 px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-50"
-          >
-            Cerrar
-          </button>
-        </div>
-
-        <div className="space-y-5 p-6 sm:p-7">
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge
-              status={
-                contact.status
-              }
-            />
-            <span className="text-xs text-neutral-400">
-              Recibido{" "}
-              {formatDate(
-                contact.created_at
-              )}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="contact-dialog-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!modalBusy) onClose();
+      }}
+      className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-hidden rounded-3xl border border-neutral-200 bg-white p-0 shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[2px] sm:max-h-[90dvh]"
+    >
+      <div className="flex max-h-[85dvh] flex-col sm:max-h-[90dvh]">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 bg-white px-4 py-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-black text-sm font-semibold text-white">
+              {getInitials(contact)}
             </span>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl bg-neutral-50 p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-                Correo
-              </p>
-              <a
-                href={`mailto:${contact.email}`}
-                className="mt-1 block break-all text-sm font-semibold text-neutral-900 hover:underline"
-              >
-                {contact.email}
-              </a>
-            </div>
-
-            <div className="rounded-2xl bg-neutral-50 p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-                Teléfono
-              </p>
-              <a
-                href={`tel:${contact.phone}`}
-                className="mt-1 block text-sm font-semibold text-neutral-900 hover:underline"
-              >
-                {contact.phone}
-              </a>
-            </div>
-
-            <div className="rounded-2xl bg-neutral-50 p-4 sm:col-span-2">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-                Empresa
-              </p>
-              <p className="mt-1 text-sm font-semibold text-neutral-900">
-                {contact.company_name ||
-                  "No informada"}
+            <div className="min-w-0">
+              <h2 id="contact-dialog-title" className="truncate text-lg font-semibold tracking-tight text-black sm:text-2xl">
+                {contact.first_name} {contact.last_name}
+              </h2>
+              <p className="truncate text-sm text-neutral-600">
+                {SUBJECT_LABELS[contact.subject] || contact.subject}
               </p>
             </div>
           </div>
-
-          <div className="rounded-[22px] border border-neutral-200 p-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-              Mensaje
-            </p>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-neutral-700">
-              {contact.message}
-            </p>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={modalBusy}
+              className="rounded-xl border border-neutral-200 px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
+            >
+              Cerrar
+            </button>
           </div>
+        </header>
 
-          {(repliesLoading ||
-            replies.length > 0) && (
-            <div className="rounded-[22px] border border-neutral-200 bg-neutral-50/60 p-5">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-                    Historial
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-neutral-900">
-                    Respuestas enviadas
-                  </p>
-                </div>
-                {!repliesLoading && (
-                  <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-neutral-500 ring-1 ring-neutral-200">
-                    {replies.length}
-                  </span>
-                )}
+        <div className="min-h-0 space-y-4 overflow-y-auto bg-neutral-50 p-4 sm:space-y-5 sm:p-6">
+          <section aria-label="Respuesta y datos del contacto" className="min-w-0 space-y-4 border-t border-neutral-200 p-4 sm:p-6 md:overflow-y-auto md:border-l md:border-t-0">
+            <h3 id="contact-reply-title" className="text-base font-semibold text-neutral-950">Responder por correo</h3>
+            {replySuccess && (
+              <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+                {replySuccess}
               </div>
+            )}
 
-              {repliesLoading ? (
-                <p className="mt-4 text-sm text-neutral-500">
-                  Cargando respuestas...
-                </p>
-              ) : (
-                <div className="mt-4 space-y-3">
-                  {replies.map(
-                    (reply) => (
-                      <article
-                        key={reply.id}
-                        className="rounded-2xl border border-neutral-200 bg-white p-4"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <p className="text-xs font-semibold text-neutral-900">
-                              {reply.admin_first_name ||
-                              reply.admin_last_name
-                                ? `${reply.admin_first_name || ""} ${reply.admin_last_name || ""}`.trim()
-                                : "Laminati"}
-                            </p>
-                            <p className="mt-0.5 text-[11px] text-neutral-400">
-                              {formatDate(
-                                reply.sent_at ||
-                                  reply.created_at
-                              )}
-                            </p>
-                          </div>
+            {replyError && (
+              <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {replyError}
+              </div>
+            )}
 
-                          <span
-                            className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ${
-                              reply.delivery_status ===
-                              "SENT"
-                                ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
-                                : reply.delivery_status ===
-                                    "FAILED"
-                                  ? "bg-red-50 text-red-700 ring-red-200"
-                                  : "bg-amber-50 text-amber-700 ring-amber-200"
-                            }`}
-                          >
-                            {reply.delivery_status ===
-                            "SENT"
-                              ? "Enviado"
-                              : reply.delivery_status ===
-                                  "FAILED"
-                                ? "Fallido"
-                                : "Pendiente"}
-                          </span>
-                        </div>
-
-                        <p className="mt-3 text-sm font-semibold text-neutral-800">
-                          {reply.subject}
-                        </p>
-                        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-neutral-600">
-                          {reply.message}
-                        </p>
-
-                        {reply.delivery_status ===
-                          "FAILED" &&
-                          reply.error_message && (
-                            <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
-                              {
-                                reply.error_message
-                              }
-                            </p>
-                          )}
-                      </article>
-                    )
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {replySuccess && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
-              {replySuccess}
-            </div>
-          )}
-
-          {replyError && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {replyError}
-            </div>
-          )}
-
-          {replyOpen &&
-            contact.status !==
-              "CLOSED" && (
-              <form
-                onSubmit={
-                  handleSendReply
-                }
-                className="rounded-[22px] border border-black/10 bg-[#faf9f7] p-5"
-              >
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-                    Responder
-                  </p>
-                  <h3 className="mt-1 text-base font-semibold text-neutral-950">
-                    Enviar respuesta desde
-                    Laminati
-                  </h3>
-                </div>
-
-                <div className="mt-5 space-y-4">
+            {contact.status !== "CLOSED" && (
+              <form onSubmit={handleSendReply}>
+                <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block">
                     <span className="text-xs font-semibold text-neutral-700">
                       Para
@@ -573,9 +415,9 @@ function DetailModal({
                     />
                   </label>
 
-                  <label className="block">
+                  <label className="block sm:col-span-2">
                     <span className="text-xs font-semibold text-neutral-700">
-                      Mensaje
+                      Tu respuesta
                     </span>
                     <textarea
                       value={
@@ -590,7 +432,7 @@ function DetailModal({
                         )
                       }
                       maxLength={5000}
-                      rows={7}
+                      rows={5}
                       disabled={
                         replyBusy
                       }
@@ -602,27 +444,10 @@ function DetailModal({
 
                 <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                   <button
-                    type="button"
-                    onClick={() => {
-                      setReplyOpen(
-                        false
-                      );
-                      setReplyError(
-                        ""
-                      );
-                    }}
-                    disabled={
-                      replyBusy
-                    }
-                    className="h-11 rounded-xl border border-neutral-200 px-5 text-sm font-semibold text-neutral-700 transition hover:bg-white disabled:opacity-50"
-                  >
-                    Cancelar
-                  </button>
-
-                  <button
                     type="submit"
                     disabled={
                       replyBusy ||
+                      repliesLoading ||
                       !String(
                         replyMessage ||
                           ""
@@ -638,43 +463,132 @@ function DetailModal({
               </form>
             )}
 
-          <div className="flex flex-col gap-3 border-t border-neutral-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              {contact.status !==
-              "CLOSED" ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setReplyOpen(
-                      (current) =>
-                        !current
-                    );
-                    setReplyError(
-                      ""
-                    );
-                    setReplySuccess(
-                      ""
-                    );
-                  }}
-                  disabled={
-                    modalBusy
-                  }
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-neutral-200 px-5 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-50"
-                >
-                  {replyOpen
-                    ? "Ocultar respuesta"
-                    : "Responder"}
-                </button>
-              ) : (
-                <p className="text-xs text-neutral-400">
-                  Reabre la consulta para
-                  enviar una nueva
-                  respuesta.
-                </p>
-              )}
+            {contact.status === "CLOSED" && (
+              <p className="text-sm text-neutral-600">Reabre la consulta para enviar una nueva respuesta.</p>
+            )}
+          </section>
+
+          <section aria-labelledby="contact-data-title" className="rounded-[22px] border border-neutral-200 bg-white p-4 sm:p-6">
+            <h3 id="contact-data-title" className="text-base font-semibold text-neutral-950">Datos del contacto</h3>
+            <dl className="mt-4 grid gap-4 break-words text-sm text-neutral-700 sm:grid-cols-2">
+              <div>
+                <dt className="text-xs text-neutral-500">Nombre</dt>
+                <dd>{contact.first_name} {contact.last_name}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-neutral-500">Correo</dt>
+                <dd><a className="hover:underline" href={`mailto:${contact.email}`}>{contact.email}</a></dd>
+              </div>
+              <div>
+                <dt className="text-xs text-neutral-500">Teléfono</dt>
+                <dd>{contact.phone ? <a className="hover:underline" href={`tel:${contact.phone}`}>{contact.phone}</a> : "No informado"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-neutral-500">Empresa</dt>
+                <dd>{contact.company_name || "No informada"}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section aria-labelledby="contact-history-title" className="space-y-4 rounded-[22px] border border-neutral-200 bg-white p-4 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 id="contact-history-title" className="text-base font-semibold text-neutral-950">Historial de la conversación</h3>
+              <StatusBadge status={contact.status} />
+            </div>
+            <div className="rounded-[22px] border border-neutral-200 bg-white p-5">
+              <h4 className="text-sm font-semibold text-neutral-900">
+                {SUBJECT_LABELS[contact.subject] || contact.subject || "Consulta"}
+              </h4>
+              <ContactEventTime label="Recibido" value={contact.created_at} />
+              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-neutral-700">
+                {contact.message}
+              </p>
             </div>
 
-            <div className="flex flex-col gap-2 sm:flex-row">
+            {(repliesLoading ||
+              replies.length > 0) && (
+              <div className="rounded-[22px] border border-neutral-200 bg-neutral-50/60 p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <h4 className="text-sm font-semibold text-neutral-900">Respuestas por correo</h4>
+                  {!repliesLoading && (
+                    <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-neutral-500 ring-1 ring-neutral-200">
+                      {replies.length}
+                    </span>
+                  )}
+                </div>
+
+                {repliesLoading ? (
+                  <p className="mt-4 text-sm text-neutral-500">
+                    Cargando respuestas...
+                  </p>
+                ) : (
+                  <div className="mt-4 space-y-3">
+                    {replies.map(
+                      (reply) => (
+                        <article
+                          key={reply.id}
+                          className="rounded-2xl border border-neutral-200 bg-white p-4"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <p className="text-xs font-semibold text-neutral-900">
+                                {reply.admin_first_name ||
+                                reply.admin_last_name
+                                  ? `${reply.admin_first_name || ""} ${reply.admin_last_name || ""}`.trim()
+                                  : "Laminati"}
+                              </p>
+                              <ContactEventTime
+                                label={reply.sent_at ? "Enviado" : "Registrado"}
+                                value={reply.sent_at || reply.created_at}
+                              />
+                            </div>
+
+                            <span
+                              className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ${
+                                reply.delivery_status ===
+                                "SENT"
+                                  ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                                  : reply.delivery_status ===
+                                      "FAILED"
+                                    ? "bg-red-50 text-red-700 ring-red-200"
+                                    : "bg-amber-50 text-amber-700 ring-amber-200"
+                              }`}
+                            >
+                              {reply.delivery_status ===
+                              "SENT"
+                                ? "Enviado"
+                                : reply.delivery_status ===
+                                    "FAILED"
+                                  ? "Fallido"
+                                  : "Pendiente"}
+                            </span>
+                          </div>
+
+                          <p className="mt-3 text-sm font-semibold text-neutral-800">
+                            {reply.subject}
+                          </p>
+                          <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-neutral-600">
+                            {reply.message}
+                          </p>
+
+                          {reply.delivery_status ===
+                            "FAILED" &&
+                            reply.error_message && (
+                              <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
+                                {
+                                  reply.error_message
+                                }
+                              </p>
+                            )}
+                        </article>
+                      )
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
               {nextActions.map(
                 (action) => (
                   <button
@@ -699,10 +613,10 @@ function DetailModal({
                 )
               )}
             </div>
-          </div>
+          </section>
         </div>
-      </section>
-    </div>
+      </div>
+    </dialog>
   );
 }
 
@@ -731,8 +645,11 @@ export default function AdminContactsPage() {
   const [selected, setSelected] = useState(null);
   const [busy, setBusy] = useState(false);
 
+  const latestRequest = useRef(0);
+
   const loadContacts = useCallback(
     async (page = 1) => {
+      const requestId = ++latestRequest.current;
       try {
         setLoading(true);
         setError("");
@@ -742,6 +659,8 @@ export default function AdminContactsPage() {
           page,
           limit: 20,
         });
+
+        if (requestId !== latestRequest.current) return;
 
         setContacts(response?.data || []);
         setSummary(
@@ -761,36 +680,33 @@ export default function AdminContactsPage() {
           }
         );
       } catch (requestError) {
+        if (requestId !== latestRequest.current) return;
         setError(
           requestError?.message ||
             "No fue posible cargar las consultas."
         );
       } finally {
-        setLoading(false);
+        if (requestId === latestRequest.current) setLoading(false);
       }
     },
     [filters]
   );
 
   useEffect(() => {
-    loadContacts(1);
+    const timer = window.setTimeout(() => loadContacts(1), 0);
+    return () => window.clearTimeout(timer);
   }, [loadContacts]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setFilters((previous) => ({
-        ...previous,
-        search: searchInput.trim(),
-      }));
+      const search = searchInput.trim();
+      setFilters((previous) =>
+        previous.search === search ? previous : { ...previous, search }
+      );
     }, 350);
 
     return () => window.clearTimeout(timer);
   }, [searchInput]);
-
-  const statusOptions = useMemo(
-    () => Object.entries(STATUS_LABELS),
-    []
-  );
 
   const subjectOptions = useMemo(
     () => Object.entries(SUBJECT_LABELS),
@@ -884,7 +800,7 @@ export default function AdminContactsPage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-6">
       <section className="overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.05)]">
         <div className="h-[3px] bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
         <div className="flex flex-col gap-5 px-6 py-6 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
@@ -910,31 +826,29 @@ export default function AdminContactsPage() {
         </div>
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          label="Consultas"
-          value={summary.total || 0}
-          caption="Mensajes recibidos"
-        />
-        <MetricCard
-          label="Nuevas"
-          value={summary.new || 0}
-          caption="Pendientes de revisión"
-        />
-        <MetricCard
-          label="Leídas"
-          value={summary.read || 0}
-          caption="En gestión"
-        />
-        <MetricCard
-          label="Respondidas"
-          value={summary.responded || 0}
-          caption={`${summary.closed || 0} cerrada${summary.closed === 1 ? "" : "s"}`}
-        />
+      <section aria-label="Resumen y filtros por estado" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {[
+          ["ALL", "Consultas", summary.total, "Mensajes recibidos", "bg-white text-neutral-800 border-neutral-200"],
+          ["NEW", "Nuevas", summary.new, "Pendientes de revisión", "bg-emerald-50 text-emerald-900 border-emerald-200"],
+          ["READ", "Leídas", summary.read, "En gestión", "bg-blue-50 text-blue-900 border-blue-200"],
+          ["RESPONDED", "Respondidas", summary.responded, `${summary.closed || 0} ${summary.closed === 1 ? "cerrada" : "cerradas"}`, "bg-violet-50 text-violet-900 border-violet-200"],
+        ].map(([status, label, count, caption, color]) => (
+          <button
+            key={status}
+            type="button"
+            aria-pressed={filters.status === status}
+            onClick={() => setFilters((previous) => ({ ...previous, status }))}
+            className={`rounded-3xl border p-4 text-left shadow-sm transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-5 ${color} ${filters.status === status ? "ring-1 ring-current" : ""}`}
+          >
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.14em]">{label}</span>
+            <span className="mt-1 block text-3xl font-semibold tabular-nums">{count || 0}</span>
+            <span className="mt-0.5 block text-xs">{caption}</span>
+          </button>
+        ))}
       </section>
 
-      <section className="rounded-[26px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:p-6">
-        <div className="grid gap-4 lg:grid-cols-[1.5fr_.65fr_.8fr_auto] lg:items-end">
+      <section aria-label="Filtros de consultas" className="rounded-[26px] border border-black/5 bg-white shadow-sm">
+        <div className="grid gap-3 p-4 sm:px-6 lg:grid-cols-[1.5fr_.65fr_.8fr_auto] lg:items-end">
           <label className="space-y-2">
             <span className="text-xs font-semibold text-neutral-700">
               Buscar
@@ -951,19 +865,12 @@ export default function AdminContactsPage() {
             <span className="text-xs font-semibold text-neutral-700">Estado</span>
             <select
               value={filters.status}
-              onChange={(event) =>
-                setFilters((previous) => ({
-                  ...previous,
-                  status: event.target.value,
-                }))
-              }
+              onChange={(event) => setFilters((previous) => ({ ...previous, status: event.target.value }))}
               className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
             >
               <option value="ALL">Todos</option>
-              {statusOptions.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
+              {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
               ))}
             </select>
           </label>
@@ -1038,8 +945,8 @@ export default function AdminContactsPage() {
           </div>
         ) : (
           <>
-            <div className="hidden overflow-x-auto lg:block">
-              <table className="w-full min-w-[1050px] border-collapse text-left">
+            <div className="hidden overflow-x-auto xl:block">
+              <table className="w-full min-w-[820px] border-collapse text-left">
                 <thead>
                   <tr className="bg-neutral-50 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
                     <th className="px-6 py-3.5">Contacto</th>
@@ -1068,19 +975,23 @@ export default function AdminContactsPage() {
                               {contact.first_name} {contact.last_name}
                             </p>
                             <p className="mt-0.5 truncate text-xs text-neutral-500">
-                              {contact.email} · {contact.phone}
+                              {contact.email}
                             </p>
+                            {contact.phone && (
+                              <p className="mt-0.5 text-xs text-neutral-500">{contact.phone}</p>
+                            )}
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-4 text-sm text-neutral-700">
-                        {SUBJECT_LABELS[contact.subject] || contact.subject}
+                        <p className="font-medium">{SUBJECT_LABELS[contact.subject] || contact.subject}</p>
+                        <p className="mt-1 line-clamp-1 max-w-[24ch] text-xs text-neutral-500 2xl:max-w-[36ch]">{contact.message}</p>
                       </td>
                       <td className="px-4 py-4 text-sm text-neutral-600">
                         {contact.company_name || "—"}
                       </td>
                       <td className="px-4 py-4 text-xs text-neutral-500">
-                        {formatDate(contact.created_at)}
+                        <InboxContactDate value={contact.created_at} />
                       </td>
                       <td className="px-4 py-4">
                         <StatusBadge status={contact.status} />
@@ -1104,7 +1015,7 @@ export default function AdminContactsPage() {
               </table>
             </div>
 
-            <div className="divide-y divide-neutral-100 lg:hidden">
+            <div className="divide-y divide-neutral-100 xl:hidden">
               {contacts.map((contact) => (
                 <article key={contact.id} className="p-5">
                   <div className="flex items-start gap-3">
@@ -1118,6 +1029,9 @@ export default function AdminContactsPage() {
                       <p className="mt-0.5 break-all text-xs text-neutral-500">
                         {contact.email}
                       </p>
+                      {contact.phone && (
+                        <p className="mt-0.5 text-xs text-neutral-500">{contact.phone}</p>
+                      )}
                     </div>
                     <StatusBadge status={contact.status} />
                   </div>
@@ -1131,9 +1045,9 @@ export default function AdminContactsPage() {
                     </div>
                     <div>
                       <p className="text-neutral-400">Fecha</p>
-                      <p className="mt-1 font-semibold text-neutral-700">
-                        {formatDate(contact.created_at)}
-                      </p>
+                      <div className="mt-1 font-semibold text-neutral-700">
+                        <InboxContactDate value={contact.created_at} />
+                      </div>
                     </div>
                     {contact.company_name && (
                       <div className="col-span-2">
@@ -1145,10 +1059,12 @@ export default function AdminContactsPage() {
                     )}
                   </div>
 
+                  <p className="mt-3 line-clamp-2 break-words text-sm text-neutral-600">{contact.message}</p>
+
                   <button
                     type="button"
                     onClick={() => handleOpen(contact)}
-                    className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-neutral-200 px-4 text-sm font-semibold text-neutral-700"
+                    className="mt-4 inline-flex h-11 scroll-mb-28 items-center justify-center gap-2 rounded-xl border border-neutral-200 px-4 text-sm font-semibold text-neutral-700"
                   >
                     <EyeIcon className="h-4 w-4" />
                     Ver consulta
@@ -1186,13 +1102,16 @@ export default function AdminContactsPage() {
         )}
       </section>
 
-      <DetailModal
-        contact={selected}
-        busy={busy}
-        onClose={() => setSelected(null)}
-        onStatusChange={handleStatusChange}
-        onReplySent={handleReplySent}
-      />
+      {selected && (
+        <DetailModal
+          key={selected.id}
+          contact={selected}
+          busy={busy}
+          onClose={() => setSelected(null)}
+          onStatusChange={handleStatusChange}
+          onReplySent={handleReplySent}
+        />
+      )}
     </main>
   );
 }
