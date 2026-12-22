@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -61,6 +62,7 @@ function formatDate(value) {
   return new Intl.DateTimeFormat("es-CL", {
     dateStyle: "medium",
     timeStyle: "short",
+    hourCycle: "h23",
     timeZone: "America/Santiago",
   }).format(date);
 }
@@ -74,6 +76,7 @@ function formatClock(value) {
   return new Intl.DateTimeFormat("es-CL", {
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
     timeZone: "America/Santiago",
   }).format(date);
 }
@@ -198,7 +201,9 @@ function PresenceIndicator({
           now
         )}`
       : "Conectado ahora"
-    : `Última actividad ${formatRelativeTime(lastActivity, now)}`;
+    : lastActivity
+      ? `Última actividad ${formatRelativeTime(lastActivity, now)}`
+      : "Sin actividad registrada";
 
   return (
     <button
@@ -915,20 +920,34 @@ function AuthHistoryModal({
   );
 }
 
-function MetricCard({ label, value, caption }) {
+function MetricCard({ label, value, caption, color, active, onClick }) {
   return (
-    <article className="rounded-[24px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)]">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-        {label}
-      </p>
-      <p className="mt-2 text-3xl font-semibold tracking-tight text-black">
-        {value}
-      </p>
-      <p className="mt-1 text-xs text-neutral-500">{caption}</p>
-    </article>
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`rounded-3xl border p-4 text-left shadow-sm transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-5 ${color} ${active ? "ring-1 ring-current" : ""}`}
+    >
+      <span className="block break-words text-[10px] font-semibold uppercase tracking-[0.12em]">{label}</span>
+      <span className="mt-1 block text-3xl font-semibold tabular-nums">{value}</span>
+      <span className="mt-0.5 block text-xs">{caption}</span>
+    </button>
   );
 }
 
+function LastAccess({ value }) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return "—";
+
+  return (
+    <time dateTime={date.toISOString()} className="block tabular-nums">
+      <span className="block">
+        {new Intl.DateTimeFormat("es-CL", { dateStyle: "medium", timeZone: "America/Santiago" }).format(date)}
+      </span>
+      <span className="mt-0.5 block whitespace-nowrap font-normal">{formatClock(date)} Hrs</span>
+    </time>
+  );
+}
 
 function EditIcon(props) {
   return (
@@ -1037,6 +1056,13 @@ function UserFormModal({
   onClose,
   onSaved,
 }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (open && dialog && !dialog.open) dialog.showModal();
+  }, [open]);
+
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -1222,30 +1248,28 @@ function UserFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6">
-      <button
-        type="button"
-        aria-label="Cerrar modal"
-        className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
-        onClick={saving ? undefined : onClose}
-      />
-
-      <form
-        onSubmit={handleSubmit}
-        className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[28px] bg-white shadow-2xl"
-      >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-neutral-100 bg-white/95 px-6 py-5 backdrop-blur sm:px-7">
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="user-form-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!saving) onClose();
+      }}
+      className="fixed inset-0 m-auto max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-hidden rounded-3xl border border-neutral-200 bg-white p-0 shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[2px]"
+    >
+      <form onSubmit={handleSubmit} className="flex max-h-[88dvh] flex-col">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-neutral-200 px-4 py-4 sm:px-7">
           <div>
             <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
               Laminati · Usuarios
             </p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-black">
+            <h2 id="user-form-title" className="mt-1 text-2xl font-semibold tracking-tight text-black">
               {mode === "create" ? "Crear usuario" : "Editar usuario"}
             </h2>
             <p className="mt-1 text-sm text-neutral-500">
               {mode === "create"
                 ? "Crea una cuenta y define su perfil de acceso."
-                : "Actualiza los datos de la cuenta seleccionada."}
+                : `${user?.first_name || ""} ${user?.last_name || ""}`.trim()}
             </p>
           </div>
 
@@ -1257,125 +1281,132 @@ function UserFormModal({
           >
             Cerrar
           </button>
-        </div>
+        </header>
 
-        <div className="space-y-6 p-6 sm:p-7">
+        <div className="min-h-0 space-y-5 overflow-y-auto bg-neutral-50 p-4 sm:p-7">
           {error && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               {error}
             </div>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="space-y-2">
-              <span className="text-xs font-semibold text-neutral-700">Nombre</span>
-              <input
-                value={form.first_name}
-                onChange={(event) =>
-                  updateField("first_name", event.target.value)
-                }
-                className="h-11 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none transition focus:border-black"
-                placeholder="Nombre"
-                autoComplete="off"
-              />
-            </label>
+          <fieldset className="min-w-0 rounded-2xl border border-neutral-200 bg-white px-4 pb-4 sm:px-6 sm:pb-6">
+            <legend className="px-2 text-base font-semibold text-neutral-950">Datos personales</legend>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <label className="space-y-2">
+                <span className="text-xs font-semibold text-neutral-700">Nombre</span>
+                <input
+                  value={form.first_name}
+                  onChange={(event) =>
+                    updateField("first_name", event.target.value)
+                  }
+                  className="h-11 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none transition focus:border-black"
+                  placeholder="Nombre"
+                  autoComplete="off"
+                />
+              </label>
 
-            <label className="space-y-2">
-              <span className="text-xs font-semibold text-neutral-700">Apellido</span>
-              <input
-                value={form.last_name}
-                onChange={(event) =>
-                  updateField("last_name", event.target.value)
-                }
-                className="h-11 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none transition focus:border-black"
-                placeholder="Apellido"
-                autoComplete="off"
-              />
-            </label>
+              <label className="space-y-2">
+                <span className="text-xs font-semibold text-neutral-700">Apellido</span>
+                <input
+                  value={form.last_name}
+                  onChange={(event) =>
+                    updateField("last_name", event.target.value)
+                  }
+                  className="h-11 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none transition focus:border-black"
+                  placeholder="Apellido"
+                  autoComplete="off"
+                />
+              </label>
 
-            <label className="space-y-2 sm:col-span-2">
-              <span className="text-xs font-semibold text-neutral-700">Correo electrónico</span>
-              <input
-                type="email"
-                value={form.email}
-                onChange={(event) =>
-                  updateField("email", event.target.value)
-                }
-                className="h-11 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none transition focus:border-black"
-                placeholder="usuario@laminatiword.cl"
-                autoComplete="off"
-              />
-            </label>
+              <label className="space-y-2 sm:col-span-2">
+                <span className="text-xs font-semibold text-neutral-700">Correo electrónico</span>
+                <input
+                  type="email"
+                  value={form.email}
+                  onChange={(event) =>
+                    updateField("email", event.target.value)
+                  }
+                  className="h-11 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none transition focus:border-black"
+                  placeholder="usuario@laminatiword.cl"
+                  autoComplete="off"
+                />
+              </label>
 
-            <label className="space-y-2">
-              <span className="text-xs font-semibold text-neutral-700">RUT</span>
-              <input
-                value={form.rut}
-                onChange={(event) =>
-                  updateField("rut", event.target.value)
-                }
-                className="h-11 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none transition focus:border-black"
-                placeholder="12.345.678-9"
-                autoComplete="off"
-              />
-            </label>
+              <label className="space-y-2">
+                <span className="text-xs font-semibold text-neutral-700">RUT</span>
+                <input
+                  value={form.rut}
+                  onChange={(event) =>
+                    updateField("rut", event.target.value)
+                  }
+                  className="h-11 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none transition focus:border-black"
+                  placeholder="12.345.678-9"
+                  autoComplete="off"
+                />
+              </label>
 
-            <label className="space-y-2">
-              <span className="text-xs font-semibold text-neutral-700">Teléfono</span>
-              <input
-                value={form.phone}
-                onChange={(event) =>
-                  updateField("phone", event.target.value)
-                }
-                className="h-11 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none transition focus:border-black"
-                placeholder="+56 9 ..."
-                autoComplete="off"
-              />
-            </label>
+              <label className="space-y-2">
+                <span className="text-xs font-semibold text-neutral-700">Teléfono</span>
+                <input
+                  value={form.phone}
+                  onChange={(event) =>
+                    updateField("phone", event.target.value)
+                  }
+                  className="h-11 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none transition focus:border-black"
+                  placeholder="+56 9 ..."
+                  autoComplete="off"
+                />
+              </label>
 
-            <label className="space-y-2">
-              <span className="text-xs font-semibold text-neutral-700">Perfil</span>
-              <select
-                value={form.role}
-                onChange={(event) =>
-                  updateField("role", event.target.value)
-                }
-                className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
-              >
-                {roles.map((role) => (
-                  <option key={role.id} value={role.name}>
-                    {formatRole(role.name)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            </div>
+          </fieldset>
 
-            <label className="space-y-2">
-              <span className="text-xs font-semibold text-neutral-700">
-                {mode === "create" ? "Contraseña inicial" : "Nueva contraseña"}
-              </span>
-              <input
-                type="password"
-                value={form.password}
-                onChange={(event) =>
-                  updateField("password", event.target.value)
-                }
-                className="h-11 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none transition focus:border-black"
-                placeholder={
-                  mode === "create"
-                    ? "Mínimo 8 caracteres"
-                    : "Déjala vacía para conservarla"
-                }
-                autoComplete="new-password"
-              />
-            </label>
-          </div>
+          <fieldset className="min-w-0 rounded-2xl border border-neutral-200 bg-white px-4 pb-4 sm:px-6 sm:pb-6">
+            <legend className="px-2 text-base font-semibold text-neutral-950">Acceso y permisos</legend>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <label className="space-y-2">
+                <span className="text-xs font-semibold text-neutral-700">Perfil</span>
+                <select
+                  value={form.role}
+                  onChange={(event) =>
+                    updateField("role", event.target.value)
+                  }
+                  className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-3.5 text-sm outline-none transition focus:border-black"
+                >
+                  {roles.map((role) => (
+                    <option key={role.id} value={role.name}>
+                      {formatRole(role.name)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="space-y-2">
+                <span className="text-xs font-semibold text-neutral-700">
+                  {mode === "create" ? "Contraseña inicial" : "Nueva contraseña"}
+                </span>
+                <input
+                  type="password"
+                  value={form.password}
+                  onChange={(event) =>
+                    updateField("password", event.target.value)
+                  }
+                  className="h-11 w-full rounded-xl border border-neutral-200 px-3.5 text-sm outline-none transition focus:border-black"
+                  placeholder={
+                    mode === "create"
+                      ? "Mínimo 8 caracteres"
+                      : "Déjala vacía para conservarla"
+                  }
+                  autoComplete="new-password"
+                />
+              </label>
+            </div>
+          </fieldset>
 
           {isCompanyUser && (
-            <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                Asociación empresa
-              </p>
+            <div className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-6">
+              <h3 className="text-base font-semibold text-neutral-950">Empresa</h3>
 
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 <label className="space-y-2">
@@ -1413,9 +1444,7 @@ function UserFormModal({
 
           {isCommercialCustomer && (
             <div className="rounded-2xl border border-violet-100 bg-violet-50/40 p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-500">
-                Condiciones comerciales
-              </p>
+              <h3 className="text-base font-semibold text-violet-900">Condiciones comerciales</h3>
               <p className="mt-1 text-xs leading-5 text-neutral-500">
                 Asigna una lista de precios al cliente. La lista define descuentos
                 comerciales por producto o colección.
@@ -1435,11 +1464,9 @@ function UserFormModal({
             </div>
           )}
 
-          <div className="rounded-2xl bg-neutral-50 px-4 py-3 text-xs leading-5 text-neutral-500">
-            Deshabilitar conserva la cuenta y su historial. Eliminar utiliza eliminación lógica para mantener pedidos, pagos y trazabilidad comercial.
-          </div>
+        </div>
 
-          <div className="flex flex-col-reverse gap-3 border-t border-neutral-100 pt-5 sm:flex-row sm:justify-end">
+        <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-neutral-200 bg-white px-4 py-3 sm:px-7">
             <button
               type="button"
               onClick={onClose}
@@ -1460,10 +1487,9 @@ function UserFormModal({
                   ? "Crear usuario"
                   : "Guardar cambios"}
             </button>
-          </div>
-        </div>
+        </footer>
       </form>
-    </div>
+    </dialog>
   );
 }
 
@@ -1583,8 +1609,11 @@ export default function AdminUsersPage() {
     setPriceLists(priceListResponse?.data || []);
   }, []);
 
+  const latestUsersRequest = useRef(0);
+
   const loadUsers = useCallback(
     async (page = 1) => {
+      const requestId = ++latestUsersRequest.current;
       try {
         setLoading(true);
         setError("");
@@ -1633,6 +1662,7 @@ export default function AdminUsersPage() {
           })
         );
 
+        if (requestId !== latestUsersRequest.current) return;
         setUsers(enrichedUsers);
         setSummary(
           response?.summary || {
@@ -1650,12 +1680,13 @@ export default function AdminUsersPage() {
           }
         );
       } catch (requestError) {
+        if (requestId !== latestUsersRequest.current) return;
         setError(
           requestError?.message ||
             "No fue posible cargar los usuarios."
         );
       } finally {
-        setLoading(false);
+        if (requestId === latestUsersRequest.current) setLoading(false);
       }
     },
     [filters]
@@ -1671,7 +1702,8 @@ export default function AdminUsersPage() {
   }, [loadOptions]);
 
   useEffect(() => {
-    loadUsers(1);
+    const timer = window.setTimeout(() => loadUsers(1), 0);
+    return () => window.clearTimeout(timer);
   }, [loadUsers]);
 
   useEffect(() => {
@@ -1787,7 +1819,7 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-6">
       <section className="overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.05)]">
         <div className="h-[3px] bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
         <div className="flex flex-col gap-5 px-6 py-6 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
@@ -1822,27 +1854,23 @@ export default function AdminUsersPage() {
         </div>
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          label="Usuarios"
-          value={summary.total || 0}
-          caption="Cuentas visibles"
-        />
-        <MetricCard
-          label="Activos"
-          value={summary.active || 0}
-          caption="Pueden iniciar sesión"
-        />
-        <MetricCard
-          label="Deshabilitados"
-          value={summary.inactive || 0}
-          caption="Acceso suspendido"
-        />
-        <MetricCard
-          label="Administradores"
-          value={summary.admins || 0}
-          caption="Perfil ADMIN"
-        />
+      <section aria-label="Filtros rápidos de usuarios" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {[
+          ["Usuarios", summary.total, "Cuentas registradas", "ALL", "ALL", "border-neutral-200 bg-white text-neutral-800"],
+          ["Activos", summary.active, "Pueden iniciar sesión", "ALL", "ACTIVE", "border-emerald-200 bg-emerald-50 text-emerald-900"],
+          ["Deshabilitados", summary.inactive, "Acceso suspendido", "ALL", "INACTIVE", "border-amber-200 bg-amber-50 text-amber-900"],
+          ["Administradores", summary.admins, "Perfil administrador", "ADMIN", "ALL", "border-violet-200 bg-violet-50 text-violet-900"],
+        ].map(([label, value, caption, role, status, color]) => (
+          <MetricCard
+            key={label}
+            label={label}
+            value={value || 0}
+            caption={caption}
+            color={color}
+            active={filters.role === role && filters.status === status}
+            onClick={() => setFilters((previous) => ({ ...previous, role, status }))}
+          />
+        ))}
       </section>
 
       <section className="rounded-[26px] border border-black/5 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,.04)] sm:p-6">
@@ -1946,137 +1974,9 @@ export default function AdminUsersPage() {
             </p>
           </div>
         ) : (
-          <>
-            <div className="hidden overflow-x-auto lg:block">
-              <table className="w-full min-w-[1390px] border-collapse text-left">
-                <thead>
-                  <tr className="bg-neutral-50 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
-                    <th className="px-6 py-3.5">Usuario</th>
-                    <th className="px-4 py-3.5">Perfil</th>
-                    <th className="px-4 py-3.5">Empresa</th>
-                    <th className="px-4 py-3.5">Lista de precios</th>
-                    <th className="px-4 py-3.5">Estado</th>
-                    <th className="px-4 py-3.5">Conexión</th>
-                    <th className="px-4 py-3.5 text-center">Acceso</th>
-                    <th className="px-4 py-3.5">Último acceso</th>
-                    <th className="px-6 py-3.5 text-right">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-100">
-                  {users.map((user) => (
-                    <tr key={user.id} className="transition hover:bg-neutral-50/70">
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-xs font-semibold text-white">
-                            {getInitials(user)}
-                            <span
-                              className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white ${
-                                user.presence?.is_online
-                                  ? "bg-emerald-500"
-                                  : "bg-neutral-300"
-                              }`}
-                              title={
-                                user.presence?.is_online
-                                  ? "En línea"
-                                  : "Desconectado"
-                              }
-                            />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="truncate text-sm font-semibold text-neutral-900">
-                                {user.first_name} {user.last_name}
-                              </p>
-                              {user.is_self && (
-                                <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700">
-                                  Tú
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-0.5 truncate text-xs text-neutral-500">
-                              {user.email}
-                              {user.rut ? ` · ${user.rut}` : ""}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-4 text-sm text-neutral-700">
-                        {formatRole(user.role)}
-                      </td>
-                      <td className="px-4 py-4 text-sm text-neutral-600">
-                        {user.company_name || "—"}
-                      </td>
-                      <td className="px-4 py-4">
-                        {["CLIENTE", "USUARIO_EMPRESA"].includes(user.role) ? (
-                          <PriceListBadge name={user.price_list_name} />
-                        ) : (
-                          <span className="text-xs text-neutral-400">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-4">
-                        <StatusBadge active={user.is_active} />
-                      </td>
-                      <td className="px-4 py-4">
-                        <PresenceIndicator
-                          user={user}
-                          now={nowTick}
-                          onOpen={() => setPresenceDetailUserId(user.id)}
-                        />
-                      </td>
-                      <td className="px-4 py-4">
-                        <div
-                          className="flex justify-center"
-                          title={user.is_self ? "Tu propia cuenta no puede deshabilitarse" : undefined}
-                        >
-                          <UserStatusSwitch
-                            active={user.is_active}
-                            disabled={user.is_self}
-                            onClick={() =>
-                              !user.is_self &&
-                              setAction({
-                                type: user.is_active ? "disable" : "enable",
-                                user,
-                              })
-                            }
-                          />
-                        </div>
-                      </td>
-                      <td className="px-4 py-4 text-xs text-neutral-500">
-                        {formatDate(user.last_login_at)}
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex justify-end gap-2">
-                          <ActionIconButton
-                            label="Historial de accesos"
-                            onClick={() => setAuthHistoryUserId(user.id)}
-                            icon={<HistoryIcon className="h-5 w-5" />}
-                          />
-
-                          <ActionIconButton
-                            label="Editar usuario"
-                            onClick={() => setModal({ mode: "edit", user })}
-                            icon={<EditIcon className="h-5 w-5" />}
-                          />
-
-                          {!user.is_self && (
-                            <ActionIconButton
-                              label="Eliminar usuario"
-                              onClick={() => setAction({ type: "delete", user })}
-                              tone="danger"
-                              icon={<DeleteIcon className="h-5 w-5" />}
-                            />
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="divide-y divide-neutral-100 lg:hidden">
+            <div className="grid gap-4 bg-neutral-50 p-4 sm:p-6 xl:grid-cols-2">
               {users.map((user) => (
-                <article key={user.id} className="p-5">
+                <article key={user.id} className="flex min-w-0 flex-col rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5">
                   <div className="flex items-start gap-3">
                     <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black text-xs font-semibold text-white">
                       {getInitials(user)}
@@ -2102,6 +2002,7 @@ export default function AdminUsersPage() {
                       <p className="mt-0.5 break-all text-xs text-neutral-500">
                         {user.email}
                       </p>
+                      {user.rut && <p className="mt-0.5 text-xs text-neutral-500">{user.rut}</p>}
                     </div>
                     <StatusBadge active={user.is_active} />
                   </div>
@@ -2116,7 +2017,7 @@ export default function AdminUsersPage() {
                     <div>
                       <p className="text-neutral-400">Último acceso</p>
                       <p className="mt-1 font-semibold text-neutral-700">
-                        {formatDate(user.last_login_at)}
+                        <LastAccess value={user.last_login_at} />
                       </p>
                     </div>
                     <div className="col-span-2 rounded-xl border border-neutral-200 bg-white p-3">
@@ -2146,10 +2047,7 @@ export default function AdminUsersPage() {
                     )}
                     <div className="col-span-2 flex items-center justify-between border-t border-neutral-200 pt-3">
                       <div>
-                        <p className="text-neutral-400">Acceso</p>
-                        <p className="mt-1 font-semibold text-neutral-700">
-                          {user.is_active ? "Habilitado" : "Deshabilitado"}
-                        </p>
+                        <p className="font-semibold text-neutral-700">Acceso a la cuenta</p>
                       </div>
                       <div title={user.is_self ? "Tu propia cuenta no puede deshabilitarse" : undefined}>
                         <UserStatusSwitch
@@ -2167,7 +2065,7 @@ export default function AdminUsersPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
                     <ActionIconButton
                       label="Historial de accesos"
                       onClick={() => setAuthHistoryUserId(user.id)}
@@ -2191,7 +2089,6 @@ export default function AdminUsersPage() {
                 </article>
               ))}
             </div>
-          </>
         )}
 
         {!loading && pagination.total_pages > 1 && (
