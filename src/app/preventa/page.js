@@ -60,7 +60,7 @@ function PresaleCard({ product, estimatedArrival }) {
           {code && <strong className="mr-1.5 font-semibold">{code}</strong>}{product.name}
         </h3>
       </ProductLabel>
-      <ProductCardActions
+      <ProductCardActions product={product}
         slug={product.slug}
         name={product.name}
         sharePath={hasDetail ? undefined : `/preventa#${encodeURIComponent(cardId)}`}

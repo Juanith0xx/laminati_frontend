@@ -762,7 +762,7 @@ function ProductCatalogCard({
                       </div>
                     )}
                 </TrackedProductLink>
-                {product.slug && <ProductCardActions slug={product.slug} name={productName} />}
+                {product.slug && <ProductCardActions product={product} slug={product.slug} name={productName} />}
                 </article>
               );
             

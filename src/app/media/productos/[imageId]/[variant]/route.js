@@ -1,8 +1,11 @@
+import sharp from "sharp";
+
 const DEFAULT_LOCAL_API_URL =
   "http://localhost:5001/api";
 
 const ALLOWED_VARIANTS =
   new Set([
+    "share.jpg",
     "thumbnail",
     "card",
     "detail",
@@ -61,17 +64,18 @@ const proxyProductImage = async (
     });
   }
 
+  const share = variant === "share.jpg";
   const upstreamUrl =
     `${getApiBaseUrl()}` +
     `/products/media/${encodeURIComponent(
       imageId
-    )}/${encodeURIComponent(variant)}`;
+    )}/${share ? "card" : encodeURIComponent(variant)}`;
 
   try {
     const upstream = await fetch(
       upstreamUrl,
       {
-        method,
+        method: share ? "GET" : method,
         cache: "no-store",
         redirect: "follow",
         headers: {
@@ -86,6 +90,23 @@ const proxyProductImage = async (
           upstream.status === 404
             ? 404
             : 502,
+      });
+    }
+
+    if (share) {
+      const jpeg = await sharp(Buffer.from(await upstream.arrayBuffer()))
+        .rotate()
+        .resize(600, 600, { fit: "inside", withoutEnlargement: true })
+        .flatten({ background: "white" })
+        .jpeg({ quality: 78 })
+        .toBuffer();
+
+      return new Response(method === "HEAD" ? null : jpeg, {
+        headers: {
+          "Content-Type": "image/jpeg",
+          "Content-Length": String(jpeg.length),
+          "Cache-Control": "public, max-age=86400, s-maxage=604800",
+        },
       });
     }
 

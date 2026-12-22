@@ -2,7 +2,7 @@
 
 import PresaleArrival from "@/components/products/PresaleArrival";
 
-import ProductCardActions from "@/components/products/ProductCardActions";
+import ProductCardActions, { shareDescription } from "@/components/products/ProductCardActions";
 
 import {
 
@@ -2207,7 +2207,7 @@ return window.location.href;
 
 const handleShareWhatsApp =
 
-() => {
+(sharedUrl) => {
 
 void trackEvent(
 "WHATSAPP_CLICK",
@@ -2241,13 +2241,12 @@ null,
 }
 );
 
-const url =
-
-getCurrentUrl();
+const url = sharedUrl || getCurrentUrl();
 
 const message =
 
 `${product.name}\n` +
+shareDescription(product) +
 
 `${formatPrice(
 
@@ -4706,6 +4705,7 @@ Compartir producto
 </p>
 
 <ProductCardActions
+  product={product}
   slug={product.slug}
   name={product.name}
   onWhatsApp={handleShareWhatsApp}
