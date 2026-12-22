@@ -76,11 +76,11 @@ const getStableProductImageUrl = (
 const getProductImage = (product) =>
   getStableProductImageUrl(
     product?.primary_image,
-    "detail"
+    "share.jpg"
   ) ||
   getStableProductImageUrl(
     product?.images?.[0],
-    "detail"
+    "share.jpg"
   ) ||
   product?.primary_image?.detail_url ||
   product?.primary_image?.card_url ||
@@ -486,9 +486,7 @@ export async function generateMetadata({
       `/productos/${canonicalSlug}`;
 
     const image =
-      getProductImage(
-        product
-      );
+      absoluteUrl(getProductImage(product));
 
     const isIndexable =
       product.is_active !== false &&
@@ -519,6 +517,9 @@ export async function generateMetadata({
               images: [
                 {
                   url: image,
+                  ...(image.endsWith("/share.jpg")
+                    ? { type: "image/jpeg", width: 600, height: 600 }
+                    : {}),
                   alt:
                     cleanText(
                       product.name
