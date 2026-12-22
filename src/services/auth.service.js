@@ -45,7 +45,7 @@ export const getDefaultDestinationForRole = (role) => {
   const normalizedRole = normalizeRole(role);
 
   if (normalizedRole === "ADMIN") {
-    return "/admin/showroom";
+    return "/admin/analytics";
   }
 
   if (normalizedRole === "VENDEDOR") {
