@@ -89,7 +89,7 @@ export const resolvePostLoginDestination = ({
     redirect || ""
   ).trim();
 
-  if (!isSafeInternalPath(requestedPath)) {
+  if (normalizedRole === "ADMIN" || !isSafeInternalPath(requestedPath)) {
     return getDefaultDestinationForRole(
       normalizedRole
     );
@@ -102,10 +102,6 @@ export const resolvePostLoginDestination = ({
     return getDefaultDestinationForRole(
       normalizedRole
     );
-  }
-
-  if (normalizedRole === "ADMIN") {
-    return requestedPath;
   }
 
   if (normalizedRole === "VENDEDOR") {
