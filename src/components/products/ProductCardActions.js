@@ -18,7 +18,7 @@ const actionClass = "inline-flex h-10 w-full min-w-0 items-center justify-center
 export function whatsappProductUrl(url, imageId) {
   const link = new URL(url);
   if (/^\/productos\/[^/]+\/?$/.test(link.pathname)) {
-    link.searchParams.set("preview", imageId?.toString().slice(0, 8) || "jpg");
+    link.searchParams.set("preview", "2-" + (imageId?.toString().slice(0, 8) || "jpg"));
   }
   return link.href;
 }

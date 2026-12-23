@@ -96,9 +96,9 @@ const proxyProductImage = async (
     if (share) {
       const jpeg = await sharp(Buffer.from(await upstream.arrayBuffer()))
         .rotate()
-        .resize(600, 600, { fit: "cover", position: "centre" })
+        .resize(480, 480, { fit: "cover", position: "centre" })
         .flatten({ background: "white" })
-        .jpeg({ quality: 78 })
+        .jpeg({ quality: 64 })
         .toBuffer();
 
       return new Response(method === "HEAD" ? null : jpeg, {

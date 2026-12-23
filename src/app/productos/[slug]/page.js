@@ -486,7 +486,7 @@ export async function generateMetadata({
       `/productos/${canonicalSlug}`;
 
     const image =
-      absoluteUrl(getProductImage(product));
+      absoluteUrl(getProductImage(product))?.replace(/\/share\.jpg$/, "/share.jpg?v=2");
 
     const isIndexable =
       product.is_active !== false &&
@@ -517,8 +517,8 @@ export async function generateMetadata({
               images: [
                 {
                   url: image,
-                  ...(image.endsWith("/share.jpg")
-                    ? { type: "image/jpeg", width: 600, height: 600 }
+                  ...(image.endsWith("/share.jpg?v=2")
+                    ? { type: "image/jpeg", width: 480, height: 480 }
                     : {}),
                   alt:
                     cleanText(
