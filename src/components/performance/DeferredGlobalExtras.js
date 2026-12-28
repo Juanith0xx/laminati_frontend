@@ -28,10 +28,17 @@ const LazySiteFeedback =
     )
   );
 
+const LazyGoogleAnalytics = lazy(() =>
+  import("@next/third-parties/google").then(({ GoogleAnalytics }) => ({
+    default: GoogleAnalytics,
+  }))
+);
+
 const ANALYTICS_DELAY_MS = 700;
 const EXTRAS_FALLBACK_DELAY_MS = 2200;
 
-export default function DeferredGlobalExtras() {
+export default function DeferredGlobalExtras({ gaId }) {
+  const [googleAnalyticsReady, setGoogleAnalyticsReady] = useState(false);
   const [
     analyticsReady,
     setAnalyticsReady,
@@ -111,8 +118,33 @@ export default function DeferredGlobalExtras() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!gaId) return;
+    let idleId;
+    let timer;
+    const start = () => {
+      if ("requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(() => setGoogleAnalyticsReady(true), { timeout: 2000 });
+      } else {
+        timer = window.setTimeout(() => setGoogleAnalyticsReady(true), 500);
+      }
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+
+    return () => {
+      window.removeEventListener("load", start);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      window.clearTimeout(timer);
+    };
+  }, [gaId]);
+
   return (
     <>
+      {gaId && googleAnalyticsReady && (
+        <Suspense fallback={null}><LazyGoogleAnalytics gaId={gaId} /></Suspense>
+      )}
+
       {analyticsReady ? (
         <Suspense fallback={null}>
           <LazyAnalyticsTracker />

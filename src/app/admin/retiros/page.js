@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
@@ -161,6 +160,37 @@ function getFulfillmentLabel(
   );
 }
 
+function getOrderStage(item) {
+  const pickup = normalizeStatus(item.pickup_data?.pickup?.status);
+  const fulfillment = normalizeStatus(item.pickup_data?.order?.fulfillment_status);
+  if (pickup === "USED" || fulfillment === "DELIVERED") return "DELIVERED";
+  if (pickup === "ACTIVE") return "READY";
+  return "REVIEW";
+}
+
+const pickupDateFormatter = new Intl.DateTimeFormat("es-CL", {
+  dateStyle: "medium",
+  timeZone: "America/Santiago",
+});
+
+const pickupTimeFormatter = new Intl.DateTimeFormat("es-CL", {
+  timeStyle: "short",
+  hourCycle: "h23",
+  timeZone: "America/Santiago",
+});
+
+function PickupTimestamp({ value, fallback = null }) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return fallback;
+
+  return (
+    <time dateTime={date.toISOString()} className="block tabular-nums">
+      <span className="block">{pickupDateFormatter.format(date)}</span>
+      <span className="block font-medium">{pickupTimeFormatter.format(date)} Hrs</span>
+    </time>
+  );
+}
+
 /* =========================================
    PAGE
 ========================================= */
@@ -214,6 +244,9 @@ export default function AdminRetirosPage() {
     setOrders,
   ] =
     useState([]);
+
+  const [stageFilter, setStageFilter] = useState("ALL");
+  const [search, setSearch] = useState("");
 
   const [
     selectedOrderId,
@@ -676,32 +709,24 @@ export default function AdminRetirosPage() {
       ]
     );
 
-  useEffect(
-    () => {
-      loadOrders();
-    },
-    [
-      loadOrders,
-    ]
-  );
+  useEffect(() => {
+    const timer = window.setTimeout(loadOrders, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadOrders]);
 
-  const selectedOrder =
-    useMemo(
-      () =>
-        orders.find(
-          (
-            item
-          ) =>
-            item
-              .order_id ===
-            selectedOrderId
-        ) ||
-        null,
-      [
-        orders,
-        selectedOrderId,
-      ]
-    );
+  const stageCounts = { REVIEW: 0, READY: 0, DELIVERED: 0 };
+  for (const order of orders) stageCounts[getOrderStage(order)] += 1;
+
+  const query = search.trim().toLocaleLowerCase("es-CL");
+  const visibleOrders = orders.filter((order) =>
+    (stageFilter === "ALL" || getOrderStage(order) === stageFilter) &&
+    [order.order_number, order.customer_name, order.email].some((value) =>
+      String(value ?? "").toLocaleLowerCase("es-CL").includes(query)
+    )
+  );
+  const selectedOrder = visibleOrders.find((order) => order.order_id === selectedOrderId)
+    ?? visibleOrders[0]
+    ?? null;
 
   const selectedPickup =
     selectedOrder
@@ -1068,7 +1093,7 @@ export default function AdminRetirosPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-6">
       <div className="space-y-5">
         <section className="overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.05)]">
           <div className="h-[3px] bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
@@ -1192,393 +1217,335 @@ export default function AdminRetirosPage() {
 
         {activeTab ===
         "ORDERS" ? (
-          <section className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
-            <div className="overflow-hidden rounded-[26px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.04)]">
-              <div className="border-b border-neutral-100 px-6 py-5">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                  Pedidos pagados
-                </p>
-
-                <p className="mt-1 text-sm text-neutral-500">
-                  {
-                    orders.length
-                  }{" "}
-                  pedidos disponibles
-                </p>
-              </div>
-
-              {loading ? (
-                <div className="px-6 py-16 text-center text-sm text-neutral-400">
-                  Cargando pedidos...
-                </div>
-              ) : orders.length ===
-                0 ? (
-                <div className="px-6 py-16 text-center text-sm text-neutral-400">
-                  No hay pedidos pagados para mostrar.
-                </div>
-              ) : (
-                <div className="max-h-[680px] overflow-y-auto p-3">
-                  {orders.map(
-                    (
-                      item
-                    ) => {
-                      const pickup =
-                        item
-                          ?.pickup_data
-                          ?.pickup;
-
-                      const order =
-                        item
-                          ?.pickup_data
-                          ?.order;
-
-                      const pickupStyle =
-                        getPickupLabel(
-                          pickup
-                            ?.status
-                        );
-
-                      const selected =
-                        item
-                          .order_id ===
-                        selectedOrderId;
-
-                      return (
-                        <button
-                          key={
-                            item.order_id
-                          }
-                          type="button"
-                          onClick={() =>
-                            setSelectedOrderId(
-                              item.order_id
-                            )
-                          }
-                          className={`mb-2 w-full rounded-[1.4rem] border p-5 text-left transition ${
-                            selected
-                              ? "border-black bg-black text-white"
-                              : "border-neutral-100 bg-white hover:border-neutral-300"
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-4">
-                            <div>
-                              <p className={`text-[10px] font-semibold uppercase tracking-[0.16em] ${
-                                selected
-                                  ? "text-white/45"
-                                  : "text-neutral-400"
-                              }`}>
-                                Pedido
-                              </p>
-
-                              <p className="mt-1 text-lg font-medium">
-                                {
-                                  item.order_number
-                                }
-                              </p>
-                            </div>
-
-                            <span
-                              className={`rounded-full border px-3 py-1 text-[10px] font-semibold ${
-                                selected
-                                  ? "border-white/20 bg-white/10 text-white"
-                                  : pickupStyle.className
-                              }`}
-                            >
-                              {
-                                pickupStyle.label
-                              }
-                            </span>
-                          </div>
-
-                          <div className={`mt-4 flex items-center justify-between border-t pt-4 text-xs ${
-                            selected
-                              ? "border-white/10 text-white/65"
-                              : "border-neutral-100 text-neutral-500"
-                          }`}>
-                            <span>
-                              {getFulfillmentLabel(
-                                order
-                                  ?.fulfillment_status
-                              )}
-                            </span>
-
-                            <span className="font-medium">
-                              {formatPrice(
-                                item
-                                  .order_total
-                              )}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    }
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="rounded-[2rem] border border-black/5 bg-white p-6 shadow-sm sm:p-8">
-              {!selectedOrder ? (
-                <div className="flex min-h-[420px] items-center justify-center text-center">
-                  <p className="text-sm text-neutral-400">
-                    Selecciona un pedido para ver su retiro.
+          <div className="space-y-5">
+            <section aria-label="Filtrar pedidos por estado" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+              {[
+                ["ALL", "Pedidos pagados", orders.length, "border-neutral-200 bg-white text-neutral-800"],
+                ["REVIEW", "Por revisar", stageCounts.REVIEW, "border-amber-200 bg-amber-50 text-amber-900"],
+                ["READY", "Listos para retiro", stageCounts.READY, "border-emerald-200 bg-emerald-50 text-emerald-900"],
+                ["DELIVERED", "Entregados", stageCounts.DELIVERED, "border-violet-200 bg-violet-50 text-violet-900"],
+              ].map(([stage, label, count, color]) => (
+                <button
+                  key={stage}
+                  type="button"
+                  aria-pressed={stageFilter === stage}
+                  onClick={() => setStageFilter(stage)}
+                  className={`rounded-3xl border p-4 text-left shadow-sm transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-5 ${color} ${stageFilter === stage ? "ring-1 ring-current" : ""}`}
+                >
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.14em]">{label}</span>
+                  <span className="mt-1 block text-3xl font-semibold tabular-nums">{count}</span>
+                </button>
+              ))}
+            </section>
+            <section aria-label="Gestión de pedidos" className="grid items-start gap-5 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+              <div className="overflow-hidden rounded-[26px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.04)]">
+                <div className="border-b border-neutral-100 px-6 py-5">
+                  <h2 className="text-base font-semibold text-neutral-950">Bandeja de retiros</h2>
+                  <p role="status" className="mt-1 text-xs text-neutral-600">
+                    {loading ? "Actualizando…" : `${visibleOrders.length} de ${orders.length} pedidos`}
                   </p>
+                  <label className="mt-4 block">
+                    <span className="sr-only">Buscar pedido</span>
+                    <input
+                      type="search"
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                      placeholder="Buscar pedido, cliente o correo"
+                      className="h-11 w-full rounded-xl border border-neutral-200 px-3 text-sm focus:border-black focus:outline-none"
+                    />
+                  </label>
                 </div>
-              ) : (
-                <>
-                  <div className="flex flex-col gap-5 border-b border-neutral-100 pb-6 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                        Compra
-                      </p>
 
-                      <h2 className="mt-2 text-2xl font-medium tracking-[-0.035em] text-neutral-950">
-                        {
-                          selectedOrder
-                            .order_number
-                        }
-                      </h2>
-
-                      <p className="mt-2 text-sm text-neutral-500">
-                        {
-                          selectedOrder
-                            .customer_name ||
-                          "Cliente"
-                        }
-                      </p>
-
-                      <p className="mt-1 text-xs text-neutral-400">
-                        {
-                          selectedOrder
-                            .email ||
-                          ""
-                        }
-                      </p>
-                    </div>
-
-                    <div className="rounded-2xl bg-black px-5 py-4 text-white">
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/50">
-                        Total
-                      </p>
-
-                      <p className="mt-1 text-2xl font-medium">
-                        {formatPrice(
-                          selectedOrder
-                            .order_total
-                        )}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-7 grid gap-7 lg:grid-cols-[1fr_auto]">
-                    <div>
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="rounded-2xl border border-neutral-100 bg-neutral-50 p-5">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-                            Pago
-                          </p>
-
-                          <p className="mt-2 text-lg font-medium text-emerald-700">
-                            {
-                              selectedOrder
-                                .payment_status
-                            }
-                          </p>
-                        </div>
-
-                        <div className="rounded-2xl border border-neutral-100 bg-neutral-50 p-5">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-                            Retiro
-                          </p>
-
-                          <p className="mt-2 text-lg font-medium text-neutral-950">
-                            {getFulfillmentLabel(
-                              selectedFulfillmentStatus
-                            )}
-                          </p>
-                        </div>
-                      </div>
-
-                      {selectedOrder
-                        .pickup_error && (
-                        <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                          {
-                            selectedOrder
-                              .pickup_error
-                          }
-                        </div>
-                      )}
-
-                      {selectedPickup &&
-                        selectedPickupStatus ===
-                          "PENDING" && (
-                          <div className="mt-6 rounded-[1.5rem] border border-amber-200 bg-amber-50 p-5">
-                            <p className="text-sm font-medium text-amber-900">
-                              El QR ya existe, pero el pedido todavía no está habilitado para entrega.
-                            </p>
-
-                            <p className="mt-2 text-xs leading-6 text-amber-700">
-                              {selectedDteAccepted
-                                ? "El DTE ya está aceptado. Cuando el producto esté físicamente preparado, marca el pedido como listo para retiro."
-                                : selectedDteStatus ===
-                                    "ISSUED"
-                                  ? `La factura${selectedTaxDocument?.folio ? ` N°${selectedTaxDocument.folio}` : ""} ya fue emitida y enviada al SII. El retiro se habilitará automáticamente cuando sea aceptada.`
-                                  : selectedTaxDocument
-                                    ? `El documento tributario está en estado ${selectedDteStatus || "pendiente"}. El retiro se habilitará cuando sea aceptado por el SII.`
-                                    : "El pedido está pagado, pero todavía no tiene DTE. Primero debes preparar y emitir el documento tributario."}
-                            </p>
-
-                            {!selectedDteAccepted &&
-                            isAdmin ? (
-                              <Link
-                                href={`/admin/pedidos/${encodeURIComponent(
-                                  selectedOrder
-                                    .order_id
-                                )}`}
-                                className="mt-4 inline-flex h-10 items-center rounded-full border border-amber-300 bg-white px-5 text-xs font-medium text-amber-900"
-                              >
-                                {selectedTaxDocument
-                                  ? "Ver documento tributario"
-                                  : "Ir al pedido y emitir DTE"}
-                              </Link>
-                            ) : null}
-
-                            {canOperatePickup ? (
-                              <button
-                                type="button"
-                                disabled={
-                                  activatingOrderId ===
-                                    selectedOrder
-                                      .order_id ||
-                                  !selectedDteAccepted
-                                }
-                                onClick={() =>
-                                  activatePickup(
-                                    selectedOrder
-                                      .order_id
-                                  )
-                                }
-                                className="mt-4 h-11 rounded-full bg-black px-6 text-xs font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
-                              >
-                                {activatingOrderId ===
-                                selectedOrder
-                                  .order_id
-                                  ? "Activando..."
-                                  : !selectedDteAccepted
-                                    ? "Esperando aceptación SII"
-                                    : "Marcar listo para retiro"}
-                              </button>
-                            ) : null}
-                          </div>
-                        )}
-
-                      {selectedPickupStatus ===
-                        "ACTIVE" && (
-                        <div className="mt-6 rounded-[1.5rem] border border-emerald-200 bg-emerald-50 p-5">
-                          <p className="text-sm font-medium text-emerald-900">
-                            Pedido listo para retiro.
-                          </p>
-
-                          <p className="mt-2 text-xs leading-6 text-emerald-700">
-                            El cliente puede presentar el QR. Abre la pestaña Lector QR para validar la entrega.
-                          </p>
-
+                {loading ? (
+                  <p className="px-6 py-12 text-center text-sm text-neutral-600">Cargando pedidos…</p>
+                ) : visibleOrders.length === 0 ? (
+                  <p className="px-6 py-12 text-center text-sm text-neutral-600">
+                    {orders.length ? "No hay pedidos que coincidan con los filtros." : "No hay pedidos pagados para mostrar."}
+                  </p>
+                ) : (
+                  <ul className="max-h-[620px] divide-y divide-neutral-100 overflow-y-auto">
+                    {visibleOrders.map((item) => {
+                      const stage = getOrderStage(item);
+                      const pickup = getPickupLabel(stage === "DELIVERED" ? "USED" : item.pickup_data?.pickup?.status);
+                      const selected = item.order_id === selectedOrder?.order_id;
+                      return (
+                        <li key={item.order_id}>
                           <button
                             type="button"
-                            onClick={() =>
-                              setActiveTab(
-                                "SCANNER"
-                              )
-                            }
-                            className="mt-4 h-11 rounded-full bg-black px-6 text-xs font-medium text-white transition hover:bg-neutral-800"
+                            aria-pressed={selected}
+                            onClick={() => setSelectedOrderId(item.order_id)}
+                            className={`w-full border-l-4 px-4 py-4 text-left transition sm:px-5 ${selected ? "border-black bg-neutral-100" : "border-transparent hover:bg-neutral-50"}`}
                           >
-                            Abrir lector QR
+                            <span className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="break-all text-sm font-semibold text-neutral-950">{item.order_number}</span>
+                              <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${pickup.className}`}>{pickup.label}</span>
+                            </span>
+                            <span className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-neutral-600">
+                              <span className="min-w-0 break-words">{item.customer_name || "Cliente"}</span>
+                              <span className="font-semibold tabular-nums">{formatPrice(item.order_total)}</span>
+                            </span>
+                            {item.email && <span className="mt-1 block break-all text-xs text-neutral-600">{item.email}</span>}
+                            {stage === "DELIVERED" && item.pickup_data?.pickup?.used_at && (
+                              <span className="mt-2 block text-xs text-neutral-600">
+                                Retirado
+                                <PickupTimestamp value={item.pickup_data.pickup.used_at} />
+                              </span>
+                            )}
                           </button>
-                        </div>
-                      )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
 
-                      {selectedPickupStatus ===
-                        "USED" && (
-                        <div className="mt-6 rounded-[1.5rem] border border-neutral-200 bg-neutral-50 p-5">
-                          <p className="text-sm font-medium text-neutral-800">
-                            Este pedido ya fue entregado.
-                          </p>
-                        </div>
-                      )}
+              <div className="rounded-[2rem] border border-black/5 bg-white p-6 shadow-sm sm:p-8">
+                {!selectedOrder ? (
+                  <div className="flex min-h-36 items-center justify-center text-center">
+                    <p className="text-sm text-neutral-400">
+                      Selecciona un pedido para ver su retiro.
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex flex-col gap-5 border-b border-neutral-100 pb-6 sm:flex-row sm:items-start sm:justify-between">
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
+                          Ficha del pedido
+                        </p>
+
+                        <h2 className="mt-2 text-2xl font-medium tracking-[-0.035em] text-neutral-950">
+                          {
+                            selectedOrder
+                              .order_number
+                          }
+                        </h2>
+
+                        <p className="mt-2 text-sm text-neutral-500">
+                          {
+                            selectedOrder
+                              .customer_name ||
+                            "Cliente"
+                          }
+                        </p>
+
+                        <p className="mt-1 break-all text-xs text-neutral-600">
+                          {
+                            selectedOrder
+                              .email ||
+                            ""
+                          }
+                        </p>
+                      </div>
+
+                      <div className="rounded-2xl border border-neutral-200 bg-neutral-50 px-5 py-4 text-neutral-950">
+                        <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-600">
+                          Total
+                        </p>
+
+                        <p className="mt-1 text-2xl font-medium">
+                          {formatPrice(
+                            selectedOrder
+                              .order_total
+                          )}
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="mx-auto">
-                      {selectedQrValue ? (
-                        <div className="rounded-[1.5rem] border border-neutral-200 bg-white p-5 shadow-sm">
-                          <p className="mb-4 text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-                            QR de la compra
-                          </p>
-
-                          <div className="flex h-[230px] w-[230px] items-center justify-center bg-white">
-                            <QRCodeSVG
-                              value={
-                                selectedQrValue
-                              }
-                              size={
-                                210
-                              }
-                              level="M"
-                              includeMargin={
-                                false
-                              }
-                            />
-                          </div>
-
-                          <p className="mt-4 max-w-[230px] text-center text-xs font-medium text-neutral-700">
-                            {
-                              selectedOrder
-                                .order_number
-                            }
-                          </p>
-
-                          <p className="mt-1 max-w-[230px] text-center text-[10px] text-neutral-400">
-                            {
-                              getPickupLabel(
-                                selectedPickupStatus
-                              ).label
-                            }
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="flex h-[280px] w-[260px] items-center justify-center rounded-[1.5rem] border border-dashed border-neutral-200 bg-neutral-50 p-6 text-center">
-                          <div>
-                            <p className="text-xs leading-6 text-neutral-500">
-                              {isSeller &&
-                              selectedPickupStatus ===
-                                "ACTIVE"
-                                ? "Solicita al cliente su QR y utiliza la pestaña Lector QR para confirmar la entrega."
-                                : "Este pedido todavía no tiene un QR disponible."}
+                    <div className={`mt-5 grid gap-5 ${selectedQrValue ? "2xl:grid-cols-[minmax(0,1fr)_auto]" : ""}`}>
+                      <div>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <div className="rounded-2xl border border-neutral-100 bg-neutral-50 p-5">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+                              Pago
                             </p>
 
-                            {isSeller &&
-                            selectedPickupStatus ===
-                              "ACTIVE" ? (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setActiveTab(
-                                    "SCANNER"
-                                  )
-                                }
-                                className="mt-4 rounded-full bg-black px-5 py-2.5 text-xs font-medium text-white transition hover:bg-neutral-800"
-                              >
-                                Abrir lector QR
-                              </button>
-                            ) : null}
+                            <p className="mt-2 text-lg font-medium text-emerald-700">
+                              {
+                                normalizeStatus(selectedOrder.payment_status) === "PAID"
+                                  ? "Pagado"
+                                  : selectedOrder.payment_status
+                              }
+                            </p>
+                          </div>
+
+                          <div className="rounded-2xl border border-neutral-100 bg-neutral-50 p-5">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+                              Retiro
+                            </p>
+
+                            <p className="mt-2 text-lg font-medium text-neutral-950">
+                              {getFulfillmentLabel(
+                                selectedFulfillmentStatus
+                              )}
+                            </p>
                           </div>
                         </div>
-                      )}
+
+                        {selectedOrder
+                          .pickup_error && (
+                          <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                            {
+                              selectedOrder
+                                .pickup_error
+                            }
+                          </div>
+                        )}
+
+                        {selectedPickup &&
+                          selectedPickupStatus ===
+                            "PENDING" && (
+                            <div className="mt-6 rounded-[1.5rem] border border-amber-200 bg-amber-50 p-5">
+                              <p className="text-sm font-medium text-amber-900">
+                                El QR ya existe, pero el pedido todavía no está habilitado para entrega.
+                              </p>
+
+                              <p className="mt-2 text-xs leading-6 text-amber-700">
+                                {selectedDteAccepted
+                                  ? "El DTE ya está aceptado. Cuando el producto esté físicamente preparado, marca el pedido como listo para retiro."
+                                  : selectedDteStatus ===
+                                      "ISSUED"
+                                    ? `La factura${selectedTaxDocument?.folio ? ` N°${selectedTaxDocument.folio}` : ""} ya fue emitida y enviada al SII. El retiro se habilitará automáticamente cuando sea aceptada.`
+                                    : selectedTaxDocument
+                                      ? `El documento tributario está en estado ${selectedDteStatus || "pendiente"}. El retiro se habilitará cuando sea aceptado por el SII.`
+                                      : "El pedido está pagado, pero todavía no tiene DTE. Primero debes preparar y emitir el documento tributario."}
+                              </p>
+
+                              {!selectedDteAccepted &&
+                              isAdmin ? (
+                                <Link
+                                  href={`/admin/pedidos/${encodeURIComponent(
+                                    selectedOrder
+                                      .order_id
+                                  )}`}
+                                  className="mt-4 inline-flex h-10 items-center rounded-full border border-amber-300 bg-white px-5 text-xs font-medium text-amber-900"
+                                >
+                                  {selectedTaxDocument
+                                    ? "Ver documento tributario"
+                                    : "Ir al pedido y emitir DTE"}
+                                </Link>
+                              ) : null}
+
+                              {canOperatePickup ? (
+                                <button
+                                  type="button"
+                                  disabled={
+                                    activatingOrderId ===
+                                      selectedOrder
+                                        .order_id ||
+                                    !selectedDteAccepted
+                                  }
+                                  onClick={() =>
+                                    activatePickup(
+                                      selectedOrder
+                                        .order_id
+                                    )
+                                  }
+                                  className="mt-4 h-11 rounded-full bg-black px-6 text-xs font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                  {activatingOrderId ===
+                                  selectedOrder
+                                    .order_id
+                                    ? "Activando..."
+                                    : !selectedDteAccepted
+                                      ? "Esperando aceptación SII"
+                                      : "Marcar listo para retiro"}
+                                </button>
+                              ) : null}
+                            </div>
+                          )}
+
+                        {selectedPickupStatus ===
+                          "ACTIVE" && (
+                          <div className="mt-6 rounded-[1.5rem] border border-emerald-200 bg-emerald-50 p-5">
+                            <p className="text-sm font-medium text-emerald-900">
+                              Pedido listo para retiro.
+                            </p>
+
+                            <p className="mt-2 text-xs leading-6 text-emerald-700">
+                              El cliente puede presentar el QR. Abre la pestaña Lector QR para validar la entrega.
+                            </p>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveTab(
+                                  "SCANNER"
+                                )
+                              }
+                              className="mt-4 h-11 rounded-full bg-black px-6 text-xs font-medium text-white transition hover:bg-neutral-800"
+                            >
+                              Abrir lector QR
+                            </button>
+                          </div>
+                        )}
+
+                        {getOrderStage(selectedOrder) === "DELIVERED" && (
+                          <div className="mt-6 rounded-[1.5rem] border border-neutral-200 bg-neutral-50 p-5">
+                            <p className="text-sm font-medium text-neutral-800">
+                              Este pedido ya fue entregado.
+                            </p>
+                            <div className="mt-2 text-sm text-neutral-700">
+                              <PickupTimestamp
+                                value={selectedPickup?.used_at}
+                                fallback="Fecha y hora de retiro sin registro."
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="min-w-0">
+                        {selectedQrValue ? (
+                          <div className="rounded-[1.5rem] border border-neutral-200 bg-white p-5 shadow-sm">
+                            <p className="mb-4 text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+                              QR de la compra
+                            </p>
+
+                            <div className="mx-auto flex aspect-square w-full max-w-[230px] items-center justify-center bg-white [&>svg]:h-auto [&>svg]:max-w-full">
+                              <QRCodeSVG
+                                value={
+                                  selectedQrValue
+                                }
+                                size={
+                                  210
+                                }
+                                level="M"
+                                includeMargin={
+                                  false
+                                }
+                              />
+                            </div>
+
+                            <p className="mt-4 text-center text-xs font-medium text-neutral-700">
+                              {
+                                selectedOrder
+                                  .order_number
+                              }
+                            </p>
+
+                            <p className="mt-1 text-center text-[10px] text-neutral-400">
+                              {
+                                getPickupLabel(
+                                  selectedPickupStatus
+                                ).label
+                              }
+                            </p>
+                          </div>
+                        ) : getOrderStage(selectedOrder) !== "DELIVERED" ? (
+                          <p className="rounded-2xl border border-dashed border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-600">
+                            {isSeller && selectedPickupStatus === "ACTIVE"
+                              ? "Solicita al cliente su QR para confirmar la entrega."
+                              : "QR de retiro no disponible."}
+                          </p>
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </section>
+                  </>
+                )}
+              </div>
+            </section>
+          </div>
         ) : (
           <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
             <div className="overflow-hidden rounded-[2rem] border border-black/5 bg-black p-5 shadow-sm sm:p-7">

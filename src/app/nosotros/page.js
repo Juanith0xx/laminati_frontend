@@ -259,7 +259,7 @@ function MaterialComposition() {
 
 export default function NosotrosPage() {
   return (
-    <main className="bg-[#f5f3ef] text-[#161616]">
+    <main className="about-page bg-[#f5f3ef] text-[#161616]">
 
       {/* =====================================
           HERO
@@ -361,7 +361,7 @@ export default function NosotrosPage() {
               <Link
                 href="/productos"
                 className="
-                  inline-flex
+                  inline-flex w-full sm:w-auto
                   h-12
 
                   items-center
@@ -376,12 +376,11 @@ export default function NosotrosPage() {
                   text-sm
                   font-medium
 
-                  text-white
+                  !text-white
 
                   transition
 
-                  hover:
-                  bg-black/80
+                  hover:bg-black/80
                 "
               >
                 Explorar productos
@@ -390,7 +389,7 @@ export default function NosotrosPage() {
               <Link
                 href="/contacto"
                 className="
-                  inline-flex
+                  inline-flex w-full sm:w-auto
                   h-12
 
                   items-center
@@ -412,8 +411,7 @@ export default function NosotrosPage() {
 
                   transition
 
-                  hover:
-                  bg-white
+                  hover:bg-white
                 "
               >
                 Contactarnos
@@ -529,7 +527,7 @@ export default function NosotrosPage() {
           border-y
           border-black/[0.07]
 
-          bg-white/55
+          about-brands bg-white/55
 
           py-16
           sm:py-20
@@ -722,7 +720,7 @@ export default function NosotrosPage() {
 
                 rounded-[2rem]
 
-                bg-[#ded7cb]
+                about-panel bg-[#ded7cb]
 
                 p-8
 
@@ -742,7 +740,7 @@ export default function NosotrosPage() {
 
                   rounded-[2rem]
 
-                  bg-[linear-gradient(145deg,#8e7359,#d1b998)]
+                  about-decoration bg-[linear-gradient(145deg,#8e7359,#d1b998)]
 
                   shadow-[0_20px_50px_rgba(0,0,0,0.16)]
 
@@ -1111,7 +1109,7 @@ export default function NosotrosPage() {
 
               rounded-[2.25rem]
 
-              bg-[#ded8cc]
+              about-panel bg-[#ded8cc]
 
               px-6
               py-14
@@ -1136,7 +1134,7 @@ export default function NosotrosPage() {
 
                 rounded-[2rem]
 
-                bg-[linear-gradient(145deg,#b69d7c,#765d46)]
+                about-decoration bg-[linear-gradient(145deg,#b69d7c,#765d46)]
 
                 opacity-70
 
@@ -1199,7 +1197,7 @@ export default function NosotrosPage() {
                 <Link
                   href="/contacto"
                   className="
-                    inline-flex
+                    inline-flex w-full sm:w-auto
                     h-12
 
                     items-center
@@ -1214,12 +1212,11 @@ export default function NosotrosPage() {
                     text-sm
                     font-medium
 
-                    text-white
+                    !text-white
 
                     transition
 
-                    hover:
-                    bg-black/80
+                    hover:bg-black/80
                   "
                 >
                   Contactar a Laminati
@@ -1228,7 +1225,7 @@ export default function NosotrosPage() {
                 <Link
                   href="/colecciones"
                   className="
-                    inline-flex
+                    inline-flex w-full sm:w-auto
                     h-12
 
                     items-center
@@ -1250,8 +1247,7 @@ export default function NosotrosPage() {
 
                     transition
 
-                    hover:
-                    bg-white
+                    hover:bg-white
                   "
                 >
                   Ver colecciones

@@ -1,5 +1,4 @@
 import { Poppins } from "next/font/google";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import DeferredGlobalExtras from "@/components/performance/DeferredGlobalExtras";
@@ -224,13 +223,7 @@ export default function RootLayout({ children }) {
           - WhatsApp y Feedback esperan a que el navegador quede libre.
           Esto evita competir con el LCP del Home.
         */}
-        <DeferredGlobalExtras />
-
-        {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ? (
-          <GoogleAnalytics
-            gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
-          />
-        ) : null}
+        <DeferredGlobalExtras gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
       </body>
     </html>
   );

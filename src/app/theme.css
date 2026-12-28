@@ -80,6 +80,21 @@
     :is(.bg-blue-50,.bg-blue-100,.bg-sky-50,.bg-indigo-50) { background-color: #1b3049; }
     :is(.text-blue-700,.text-blue-800,.text-blue-600,.text-sky-700,.text-indigo-700) { color: #93c5fd; }
 
+    .about-page {
+      .about-brands { background-color: var(--color-surface); }
+      .about-panel { background-color: #292630; }
+      .about-decoration { opacity: 0.16; }
+      :is(.text-black\/35,.text-black\/40,.text-black\/45,.text-white\/30,.text-white\/35) {
+        color: #c4b5fd;
+      }
+      :is(.text-black\/55,.text-black\/56,.text-black\/58,.text-black\/60,.text-white\/58) {
+        color: #d1d3d4;
+      }
+      .text-white\/45 { color: var(--color-text-soft); }
+      .bg-white\/45 { background-color: var(--color-surface-soft); }
+      a.bg-black:hover { background-color: var(--color-primary-hover); }
+    }
+
     .location-label { color: #c4b5fd; }
     .location-accent {
       background-image: linear-gradient(to right, var(--color-primary), #c4b5fd, var(--color-primary-hover));

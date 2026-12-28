@@ -6,7 +6,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useCartStore } from "@/store/cartStore";
 import { AUTH_CHANGED_EVENT, getStoredUser, } from "@/services/auth.service";
 import { apiRequest, } from "@/services/api";
@@ -134,8 +134,12 @@ const getUserInitials = (user) => {
 const desktopMenuOptionClass =
     "group relative flex h-11 w-full min-w-0 items-center overflow-hidden rounded-xl px-3 text-left text-sm! font-medium!";
 
+// The server can render a different path when the storefront is rewritten.
+const subscribeToHydration = () => () => {};
+
 export default function Navbar() {
     const pathname = usePathname();
+    const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
     const isAdminArea = pathname?.startsWith("/admin");
     const showStorefrontPresale = !isAdminArea && !pathname?.startsWith("/gerencia");
     const [hasPresale, setHasPresale] = useState(false);
@@ -248,6 +252,7 @@ export default function Navbar() {
         ? "Carrito con 1 producto"
         : `Carrito con ${totalProducts} productos`;
     const isActive = (href) => {
+        if (!hydrated || !pathname) return false;
         if (href === "/") {
             return pathname === "/";
         }
@@ -594,7 +599,7 @@ export default function Navbar() {
           {/* LOGO */}
 
           <Link href="/" aria-label="Ir al inicio" onMouseEnter={() => setProductsOpen(false)} className="flex shrink-0 items-center">
-            <Image src="/images/logo-laminati-world.png" alt="Laminati World" width={600} height={180} sizes="(max-width: 639px) 125px, (max-width: 767px) 140px, (max-width: 1023px) 155px, (max-width: 1279px) 175px, 190px" loading="eager" className="h-auto w-[125px] object-contain sm:w-[140px] md:w-[155px] lg:w-[175px] xl:w-[190px]"/>
+            <Image src="/images/logo-laminati-world.png" alt="Laminati World" width={883} height={282} sizes="(max-width: 639px) 125px, (max-width: 767px) 140px, (max-width: 1023px) 155px, (max-width: 1279px) 175px, 190px" loading="eager" className="h-auto w-[125px] object-contain sm:w-[140px] md:w-[155px] lg:w-[175px] xl:w-[190px]"/>
           </Link>
 
           {/* =====================================
@@ -1180,8 +1185,8 @@ export default function Navbar() {
               <Image
                 src="/images/logo-laminati-world.png"
                 alt="Laminati World"
-                width={600}
-                height={180}
+                width={883}
+                height={282}
                 sizes="125px"
                 className="h-auto w-[125px]"
               />
@@ -1512,8 +1517,8 @@ export default function Navbar() {
                   <Image
                     src="/images/logo-laminati-world.png"
                     alt="Laminati World"
-                    width={600}
-                    height={180}
+                    width={883}
+                    height={282}
                     sizes="160px"
                     className="h-auto w-[155px] object-contain"
                   />

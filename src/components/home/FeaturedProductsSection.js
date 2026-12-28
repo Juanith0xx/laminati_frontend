@@ -80,7 +80,7 @@ export default async function FeaturedProductsSection() {
           <Link
             href="/productos"
             prefetch={false}
-            className="group inline-flex w-fit items-center gap-3 border-b border-black/20 pb-1 text-sm font-medium text-neutral-900 transition hover:border-black"
+            className="group inline-flex min-h-11 w-fit items-center gap-3 border-b border-black/20 pb-1 text-sm font-medium text-neutral-900 transition hover:border-black"
           >
             Ver catálogo completo
 
