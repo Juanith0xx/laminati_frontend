@@ -1,9 +1,9 @@
 import { Poppins } from "next/font/google";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import DeferredGlobalExtras from "@/components/performance/DeferredGlobalExtras";
 import "./globals.css";
+import "./theme.css";
 
 const SITE_URL = "https://laminati.cl";
 const PRODUCT_STORAGE_ORIGIN =
@@ -136,8 +136,15 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" className={poppins.variable}>
+    <html lang="es" suppressHydrationWarning className={poppins.variable}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            if (localStorage.getItem("laminati-theme") === "dark") {
+              document.documentElement.dataset.theme = "dark";
+            }
+          } catch {}
+        ` }} />
         {/* iOS / iPadOS: icono explícito para "Agregar a inicio".
             El query ?v=2 fuerza a Safari a solicitar una versión nueva. */}
         <link

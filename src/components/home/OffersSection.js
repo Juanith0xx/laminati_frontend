@@ -577,7 +577,7 @@ export default async function OffersSection({
         containIntrinsicSize:
           "820px",
       }}
-      className="bg-[#f7faf8] py-14 sm:py-16 lg:py-20"
+      className="offers-section bg-[#f7faf8] py-14 sm:py-16 lg:py-20"
     >
       <div className="site-container">
         <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between lg:mb-10">

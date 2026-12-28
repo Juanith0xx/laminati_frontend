@@ -1,0 +1,122 @@
+.theme-sun { display: none; }
+.theme-toggle:focus-visible { outline: 2px solid #10b981; outline-offset: 3px; }
+
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --color-bg: #101112;
+    --color-surface: #1a1b1d;
+    --color-surface-soft: #242629;
+    --color-border: #35383b;
+    --color-text: #f5f5f3;
+    --color-text-soft: #b7babc;
+    --color-primary: #7c3aed;
+    --color-primary-hover: #6d28d9;
+    --color-success: #6ee7b7;
+    --color-error: #fca5a5;
+    --color-emerald-50: #12372d;
+    --color-amber-50: #3a301d;
+    --color-red-50: #422329;
+    --color-violet-50: #322540;
+    --color-sky-50: #1b3049;
+    --color-blue-50: #1b3049;
+    --color-rose-50: #422329;
+    background-color: var(--color-bg);
+
+    /* Las utilidades importantes de Tailwind tienen prioridad de capa inversa. */
+    @layer base {
+      :is(.\!text-black,.text-black\!,.\!text-neutral-950,.text-neutral-950\!,.\!text-neutral-900,.text-neutral-900\!,.\!text-neutral-800,.\!text-neutral-700,.\!text-neutral-600) {
+        color: var(--color-text) !important;
+      }
+      .hover\:\!text-black:hover { color: white !important; }
+    }
+
+    .theme-moon { display: none; }
+    :is(.theme-toggle,button,a):focus-visible { outline-color: #c4b5fd; }
+    .theme-sun { display: block; color: #c4b5fd; }
+
+    /* Ajustar las superficies sin invertir las fotos ni las muestras. */
+    :is(.bg-white, .bg-white\!, .\!bg-white, .bg-stone-50) { background-color: var(--color-surface); }
+    :is(.bg-neutral-50, .bg-neutral-100, [class~="bg-neutral-50/50"], [class*="bg-[#f" i]:not([class*="bg-[#fe" i])) {
+      background-color: var(--color-surface-soft);
+    }
+    :is(main, .min-h-screen, #site-content > div):is(.bg-white,[class*="bg-[#f"], .bg-neutral-50) {
+      background-color: var(--color-bg) !important;
+    }
+    :is(.bg-neutral-200,.bg-neutral-300,.bg-black\/5) { background-color: #383b40; }
+    :is([class~="bg-white/95"], [class~="bg-white/90"], [class~="bg-white/80"], [class~="bg-white/85"], [class~="bg-white/70"], [class~="bg-white/60"], [class~="bg-white/50"], [class~="bg-white/40"]) {
+      background-color: rgb(26 27 29 / 94%);
+    }
+    header.sticky { background: rgb(20 21 22 / 96%); }
+    :is(.border-neutral-100,.border-neutral-200,.border-neutral-300,.border-black,[class*="border-black/"],[class*="border-[#e"],[class*="border-[#d"]) { border-color: var(--color-border); }
+    :is(.divide-neutral-100,.divide-neutral-200,.divide-black\/5) > * { border-color: var(--color-border); }
+    :is(.text-black,.text-neutral-950,.text-neutral-900,.text-neutral-800,.text-slate-900,.home-section-title,[class*="text-[#1"]) { color: var(--color-text); }
+    :is(.text-neutral-700,.text-neutral-600,.text-neutral-500,.text-neutral-400,.text-slate-600) { color: var(--color-text-soft); }
+    :is(.text-neutral-700,.text-neutral-600) { color: #d1d3d4; }
+    :is(input,textarea,select) { caret-color: #6ee7b7; }
+    :is(input,textarea)::placeholder { color: #a1a5aa; }
+    option { background: var(--color-surface); color: var(--color-text); }
+
+    /* Estados interactivos y etiquetas de estado. */
+    :is(button,a,[role="button"]):is(.bg-black,.bg-neutral-950,.bg-neutral-900) { background-color: var(--color-primary); color: white; }
+    :is(.hover\:bg-neutral-50,.hover\:bg-neutral-100,.hover\:bg-white,.hover\:bg-neutral-200):hover { background-color: #32363a !important; }
+    :is(.hover\:bg-black,.hover\:bg-neutral-800,.hover\:bg-neutral-900):hover { background-color: var(--color-primary-hover) !important; color: white; }
+    :is(.hover\:text-black,.hover\:text-neutral-950):hover, .group:hover .group-hover\:text-black { color: #fff; }
+    .via-white { --tw-gradient-via: var(--color-surface); }
+    .to-white { --tw-gradient-to: var(--color-surface); }
+    :is(.bg-neutral-50\/70,.bg-neutral-50\/80,.bg-slate-50,.bg-slate-100) { background-color: var(--color-surface-soft); }
+    :is(.bg-emerald-50,.bg-emerald-100,.bg-green-50,.bg-green-100,[class~="bg-[#eef6df]"]) { background-color: #13372d; }
+    :is(.text-green-700,.text-green-800,.text-emerald-600,.text-emerald-700,.text-emerald-800,.text-emerald-900,[class~="text-[#679300]"],[class~="text-[#4f7600]"]) { color: #6ee7b7; }
+    :is(.bg-red-50,.bg-rose-50,.bg-red-100,.bg-rose-100) { background-color: #422329; }
+    :is(.text-red-600,.text-red-700,.text-red-800,.text-rose-700) { color: #fda4af; }
+    :is(.bg-amber-50,.bg-orange-50,.bg-yellow-50,.bg-amber-100) { background-color: #3a301d; }
+    :is(.text-amber-700,.text-amber-800,.text-orange-700,.text-yellow-800) { color: #fcd581; }
+    :is(.bg-violet-50,.bg-violet-100) { background-color: #322540; }
+    :is(.text-violet-600,.text-violet-700,.text-violet-800,.text-violet-900) { color: #d8b4fe; }
+    :is(.text-amber-900,.text-amber-950) { color: #fde68a; }
+    .text-emerald-950 { color: #a7f3d0; }
+    :is(.bg-blue-50,.bg-blue-100,.bg-sky-50,.bg-indigo-50) { background-color: #1b3049; }
+    :is(.text-blue-700,.text-blue-800,.text-blue-600,.text-sky-700,.text-indigo-700) { color: #93c5fd; }
+
+    .offers-section, .project-only {
+      --color-emerald-50: #30204d;
+      --color-emerald-200: #9063e6;
+      --color-emerald-300: #c4b5fd;
+      --color-emerald-700: var(--color-primary);
+      --color-emerald-800: var(--color-primary-hover);
+      --color-emerald-900: #ad8aff;
+      --offer-glow: rgb(124 58 237 / 18%);
+
+      :is(.text-emerald-700,.text-emerald-800) { color: #c4b5fd; }
+      .hover\:text-emerald-950:hover, .group:hover .group-hover\:text-emerald-800 { color: #ddd6fe; }
+      .hover\:bg-emerald-700:hover { background-color: var(--color-primary); }
+    }
+
+    .project-only {
+      --color-emerald-100: #62439a;
+      .bg-emerald-50 { background-color: var(--color-emerald-50); }
+      .text-emerald-900\/80 { color: #ddd6fe; }
+      .bg-emerald-900 {
+        background-color: var(--color-primary);
+        box-shadow: 0 10px 28px var(--offer-glow);
+      }
+      .bg-emerald-900:hover { background-color: var(--color-primary-hover); }
+    }
+
+    /* La máscara aclara únicamente las letras del logotipo. */
+    :is(a,div):has(> img[alt="Laminati World"]) { position: relative; }
+    :is(a,div):has(> img[alt="Laminati World"])::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      height: 100%;
+      aspect-ratio: 883 / 282;
+      pointer-events: none;
+      background: white;
+      mask: url("/images/logo-laminati-world.png") center / contain no-repeat;
+      clip-path: inset(0 23% 0 0);
+    }
+  }
+}
+@media print { .theme-toggle { display: none; } }

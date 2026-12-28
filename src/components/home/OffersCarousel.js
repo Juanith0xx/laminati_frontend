@@ -278,7 +278,7 @@ export function OfferCard({
           duration-300
           group-hover:-translate-y-1
           group-hover:ring-emerald-300
-          group-hover:shadow-[0_18px_45px_rgba(16,185,129,0.10)]
+          group-hover:shadow-[0_18px_45px_var(--offer-glow,rgba(16,185,129,0.10))]
         "
       >
         {imageUrl ? (

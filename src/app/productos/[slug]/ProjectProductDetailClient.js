@@ -668,7 +668,7 @@ export default function ProjectProductDetailClient({
   }, [isZoomOpen]);
 
   return (
-    <main className="bg-white">
+    <main className="project-only bg-white">
       <div className="mx-auto max-w-[1680px] px-5 pb-20 pt-8 sm:px-8 lg:px-10 lg:pb-28 lg:pt-10">
 
         <nav className="flex flex-wrap items-center gap-2 text-xs text-neutral-400">

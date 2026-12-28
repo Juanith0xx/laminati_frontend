@@ -491,7 +491,7 @@ function ProductCatalogCard({
                 "Producto Laminati";
 
               return (
-                <article className="min-w-0">
+                <article className={isProjectOnly ? "min-w-0 project-only" : "min-w-0"}>
                 <Link
                   href={`/productos/${product.slug}`}
                   className="group block min-w-0"

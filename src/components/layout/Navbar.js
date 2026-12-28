@@ -1,4 +1,5 @@
 "use client";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -601,7 +602,7 @@ export default function Navbar() {
             NAVEGACIÓN DESKTOP
         ===================================== */}
 
-          <nav className="hidden items-center gap-7 lg:flex xl:gap-9">
+          <nav className="hidden items-center gap-4 lg:flex xl:gap-8">
 
             {navItems.map((item) => {
             const active = isActive(item.href);
@@ -635,6 +636,8 @@ export default function Navbar() {
           {/* ACCIONES */}
 
           <div className="flex items-center gap-2" onMouseEnter={() => setProductsOpen(false)}>
+
+            <ThemeToggle />
 
             {/* BUSCAR */}
 
@@ -1621,7 +1624,7 @@ export default function Navbar() {
 
       {!isStaffSession && !isAdminArea && (
         <header className="sticky top-0 z-50 border-b border-black/5 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden">
-          <div className="site-container flex min-h-14 items-center justify-between gap-4">
+          <div className="site-container flex min-h-14 items-center justify-between gap-1">
             <Link href="/" onClick={closeMobileNavigation}>
               <Image
                 src="/images/logo-laminati-world.png"
@@ -1633,6 +1636,7 @@ export default function Navbar() {
               />
             </Link>
 
+            <ThemeToggle />
             <button
               type="button"
               onClick={toggleSearch}
@@ -1657,6 +1661,7 @@ export default function Navbar() {
       ===================================== */}
       {isStaffSession && !isAdminArea && (
         <div className="fixed right-3 top-[calc(10px+env(safe-area-inset-top))] z-[94] flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
           <button
             type="button"
             onClick={() => {

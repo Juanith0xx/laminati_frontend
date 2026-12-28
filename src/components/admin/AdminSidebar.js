@@ -1,4 +1,5 @@
 "use client";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 
 import {
   useEffect,
@@ -1453,6 +1454,7 @@ export default function AdminSidebar() {
           Buscar · Notificaciones · Menú.
       ========================================= */}
       <div className="fixed right-3 top-[calc(10px+env(safe-area-inset-top))] z-[94] flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
         <button
           type="button"
           onClick={() => {

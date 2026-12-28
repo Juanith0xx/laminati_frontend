@@ -25,7 +25,7 @@ export default async function OffersPage() {
     });
 
   return (
-    <main className="bg-white">
+    <main className="offers-section bg-white">
       <section className="border-b border-emerald-900/[0.08] bg-[#f7faf8]">
         <div className="site-container py-12 sm:py-16 lg:py-20">
           <nav className="flex items-center gap-2 text-xs text-neutral-400">
