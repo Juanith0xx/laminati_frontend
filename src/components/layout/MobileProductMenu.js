@@ -1,26 +1,11 @@
 import { useState } from "react";
 import Link from "next/link";
 
-const hplBrands = [
-  {
-    name: "Abet Laminati",
-    slug: "abet-laminati",
-    applications: [
-      ["stratificato", "Cubiertas / Stratificato"],
-      ["meg", "Fachadas ventiladas / MEG"],
-      ["labgrade", "Cubiertas de laboratorio / Labgrade"],
-    ],
-  },
-  {
-    name: "Karikal",
-    slug: "karikal",
-    applications: [["banos", "Paneles fenólicos / Baños"]],
-  },
-];
+import { adhesivesHref, hplBrands } from "./productNavigation";
 
 const categories = [
   ["Laminados", "Marcas y colecciones", "M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5"],
-  ["HPL", "Cubiertas, fachadas y baños", "M3 21V5l12-3v19M15 9h6v12H3M7 8h1m3-1h1M7 13h1m3-1h1M7 18h1m3-1h1"],
+  ["HPL", "Marcas y aplicaciones", "M3 21V5l12-3v19M15 9h6v12H3M7 8h1m3-1h1M7 13h1m3-1h1M7 18h1m3-1h1"],
   ["Adhesivos", "Kisafix", "M12 2C9 7 5 10 5 15a7 7 0 0 0 14 0c0-5-4-8-7-13ZM9 15q0 3 3 3"],
 ];
 
@@ -39,7 +24,6 @@ export default function MobileProductMenu({ brands, loading, error, onNavigate, 
     : {
         Laminados: ["category=laminados", "Ver todos los laminados"],
         HPL: ["category=hpl", "Ver todos los HPL"],
-        Adhesivos: ["category=adhesivos", "Ver todos los adhesivos"],
       }[category] || ["", "Ver todos los productos"];
 
   const row = "flex min-h-12 w-full items-center justify-between gap-3 border-b border-black/10 py-3 text-left text-sm font-medium text-neutral-900";
@@ -61,8 +45,13 @@ export default function MobileProductMenu({ brands, loading, error, onNavigate, 
       </div>
       <h2 aria-live="polite" className="mb-4 text-2xl font-semibold tracking-tight">{title}</h2>
       <div key={title} className="min-h-0 overflow-y-auto overscroll-contain">
-        {!category && categories.map(([name, description, path]) => (
-          <button key={name} type="button" onClick={() => setCategory(name)}
+        {!category && categories.map(([name, description, path]) => {
+          const direct = name === "Adhesivos";
+          const Item = direct ? Link : "button";
+          return (
+          <Item key={name} {...(direct
+            ? { href: adhesivesHref, onClick: onNavigate }
+            : { type: "button", onClick: () => setCategory(name) })}
             className="mb-2 flex w-full items-center gap-3 rounded-2xl bg-neutral-50 p-3 text-left">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={path}/></svg>
@@ -72,8 +61,9 @@ export default function MobileProductMenu({ brands, loading, error, onNavigate, 
               <span className="block text-xs text-neutral-600">{description}</span>
             </span>
             {arrow}
-          </button>
-        ))}
+          </Item>
+          );
+        })}
         {category === "Laminados" && !brand && (
           loading || error || !brands.length
             ? <p role="status" className="py-4 text-sm">{loading ? "Cargando marcas…" : error || "No hay marcas disponibles."}</p>
@@ -84,13 +74,20 @@ export default function MobileProductMenu({ brands, loading, error, onNavigate, 
             ))
         )}
         {brand?.collections?.map(item => link(`collection=${encodeURIComponent(item.slug)}`, item.name))}
-        {category === "HPL" && hplBrands.map(item => (
-          <div key={item.slug}>
+        {category === "HPL" && Object.values(hplBrands).map(item => (
+          <div key={item.name}>
             <h3 className="mt-3 text-xs font-semibold text-violet-700">{item.name}</h3>
-            {item.applications.map(([slug, label]) => link(`category=hpl&brand=${item.slug}&application=${slug}`, label))}
+            {item.applications.map(({ href, label, detail }) => (
+              <Link key={href} href={href} onClick={onNavigate} className={row}>
+                <span>
+                  {label}
+                  <span className="mt-1 block text-xs font-normal text-neutral-600">{detail}</span>
+                </span>
+                {arrow}
+              </Link>
+            ))}
           </div>
         ))}
-        {category === "Adhesivos" && link("brand=kisafix", "Kisafix")}
       </div>
       <Link href={all[0] ? `/productos?${all[0]}` : "/productos"} onClick={onNavigate}
         className="mt-4 flex min-h-12 shrink-0 items-center justify-center rounded-2xl bg-black text-sm font-semibold !text-white">

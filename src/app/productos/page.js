@@ -1046,18 +1046,14 @@ export default async function ProductsPage({
       "No fue posible cargar los productos.";
   }
 
-  /*
-   * Vista responsive de /productos:
-   * móvil/tablet muestra exclusivamente Laminados/HPL.
-   *
-   * Para que cada colección pueda mostrar TODOS sus productos
-   * en un carrusel horizontal, cargamos todas las páginas de
-   * la categoría "laminados" (máximo 100 por request).
-   *
-   * Desktop mantiene el catálogo original sin cambios.
-   */
+  // Los carruseles móviles solo corresponden al catálogo general y a Laminados.
+  // HPL, adhesivos y búsquedas usan los resultados de la consulta original.
   const useResponsiveLaminateCatalog =
-    !routeConfig;
+    !routeConfig &&
+    !query.search &&
+    !application &&
+    (!query.category || query.category === "laminados") &&
+    String(query.brand).toLowerCase() !== "kisafix";
 
   let responsiveLaminateProducts = [];
   let responsiveLaminateError = "";

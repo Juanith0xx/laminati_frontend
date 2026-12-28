@@ -1,4 +1,5 @@
 "use client";
+import { adhesivesHref, hplBrands } from "./productNavigation";
 import MobileProductMenu from "./MobileProductMenu";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import Image from "next/image";
@@ -1048,13 +1049,10 @@ export default function Navbar() {
 
                             <div className="min-w-0">
 
-                              <>
-
-                                {activeHplBrand ===
-                    "abet" && (<div key="hpl-abet">
+                              <div key={activeHplBrand}>
                                     <div>
                                       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-600">
-                                        Abet Laminati
+                                        {hplBrands[activeHplBrand].name}
                                       </p>
 
                                       <h4 className="mt-2 text-xl font-medium tracking-[-0.025em] text-neutral-950">
@@ -1064,23 +1062,7 @@ export default function Navbar() {
 
                                     <div className="mt-4 grid gap-x-5 gap-y-1 xl:grid-cols-2">
 
-                                      {[
-                        {
-                            label: "Decorativos para Interior",
-                            detail: "Stratificato",
-                            href: "/productos?category=hpl&brand=abet-laminati&application=stratificato",
-                        },
-                        {
-                            label: "Fachadas Ventiladas",
-                            detail: "MEG",
-                            href: "/productos?category=hpl&brand=abet-laminati&application=meg",
-                        },
-                        {
-                            label: "Cubiertas de Laboratorio",
-                            detail: "Labgrade",
-                            href: "/productos?category=hpl&brand=abet-laminati&application=labgrade",
-                        },
-                    ].map((item) => (<Link key={item.href} href={item.href} onClick={() => setProductsOpen(false)} className="group relative flex min-h-14 items-center overflow-hidden rounded-xl px-4 py-3">
+                                      {hplBrands[activeHplBrand].applications.map((item) => (<Link key={item.href} href={item.href} onClick={() => setProductsOpen(false)} className="group relative flex min-h-14 items-center overflow-hidden rounded-xl px-4 py-3">
                                             <span className="absolute inset-0 origin-left scale-x-0 bg-black transition-transform duration-700 ease-out group-hover:scale-x-100" aria-hidden="true"/>
 
                                             <span className="relative z-10 min-w-0">
@@ -1099,46 +1081,7 @@ export default function Navbar() {
                                           </Link>))}
 
                                     </div>
-
-                                  </div>)}
-
-                                {activeHplBrand ===
-                    "karikal" && (<div key="hpl-karikal">
-                                    <div>
-                                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-600">
-                                        Karikal
-                                      </p>
-
-                                      <h4 className="mt-2 text-xl font-medium tracking-[-0.025em] text-neutral-950">
-                                        Aplicaciones HPL
-                                      </h4>
-                                    </div>
-
-                                    <div className="mt-4 grid gap-x-5 gap-y-1 xl:grid-cols-2">
-
-                                      <Link href="/productos?category=hpl&brand=karikal&application=banos" onClick={() => setProductsOpen(false)} className="group relative flex min-h-14 items-center overflow-hidden rounded-xl px-4 py-3">
-                                        <span className="absolute inset-0 origin-left scale-x-0 bg-black transition-transform duration-700 ease-out group-hover:scale-x-100" aria-hidden="true"/>
-
-                                        <span className="relative z-10 min-w-0">
-                                          <span className="block text-sm font-medium text-neutral-700 transition-colors duration-300 group-hover:text-white">
-                                            Paneles Fenólicos
-                                          </span>
-
-                                          <span className="mt-1 block text-xs text-neutral-600 transition-colors duration-300 group-hover:text-white/70">
-                                            Baños
-                                          </span>
-                                        </span>
-
-                                        <span className="relative z-10 ml-auto text-neutral-300 transition-all duration-300 group-hover:translate-x-1 group-hover:text-white">
-                                          →
-                                        </span>
-                                      </Link>
-
-                                    </div>
-
-                                  </div>)}
-
-                              </>
+                              </div>
 
                             </div>
 
@@ -1160,7 +1103,7 @@ export default function Navbar() {
                               </h3>
                             </div>
 
-                            <Link href="/productos?category=adhesivos" onClick={() => setProductsOpen(false)} className="shrink-0 text-xs font-medium text-neutral-600 transition hover:text-black">
+                            <Link href={adhesivesHref} onClick={() => setProductsOpen(false)} className="shrink-0 text-xs font-medium text-neutral-600 transition hover:text-black">
                               Ver todos los adhesivos
                             </Link>
 
@@ -1168,7 +1111,7 @@ export default function Navbar() {
 
                           <div className="mt-6 grid gap-x-8 gap-y-1 sm:grid-cols-2">
 
-                            <Link href="/productos?brand=kisafix" onClick={() => setProductsOpen(false)} className="group relative overflow-hidden rounded-xl px-4 py-4">
+                            <Link href={adhesivesHref} onClick={() => setProductsOpen(false)} className="group relative overflow-hidden rounded-xl px-4 py-4">
                               <span className="absolute inset-0 origin-left bg-neutral-50 transition-transform duration-500 ease-out group-hover:scale-x-100"/>
 
                               <span className="relative z-10 flex items-center justify-between gap-4">
