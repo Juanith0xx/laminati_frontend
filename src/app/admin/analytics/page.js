@@ -1574,6 +1574,7 @@ function LocationList({
 const clickDateTime = new Intl.DateTimeFormat("es-CL", {
   dateStyle: "short",
   timeStyle: "short",
+  hourCycle: "h23",
   timeZone: "America/Santiago",
 });
 
