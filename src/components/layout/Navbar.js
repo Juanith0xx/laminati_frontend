@@ -1,4 +1,5 @@
 "use client";
+import MobileProductMenu from "./MobileProductMenu";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import Image from "next/image";
 import dynamic from "next/dynamic";
@@ -211,7 +212,7 @@ export default function Navbar() {
     ========================================= */
     const [productsOpen, setProductsOpen,] = useState(false);
     const [mobileProductsOpen, setMobileProductsOpen,] = useState(false);
-    const [mobileProductGroup, setMobileProductGroup,] = useState("laminados");
+
     const [activeProductGroup, setActiveProductGroup,] = useState("laminados");
     const [activeHplBrand, setActiveHplBrand,] = useState("abet");
     const [catalogBrands, setCatalogBrands,] = useState([]);
@@ -350,7 +351,7 @@ export default function Navbar() {
         setProductsOpen(false);
         setAccountMenuOpen(false);
         setMobileProductsOpen(false);
-        setMobileProductGroup("laminados");
+
         setActiveProductGroup("laminados");
     }, [pathname]);
     /* =========================================
@@ -500,6 +501,7 @@ export default function Navbar() {
         setAccountMenuOpen(false);
     };
     const toggleMenu = () => {
+        setMobileProductsOpen(false);
         setMenuOpen((current) => !current);
         setSearchOpen(false);
         setProductsOpen(false);
@@ -515,7 +517,7 @@ export default function Navbar() {
     const closeMobileNavigation = () => {
         setMenuOpen(false);
         setMobileProductsOpen(false);
-        setMobileProductGroup("laminados");
+
         setSearchOpen(false);
         setProductsOpen(false);
         setAccountMenuOpen(false);
@@ -576,11 +578,7 @@ export default function Navbar() {
     const toggleMobileProducts = () => {
         setMobileProductsOpen((current) => !current);
     };
-    const toggleMobileProductGroup = (group) => {
-        setMobileProductGroup((current) => current === group
-            ? null
-            : group);
-    };
+
     return (<>
 
       <header className="sticky top-0 z-50 hidden border-b border-black/5 bg-white/95 backdrop-blur-xl lg:block" onMouseLeave={() => {
@@ -1228,397 +1226,7 @@ export default function Navbar() {
 
         </>
 
-        {/* =====================================*
 
-*            MENÚ MÓVIL / TABLET*
-
-*        ===================================== */}
-
-        <>
-
-          {menuOpen && (<div className="overflow-hidden border-t border-black/5 bg-white lg:hidden">
-
-              <div className="site-container py-5">
-
-                <nav className="flex flex-col">
-
-                  {navItems.map((item) => {
-                const active = isActive(item.href);
-                if (item.label ===
-                    "Productos") {
-                    return (<div key={item.href} className="border-b border-black/5">
-                            <button type="button" onClick={toggleMobileProducts} aria-expanded={mobileProductsOpen} className={`flex w-full items-center justify-between py-4 text-left text-base font-medium ${active
-                            ? "text-black"
-                            : "text-neutral-600"}`}>
-                              <span>
-                                Productos
-                              </span>
-
-                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className={`transition-transform duration-200 ${mobileProductsOpen
-                            ? "rotate-180"
-                            : ""}`}>
-                                <path d="m7 9 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                              </svg>
-                            </button>
-
-                            <>
-                              {mobileProductsOpen && (<div className="overflow-hidden">
-                                  <div className="pb-5">
-
-                                    {/* =====================================
-                                LAMINADOS
-                                Colecciones dinámicas del catálogo
-                            ===================================== */}
-
-                                    <div className="border-b border-black/10">
-                                      <button type="button" onClick={() => toggleMobileProductGroup("laminados")} aria-expanded={mobileProductGroup ===
-                                "laminados"} className="flex min-h-14 w-full items-center justify-between py-3 text-left">
-                                        <span>
-                                          <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-600">
-                                            Productos
-                                          </span>
-
-                                          <span className="mt-1 block text-base font-semibold text-neutral-950">
-                                            Laminados
-                                          </span>
-                                        </span>
-
-                                        <span className={`flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-neutral-700 transition-transform duration-200 ${mobileProductGroup ===
-                                "laminados"
-                                ? "rotate-180"
-                                : ""}`}>
-                                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                            <path d="m7 9 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                                          </svg>
-                                        </span>
-                                      </button>
-
-                                      <>
-                                        {mobileProductGroup ===
-                                "laminados" && (<div className="overflow-hidden">
-                                            <div className="pb-5 pt-1">
-
-                                              <Link href="/productos?category=laminados" onClick={closeMobileNavigation} className="flex min-h-11 items-center justify-between rounded-xl bg-neutral-950 px-4 text-sm font-semibold !text-white" style={{
-                                    color: "#ffffff",
-                                }}>
-                                                <span className="!text-white">
-                                                  Ver todos los laminados
-                                                </span>
-
-                                                <span className="!text-white">
-                                                  →
-                                                </span>
-                                              </Link>
-
-                                              <div className="mt-5">
-
-                                                <p className="px-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-600">
-                                                  Colecciones
-                                                </p>
-
-                                                {catalogLoading ? (<div className="mt-3 rounded-xl bg-neutral-50 px-4 py-4 text-sm text-neutral-600">
-                                                    Cargando colecciones...
-                                                  </div>) : catalogError ? (<div className="mt-3 rounded-xl bg-red-50 px-4 py-4 text-xs leading-5 text-red-600">
-                                                    {catalogError}
-                                                  </div>) : laminateBrands.length ===
-                                    0 ? (<div className="mt-3 rounded-xl bg-neutral-50 px-4 py-4 text-sm text-neutral-600">
-                                                    No hay colecciones visibles.
-                                                  </div>) : (<div className="mt-3 space-y-5">
-
-                                                    {laminateBrands.map((brand) => (<div key={brand.id}>
-                                                          <div className="flex items-center justify-between gap-4 px-1">
-                                                            <p className="text-xs font-semibold text-neutral-950">
-                                                              {brand.name}
-                                                            </p>
-
-                                                            <Link href={`/productos?brand=${encodeURIComponent(brand.slug)}`} onClick={closeMobileNavigation} className="text-[10px] font-medium !text-neutral-600">
-                                                              Ver marca
-                                                            </Link>
-                                                          </div>
-
-                                                          {Array.isArray(brand.collections) &&
-                                            brand.collections
-                                                .length >
-                                                0 ? (<div className={`mt-2 rounded-2xl border border-black/[0.07] bg-neutral-50/80 ${normalizeCatalogName(brand?.name).includes("abet")
-                                                ? "max-h-[260px] overflow-x-hidden overflow-y-auto overscroll-contain sm:max-h-none sm:overflow-hidden"
-                                                : "overflow-hidden"}`} style={normalizeCatalogName(brand?.name).includes("abet")
-                                                ? {
-                                                    WebkitOverflowScrolling: "touch",
-                                                }
-                                                : undefined}>
-
-                                                              {brand.collections.map((collection, index) => (<Link key={collection.id} href={`/productos?collection=${encodeURIComponent(collection.slug)}`} onClick={closeMobileNavigation} className={`group flex min-h-12 items-center justify-between gap-3 px-4 py-3 text-sm font-medium !text-neutral-700 transition hover:bg-white hover:!text-black ${index !==
-                                                    brand
-                                                        .collections
-                                                        .length -
-                                                        1
-                                                    ? "border-b border-black/[0.06]"
-                                                    : ""}`}>
-                                                                    <span className="min-w-0 truncate">
-                                                                      {collection.name}
-                                                                    </span>
-
-                                                                    <span className="shrink-0 text-neutral-300 transition-transform group-hover:translate-x-1 group-hover:text-black">
-                                                                      →
-                                                                    </span>
-                                                                  </Link>))}
-
-                                                            </div>) : (<p className="mt-2 rounded-xl bg-neutral-50 px-4 py-3 text-xs text-neutral-600">
-                                                              Sin colecciones visibles.
-                                                            </p>)}
-
-                                                        </div>))}
-
-                                                  </div>)}
-
-                                              </div>
-
-                                            </div>
-                                          </div>)}
-                                      </>
-                                    </div>
-
-                                    {/* =====================================
-                                HPL
-                            ===================================== */}
-
-                                    <div className="border-b border-black/10">
-                                      <button type="button" onClick={() => toggleMobileProductGroup("hpl")} aria-expanded={mobileProductGroup ===
-                                "hpl"} className="flex min-h-14 w-full items-center justify-between py-3 text-left">
-                                        <span>
-                                          <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-600">
-                                            Soluciones
-                                          </span>
-
-                                          <span className="mt-1 block text-base font-semibold text-neutral-950">
-                                            HPL
-                                          </span>
-                                        </span>
-
-                                        <span className={`flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-neutral-700 transition-transform duration-200 ${mobileProductGroup ===
-                                "hpl"
-                                ? "rotate-180"
-                                : ""}`}>
-                                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                            <path d="m7 9 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                                          </svg>
-                                        </span>
-                                      </button>
-
-                                      <>
-                                        {mobileProductGroup ===
-                                "hpl" && (<div className="overflow-hidden">
-                                            <div className="space-y-5 pb-5 pt-1">
-
-                                              <div>
-                                                <p className="px-1 text-xs font-semibold text-neutral-950">
-                                                  Abet Laminati
-                                                </p>
-
-                                                <div className="mt-2 overflow-hidden rounded-2xl border border-black/[0.07] bg-neutral-50/80">
-                                                  {[
-                                    {
-                                        label: "Cubiertas / Stratificato",
-                                        href: "/productos?category=hpl&brand=abet-laminati&application=stratificato",
-                                    },
-                                    {
-                                        label: "Fachadas Ventiladas / MEG",
-                                        href: "/productos?category=hpl&brand=abet-laminati&application=meg",
-                                    },
-                                    {
-                                        label: "Cubiertas de Laboratorio / Labgrade",
-                                        href: "/productos?category=hpl&brand=abet-laminati&application=labgrade",
-                                    },
-                                ].map((link, index, links) => (<Link key={link.href} href={link.href} onClick={closeMobileNavigation} className={`group flex min-h-12 items-center justify-between gap-3 px-4 py-3 text-sm font-medium !text-neutral-700 transition hover:bg-white hover:!text-black ${index !==
-                                        links.length -
-                                            1
-                                        ? "border-b border-black/[0.06]"
-                                        : ""}`}>
-                                                        <span>
-                                                          {link.label}
-                                                        </span>
-
-                                                        <span className="shrink-0 text-neutral-300 transition-transform group-hover:translate-x-1 group-hover:text-black">
-                                                          →
-                                                        </span>
-                                                      </Link>))}
-                                                </div>
-                                              </div>
-
-                                              <div>
-                                                <p className="px-1 text-xs font-semibold text-neutral-950">
-                                                  Karikal
-                                                </p>
-
-                                                <div className="mt-2 overflow-hidden rounded-2xl border border-black/[0.07] bg-neutral-50/80">
-                                                  <Link href="/productos?category=hpl&brand=karikal&application=banos" onClick={closeMobileNavigation} className="group flex min-h-12 items-center justify-between gap-3 px-4 py-3 text-sm font-medium !text-neutral-700 transition hover:bg-white hover:!text-black">
-                                                    <span>
-                                                      Paneles Fenólicos / Baños
-                                                    </span>
-
-                                                    <span className="shrink-0 text-neutral-300 transition-transform group-hover:translate-x-1 group-hover:text-black">
-                                                      →
-                                                    </span>
-                                                  </Link>
-                                                </div>
-                                              </div>
-
-                                              <Link href="/productos?category=hpl" onClick={closeMobileNavigation} className="flex min-h-11 items-center justify-between px-1 text-xs font-semibold !text-neutral-600">
-                                                Ver todos los HPL
-                                                <span>
-                                                  →
-                                                </span>
-                                              </Link>
-
-                                            </div>
-                                          </div>)}
-                                      </>
-                                    </div>
-
-                                    {/* =====================================
-                                ADHESIVOS
-                            ===================================== */}
-
-                                    <div className="border-b border-black/10">
-                                      <button type="button" onClick={() => toggleMobileProductGroup("adhesivos")} aria-expanded={mobileProductGroup ===
-                                "adhesivos"} className="flex min-h-14 w-full items-center justify-between py-3 text-left">
-                                        <span>
-                                          <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-600">
-                                            Complementos
-                                          </span>
-
-                                          <span className="mt-1 block text-base font-semibold text-neutral-950">
-                                            Adhesivos
-                                          </span>
-                                        </span>
-
-                                        <span className={`flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-neutral-700 transition-transform duration-200 ${mobileProductGroup ===
-                                "adhesivos"
-                                ? "rotate-180"
-                                : ""}`}>
-                                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                            <path d="m7 9 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                                          </svg>
-                                        </span>
-                                      </button>
-
-                                      <>
-                                        {mobileProductGroup ===
-                                "adhesivos" && (<div className="overflow-hidden">
-                                            <div className="space-y-2 pb-5 pt-1">
-
-                                              <Link href="/productos?brand=kisafix" onClick={closeMobileNavigation} className="group flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-black/[0.07] bg-neutral-50/80 px-4 py-3 text-sm font-medium !text-neutral-700 transition hover:bg-white hover:!text-black">
-                                                <span>
-                                                  Kisafix
-                                                </span>
-
-                                                <span className="text-neutral-300 transition-transform group-hover:translate-x-1 group-hover:text-black">
-                                                  →
-                                                </span>
-                                              </Link>
-
-                                              <Link href="/productos?category=adhesivos" onClick={closeMobileNavigation} className="flex min-h-11 items-center justify-between px-1 text-xs font-semibold !text-neutral-600">
-                                                Ver todos los adhesivos
-                                                <span>
-                                                  →
-                                                </span>
-                                              </Link>
-
-                                            </div>
-                                          </div>)}
-                                      </>
-                                    </div>
-
-                                    <Link href="/productos" onClick={closeMobileNavigation} className="mt-5 flex min-h-12 items-center justify-center rounded-full bg-black px-4 text-sm font-semibold !text-white" style={{
-                                color: "#ffffff",
-                            }}>
-                                      <span className="!text-white">
-                                        Ver todos los productos
-                                      </span>
-                                    </Link>
-
-                                  </div>
-                                </div>)}
-                            </>
-                          </div>);
-                }
-                return (<Link key={item.href} href={item.href} onClick={closeMobileNavigation} className={`flex items-center justify-between border-b border-black/5 py-4 text-base font-medium ${active
-                        ? "!text-black"
-                        : "!text-neutral-600"}`}>
-                          <span>
-                            {item.label}
-                          </span>
-
-                          <span className="text-neutral-600">
-                            →
-                          </span>
-                        </Link>);
-            })}
-
-                </nav>
-
-                <div className="mt-6 grid grid-cols-2 gap-3">
-
-                  {sessionUser ? (<Link href={accountHref} aria-label={accountAriaLabel} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-4 transition hover:bg-neutral-50">
-                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-semibold uppercase leading-none tracking-[0.06em] ${sessionRole === "VENDEDOR"
-                    ? "bg-black text-white"
-                    : "border border-black/10 bg-white"}`} style={sessionRole === "VENDEDOR"
-                    ? undefined
-                    : { color: "#171717" }}>
-                        {userAvatarUrl ? (<img src={userAvatarUrl} alt={userDisplayName || "Foto de perfil"} className="h-full w-full object-cover"/>) : (userInitials)}
-                      </span>
-
-                      {sessionRole === "VENDEDOR" ? (<span className="min-w-0 truncate text-sm font-medium text-neutral-800">
-                          {userDisplayName || "Vendedor"}
-                        </span>) : null}
-                    </Link>) : (<Link href="/login" className="flex min-h-12 items-center justify-center rounded-xl border border-black/10 px-4 text-sm font-medium !text-neutral-950">
-                      Ingresar
-                    </Link>)}
-
-                  <Link href="/carrito" aria-label={cartAriaLabel} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-black px-4 text-sm font-medium !text-white">
-
-                    <svg className="!text-white" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-
-                      <path d="M4 6H6L8 16H18L20 9H7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
-
-                      <circle cx="9" cy="20" r="1" fill="currentColor"/>
-
-                      <circle cx="17" cy="20" r="1" fill="currentColor"/>
-
-                    </svg>
-
-                    <span className="!text-white">
-
-                      Carrito
-
-                    </span>
-
-                    {totalProducts >
-                0 && (<span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-black">
-
-                        {totalProducts}
-
-                      </span>)}
-
-                  </Link>
-
-                </div>
-
-                {!sessionUser && (<Link href="/registro" className="mt-3 flex min-h-12 items-center justify-between rounded-xl border border-[#8b6d52]/20 bg-[#f7f2ec] px-4 text-sm font-medium !text-neutral-800 transition hover:bg-[#f1e9e0]">
-                    <span>
-                      Crear una cuenta
-                    </span>
-
-                    <span className="text-[#8b6d52]">
-                      →
-                    </span>
-                  </Link>)}
-
-              </div>
-
-            </div>)}
-
-        </>
 
       </header>
 
@@ -1767,9 +1375,16 @@ export default function Navbar() {
             <span className="text-[9px] font-medium leading-none min-[360px]:text-[10px]">Inicio</span>
           </Link>
 
-          <Link
-            href="/productos"
-            onClick={closeMobileNavigation}
+          <button
+            type="button"
+            aria-expanded={menuOpen && mobileProductsOpen}
+            aria-controls={menuOpen && mobileProductsOpen ? "mobile-products" : undefined}
+            onClick={() => {
+              if (menuOpen && mobileProductsOpen) return closeMobileNavigation();
+              setSearchOpen(false);
+              setMenuOpen(true);
+              setMobileProductsOpen(true);
+            }}
             aria-label="Productos"
             className={`flex h-13 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] transition [&_svg]:size-8 [&_svg]:rounded-xl [&_svg]:p-1 ${
               !searchOpen && !menuOpen && isActive("/productos")
@@ -1782,7 +1397,7 @@ export default function Navbar() {
               <path d="m4 12 8 4.5 8-4.5M4 16.5l8 4.5 8-4.5" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
             </svg>
             <span className="text-[9px] font-medium leading-none min-[360px]:text-[10px]">Productos</span>
-          </Link>
+          </button>
 
           {WHATSAPP_NUMBER ? (
             <a
@@ -1839,6 +1454,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => {
+              setMobileProductsOpen(false);
               setMenuOpen((current) => !current);
               setSearchOpen(false);
               setProductsOpen(false);
@@ -1926,7 +1542,7 @@ export default function Navbar() {
           <button
             type="button"
             aria-label="Cerrar menú"
-            onClick={() => setMenuOpen(false)}
+            onClick={closeMobileNavigation}
             className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
           />
 
@@ -1935,6 +1551,11 @@ export default function Navbar() {
             aria-label="Menú principal"
             className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[30px] bg-white pb-[calc(98px+env(safe-area-inset-bottom))] shadow-[0_-24px_70px_rgba(0,0,0,0.22)] motion-safe:animate-[mobile-menu-enter_320ms_cubic-bezier(0.22,1,0.36,1)_both]"
           >
+            {mobileProductsOpen ? (
+              <MobileProductMenu brands={laminateBrands} loading={catalogLoading}
+                error={catalogError} onNavigate={closeMobileNavigation}
+                onBack={() => setMobileProductsOpen(false)} />
+            ) : (<>
             <div className="sticky top-0 z-10 border-b border-black/[0.06] bg-white/95 px-5 pb-4 pt-3 backdrop-blur-xl">
               <div className="mx-auto h-1.5 w-12 rounded-full bg-neutral-300" />
 
@@ -1957,7 +1578,7 @@ export default function Navbar() {
 
                 <button
                   type="button"
-                  onClick={() => setMenuOpen(false)}
+                  onClick={closeMobileNavigation}
                   aria-label="Cerrar menú"
                   className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-2xl font-light text-neutral-700"
                 >
@@ -1970,12 +1591,18 @@ export default function Navbar() {
               {navItems.map((item) => {
                 const active = isActive(item.href);
 
+                const isProducts = item.label === "Productos";
+                const Item = isProducts ? "button" : Link;
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={closeMobileNavigation}
-                    className={`group flex min-h-[58px] items-center justify-between border-b border-black/[0.07] px-1 text-[15px] font-medium transition ${
+                  <div key={item.href}>
+                    <Item
+                    {...(isProducts ? {
+                      type: "button",
+                      onClick: toggleMobileProducts,
+                      "aria-expanded": mobileProductsOpen,
+                      "aria-controls": mobileProductsOpen ? "mobile-products" : undefined,
+                    } : { href: item.href, onClick: closeMobileNavigation })}
+                    className={`group flex w-full min-h-[58px] items-center justify-between border-b border-black/[0.07] px-1 text-[15px] font-medium transition ${
                       active
                         ? "!text-black"
                         : "!text-neutral-700"
@@ -2016,10 +1643,11 @@ export default function Navbar() {
                       <span>{item.label}</span>
                     </span>
 
-                    <span className="text-xl text-neutral-300 transition-transform group-hover:translate-x-0.5 group-hover:text-black">
+                    <span aria-hidden="true" className={`text-xl text-neutral-500 transition-transform ${isProducts && mobileProductsOpen ? "rotate-90" : "group-hover:translate-x-0.5"}`}>
                       ›
                     </span>
-                  </Link>
+                    </Item>
+                  </div>
                 );
               })}
 
@@ -2095,6 +1723,7 @@ export default function Navbar() {
                 </>
               )}
             </div>
+            </>)}
           </section>
         </div>
       )}

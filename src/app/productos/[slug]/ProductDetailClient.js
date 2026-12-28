@@ -3902,7 +3902,7 @@ Number.isFinite(
 quantityPromotionMin
 ) && (
 
-<div className="mt-4 flex w-full items-center gap-4 rounded-[1.25rem] border border-emerald-200 bg-emerald-50/80 px-5 py-4 text-emerald-800 shadow-[0_10px_30px_rgba(16,185,129,0.08)] sm:px-6 sm:py-5">
+<div data-offer className="mt-4 flex w-full items-center gap-4 rounded-[1.25rem] border border-emerald-200 bg-emerald-50/80 px-5 py-4 text-emerald-800 shadow-[0_10px_30px_rgba(16,185,129,0.08)] sm:px-6 sm:py-5">
 
 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/80 text-emerald-600 shadow-sm sm:h-14 sm:w-14">
 
@@ -4023,6 +4023,7 @@ return (
 
 <div
 key={promotion.id}
+data-offer
 className={`rounded-2xl border px-4 py-3 transition ${
 isApplied
 ? "border-emerald-200 bg-emerald-50/70"

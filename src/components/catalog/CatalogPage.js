@@ -491,7 +491,10 @@ function ProductCatalogCard({
                 "Producto Laminati";
 
               return (
-                <article className={isProjectOnly ? "min-w-0 project-only" : "min-w-0"}>
+                <article
+                  className={isProjectOnly ? "min-w-0 project-only" : "min-w-0"}
+                  data-offer={offerDisplay.hasOffer || undefined}
+                >
                 <Link
                   href={`/productos/${product.slug}`}
                   className="group block min-w-0"
@@ -1391,7 +1394,7 @@ export default async function CatalogPage({
 
                 <nav
                   aria-label="Paginación del catálogo"
-                  className="flex flex-wrap items-center justify-center gap-2"
+                  className="catalog-pagination flex flex-wrap items-center justify-center gap-2"
                 >
 
                   {pagination

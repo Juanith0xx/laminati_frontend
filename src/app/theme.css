@@ -78,8 +78,9 @@
     :is(.bg-blue-50,.bg-blue-100,.bg-sky-50,.bg-indigo-50) { background-color: #1b3049; }
     :is(.text-blue-700,.text-blue-800,.text-blue-600,.text-sky-700,.text-indigo-700) { color: #93c5fd; }
 
-    .offers-section, .project-only {
+    .catalog-pagination, .offers-section, .project-only, [data-offer] {
       --color-emerald-50: #30204d;
+      --color-emerald-600: var(--color-primary);
       --color-emerald-200: #9063e6;
       --color-emerald-300: #c4b5fd;
       --color-emerald-700: var(--color-primary);
@@ -87,10 +88,17 @@
       --color-emerald-900: #ad8aff;
       --offer-glow: rgb(124 58 237 / 18%);
 
-      :is(.text-emerald-700,.text-emerald-800) { color: #c4b5fd; }
+      &.text-emerald-800, :is(.text-emerald-600,.text-emerald-700,.text-emerald-800) { color: #c4b5fd; }
       .hover\:text-emerald-950:hover, .group:hover .group-hover\:text-emerald-800 { color: #ddd6fe; }
       .hover\:bg-emerald-700:hover { background-color: var(--color-primary); }
     }
+
+    .catalog-pagination {
+      [aria-current="page"] { color: white; }
+      a:not([aria-current]):hover { color: #ddd6fe; background-color: #30204d; }
+    }
+
+    [data-offer] .bg-emerald-100 { background-color: #472e71; }
 
     .project-only {
       --color-emerald-100: #62439a;
