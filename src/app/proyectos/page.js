@@ -32,7 +32,7 @@ export const metadata = {
 
 export default function ProyectosPage() {
   return (
-    <main className="bg-white text-[#151515]">
+    <main className="projects-page bg-white text-[#151515]">
       <ProjectsGallery />
     </main>
   );

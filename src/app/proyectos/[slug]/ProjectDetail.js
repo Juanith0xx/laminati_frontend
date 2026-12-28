@@ -682,7 +682,7 @@ export default function ProjectDetail({
 
   return (
     <main
-      className="bg-white text-[#151515]"
+      className="projects-page bg-white text-[#151515]"
     >
       <section
         className="border-b border-black/[0.07]"

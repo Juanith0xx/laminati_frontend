@@ -247,7 +247,7 @@ function ProjectCard({
         group
         overflow-hidden
         rounded-[1.4rem]
-        bg-[#ebe7df]
+        project-card
         transition-transform
         duration-500
         ease-out
@@ -336,6 +336,7 @@ function ProjectCard({
 
         <div
           className="
+            project-card-caption
             flex
             items-center
             justify-between
@@ -362,15 +363,16 @@ function ProjectCard({
             <p
               className="
                 mt-1
-                text-[9px]
-                font-semibold
+                break-words
+                text-[11px]
+                font-medium
                 uppercase
-                tracking-[0.23em]
-                text-black/40
+                tracking-[0.12em]
+                text-neutral-600
               "
             >
               {[
-                project.location,
+                project.location?.replace(/^(.{5,}?)\1(?=\s+[–—-]|$)/i, "$1"),
                 project.project_year,
               ]
                 .filter(
@@ -571,7 +573,7 @@ function FeaturedProject({
                 justify-center
                 gap-3
                 rounded-full
-                bg-[#181818]
+                project-contact bg-[#181818]
                 pl-6
                 pr-2.5
                 text-sm
@@ -846,6 +848,7 @@ export default function ProjectsGallery() {
                         category
                       }
                       type="button"
+                      aria-pressed={isActive}
                       onClick={() =>
                         setActiveCategory(
                           category
@@ -1058,7 +1061,7 @@ export default function ProjectsGallery() {
                 justify-center
                 gap-3
                 rounded-full
-                bg-[#181818]
+                project-contact bg-[#181818]
                 pl-6
                 pr-2.5
                 text-sm

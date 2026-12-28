@@ -1,6 +1,8 @@
 .theme-sun { display: none; }
 .theme-toggle:focus-visible { outline: 2px solid #10b981; outline-offset: 3px; }
 
+.project-card { background-color: #ebe7df; }
+
 @media screen {
   html[data-theme="dark"] {
     color-scheme: dark;
@@ -77,6 +79,33 @@
     .text-emerald-950 { color: #a7f3d0; }
     :is(.bg-blue-50,.bg-blue-100,.bg-sky-50,.bg-indigo-50) { background-color: #1b3049; }
     :is(.text-blue-700,.text-blue-800,.text-blue-600,.text-sky-700,.text-indigo-700) { color: #93c5fd; }
+
+    .project-card, .project-card-caption {
+      background-color: var(--color-surface-soft);
+      color: var(--color-text);
+    }
+    .project-card-caption > span {
+      color: #ddd6fe;
+      border-color: #69558f;
+      background-color: #362b48;
+    }
+    .project-card:is(:hover,:focus-within) .project-card-caption > span {
+      background-color: var(--color-primary);
+      border-color: transparent;
+      color: white;
+    }
+
+    .projects-page {
+      @layer base { .\!text-black\/50 { color: var(--color-text-soft) !important; } }
+      color: var(--color-text);
+      :is(.text-black\/35,.text-black\/40,.text-black\/45) { color: var(--color-text-soft); }
+      :is(.text-black\/55,.text-black\/60) { color: #d1d3d4; }
+      .h-px:is(.bg-black\/35,.bg-black\/25) { background-color: #86828f; }
+      :is(.bg-white\/35,button[aria-pressed="false"]) { background-color: var(--color-surface-soft); }
+      button[aria-pressed="false"]:hover { background-color: #35313f; color: white; }
+      :is(.project-contact,button[aria-pressed="true"]) { background-color: var(--color-primary); }
+      .project-contact:hover { background-color: var(--color-primary-hover); }
+    }
 
     .catalog-pagination, .offers-section, .project-only, [data-offer] {
       --color-emerald-50: #30204d;
