@@ -230,11 +230,11 @@ export default function LocationSection() {
     <section aria-labelledby="nuestra-ubicacion" style={{ contentVisibility: "auto", containIntrinsicSize: "900px" }} className="bg-[#f7f6f3] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
       <div className="mx-auto max-w-[1440px]">
         <div className="overflow-hidden rounded-[32px] border border-black/[0.06] bg-white shadow-[0_16px_60px_rgba(0,0,0,.06)]">
-          <div className="h-1 bg-gradient-to-r from-[#d8ad66] via-[#ead2a4] to-[#9f7e47]" />
+          <div className="location-accent h-1 bg-gradient-to-r from-[#d8ad66] via-[#ead2a4] to-[#9f7e47]" />
 
           <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
             <div className="px-6 py-9 sm:px-9 sm:py-12 lg:px-12 lg:py-14">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#76562e]">
+              <p className="location-label text-[10px] font-semibold uppercase tracking-[0.34em] text-[#76562e]">
                 Visítanos
               </p>
 
