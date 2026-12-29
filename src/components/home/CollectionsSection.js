@@ -388,7 +388,7 @@ export default async function CollectionsSection() {
   }
 
   return (
-    <section aria-labelledby="colecciones-laminati" style={{ contentVisibility: "auto", containIntrinsicSize: "900px" }} className="bg-white py-16 text-neutral-950 sm:py-20 lg:py-24">
+    <section aria-labelledby="colecciones-laminati" className="lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_900px] bg-white py-16 text-neutral-950 sm:py-20 lg:py-24">
 
       <div className="site-container">
 

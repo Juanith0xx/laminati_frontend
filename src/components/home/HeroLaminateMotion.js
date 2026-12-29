@@ -134,7 +134,8 @@ export default function HeroLaminateMotion({
                       fill
                       sizes={panelSizes[index]}
                       unoptimized={!source.startsWith("/") && !source.startsWith("https://contained-rack-ctv164ff-h.t3.storageapi.dev/products/")}
-                      loading={index === 0 ? "eager" : "lazy"}
+                      preload={index === 0}
+                      loading={index === 0 ? undefined : "lazy"}
                       fetchPriority={index === 0 ? "high" : "low"}
                       decoding="async"
                       className="absolute inset-0 h-full w-full object-cover"
