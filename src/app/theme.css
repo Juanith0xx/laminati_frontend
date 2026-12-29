@@ -80,6 +80,18 @@
     :is(.bg-blue-50,.bg-blue-100,.bg-sky-50,.bg-indigo-50) { background-color: #1b3049; }
     :is(.text-blue-700,.text-blue-800,.text-blue-600,.text-sky-700,.text-indigo-700) { color: #93c5fd; }
 
+    .admin-contacts {
+      --color-neutral-50: var(--color-surface-soft);
+      --color-blue-900: #bfdbfe;
+      --color-blue-200: #41648b;
+      --color-emerald-200: #306758;
+      --color-violet-200: #65518a;
+
+      tbody tr:is(:hover, :focus-within) { background-color: #302b40; }
+      dialog { color: var(--color-text); }
+      :is(input, textarea, select):focus { border-color: #a78bfa; }
+    }
+
     .about-page {
       .about-brands { background-color: var(--color-surface); }
       .about-panel { background-color: #292630; }

@@ -800,7 +800,7 @@ export default function AdminContactsPage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1500px] space-y-5 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-6">
+    <main className="admin-contacts mx-auto w-full max-w-[1500px] space-y-5 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-6">
       <section className="overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-[0_1px_2px_rgba(0,0,0,.05)]">
         <div className="h-[3px] bg-gradient-to-r from-red-400 via-pink-400 to-violet-600" />
         <div className="flex flex-col gap-5 px-6 py-6 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
