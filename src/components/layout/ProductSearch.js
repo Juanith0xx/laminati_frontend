@@ -972,11 +972,11 @@ export default function ProductSearch({
                               )}
 
                               {product.in_stock ? (
-                                <span className="text-xs text-green-700">
+                                <span data-stock-state="available" className="text-xs text-green-700">
                                   Disponible
                                 </span>
                               ) : (
-                                <span className="text-xs text-neutral-400">
+                                <span data-stock-state="empty" className="text-xs text-neutral-400">
                                   Sin stock
                                 </span>
                               )}

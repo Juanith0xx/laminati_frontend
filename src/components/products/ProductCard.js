@@ -309,13 +309,13 @@ export default function ProductCard({ product }) {
         <div className="absolute right-4 top-4">
 
           {product.in_stock ? (
-            <span className="rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-medium text-neutral-700 backdrop-blur">
+            <span data-stock-state="available" className="rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-medium text-neutral-700 backdrop-blur">
 
               Disponible
 
             </span>
           ) : (
-            <span className="rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-medium text-neutral-500 backdrop-blur">
+            <span data-stock-state="empty" className="rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-medium text-neutral-500 backdrop-blur">
 
               Sin stock
 

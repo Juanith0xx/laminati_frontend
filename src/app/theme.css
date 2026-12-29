@@ -189,3 +189,27 @@
   }
 }
 @media print { .theme-toggle { display: none; } }
+
+@media screen {
+  html[data-theme="dark"] {
+    [data-stock-state="available"] {
+      --stock-text: #ddd6fe;
+      --stock-bg: #30224e;
+    }
+    [data-stock-state="low"] {
+      --stock-text: #fde68a;
+      --stock-bg: #422d12;
+    }
+    [data-stock-state="empty"] {
+      --stock-text: #fda4af;
+      --stock-bg: #451b27;
+    }
+    [data-stock-state] {
+      color: var(--stock-text);
+    }
+    [data-stock-state].rounded-full {
+      background-color: var(--stock-bg);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--stock-text) 45%, transparent);
+    }
+  }
+}

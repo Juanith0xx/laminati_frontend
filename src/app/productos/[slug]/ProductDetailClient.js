@@ -3045,6 +3045,10 @@ product.thickness_mm
 
 ];
 
+const stockState = !product.in_stock || availableStock <= 0
+  ? "empty"
+  : availableStock === 1 ? "low" : "available";
+
 return (
 
 <>
@@ -3373,17 +3377,17 @@ Imagen próximamente
 
 <div className="pointer-events-none absolute right-5 top-5">
 
-{!product.in_stock || availableStock <= 0 ? (
+{stockState === "empty" ? (
 
-<span className="rounded-full bg-red-600 px-4 py-2 text-xs font-medium text-white shadow-sm backdrop-blur">
+<span data-stock-state={stockState} className="rounded-full bg-red-600 px-4 py-2 text-xs font-medium text-white shadow-sm backdrop-blur">
 
 Sin stock
 
 </span>
 
-) : availableStock === 1 ? (
+) : stockState === "low" ? (
 
-<span className="rounded-full bg-amber-500 px-4 py-2 text-xs font-medium text-white shadow-sm backdrop-blur">
+<span data-stock-state={stockState} className="rounded-full bg-amber-500 px-4 py-2 text-xs font-medium text-white shadow-sm backdrop-blur">
 
 Solo 1 unidad
 
@@ -3391,7 +3395,7 @@ Solo 1 unidad
 
 ) : (
 
-<span className="rounded-full bg-emerald-600 px-4 py-2 text-xs font-medium text-white shadow-sm backdrop-blur">
+<span data-stock-state={stockState} className="rounded-full bg-emerald-600 px-4 py-2 text-xs font-medium text-white shadow-sm backdrop-blur">
 
 Disponible
 
@@ -4268,17 +4272,15 @@ Disponibilidad
 
 </span>
 
-<span
+<span data-stock-state={stockState}
 
 className={`text-sm font-medium ${
 
-!product.in_stock ||
-
-availableStock <= 0
+stockState === "empty"
 
 ? "text-neutral-400"
 
-: availableStock === 1
+: stockState === "low"
 
 ? "text-amber-600"
 
@@ -4290,13 +4292,11 @@ availableStock <= 0
 
 {
 
-!product.in_stock ||
-
-availableStock <= 0
+stockState === "empty"
 
 ? "Sin stock"
 
-: availableStock === 1
+: stockState === "low"
 
 ? "Solo 1 unidad en stock"
 
