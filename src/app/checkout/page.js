@@ -1,4 +1,6 @@
 "use client";
+import PickupAuthorization, { pickupError } from "@/components/pickup/PickupAuthorization";
+
 
 import {
 
@@ -398,6 +400,8 @@ export default function CheckoutPage() {
     "MANUAL_BANK_TRANSFER"
 
   );
+
+  const [pickup, setPickup] = useState({ kind: "SELF" });
 
   const [
 
@@ -1380,6 +1384,9 @@ export default function CheckoutPage() {
 
     () => {
 
+      const recipientError = pickupError(pickup);
+      if (recipientError) return recipientError;
+
       const requiredContact =
 
         [
@@ -1793,6 +1800,7 @@ export default function CheckoutPage() {
         );
 
         const payload = {
+          pickup_authorization: pickup,
 
           contact: {
 
@@ -3880,6 +3888,11 @@ export default function CheckoutPage() {
 
               </div>
 
+              <PickupAuthorization value={pickup} disabled={submittingOrder} onChange={next => {
+                setPickup(next);
+                setReviewMode(false);
+                setFormError("");
+              }} />
             </section>
 
             {/* =================================*
@@ -4254,7 +4267,7 @@ export default function CheckoutPage() {
 
                     <p className="mt-1 font-medium text-neutral-950">
 
-                      Retiro en tienda
+                      Retiro en tienda{pickup.kind !== "SELF" && ` · ${pickup.kind === "CARRIER" ? "Transportista" : "Autorizado"}: ${pickup.full_name} (${pickup.rut})`}
 
                     </p>
 

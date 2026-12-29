@@ -1,4 +1,6 @@
 "use client";
+import PickupAuthorization, { pickupError } from "@/components/pickup/PickupAuthorization";
+
 
 import {
   Suspense,
@@ -1939,6 +1941,8 @@ function ShowroomContent() {
   const [paymentMethod, setPaymentMethod] =
     useState("CASH");
 
+  const [pickup, setPickup] = useState({ kind: "SELF" });
+  const deferredPickup = pickup.kind !== "SELF" || pickup.later;
   const [notes, setNotes] = useState("");
   const [
     operationDiscountType,
@@ -3214,6 +3218,7 @@ function ShowroomContent() {
     setCustomerPriceListError("");
     setPaymentMethod("CASH");
     setNotes("");
+    setPickup({ kind: "SELF" });
     setOperationDiscountType(
       "PERCENT"
     );
@@ -3634,6 +3639,12 @@ function ShowroomContent() {
       return;
     }
 
+    const recipientError = pickupError(pickup);
+    if (recipientError) {
+      setSaleError(recipientError);
+      return;
+    }
+
     let resolvedRelbaseCustomerId = null;
     let resolvedInvoiceBilling = null;
 
@@ -3901,6 +3912,7 @@ function ShowroomContent() {
 
     const payload = {
       idempotency_key: idempotencyKey,
+      pickup_authorization: deferredPickup ? pickup : null,
       customer_user_id:
         selectedLaminatiCustomer?.id || null,
       company_id:
@@ -6132,6 +6144,13 @@ function ShowroomContent() {
 
                   <div className="my-5 h-px bg-black/5" />
 
+                  <PickupAuthorization showroom value={pickup} disabled={submitting}
+                    onChange={next => {
+                      setPickup(next);
+                      invalidatePendingSale();
+                    }}
+                  />
+
                   <div>
                     <h3 className="flex flex-wrap items-center gap-2 text-base font-semibold text-neutral-950">
                       <ShowroomCrmIcon name="invoice" /> Notas de la venta{" "}
@@ -7317,6 +7336,11 @@ function ShowroomContent() {
             <h2 className="mt-4 text-xl font-semibold text-neutral-950">
               Venta registrada
             </h2>
+            {saleResult.order?.fulfillment_status === "PENDING" && (
+              <p className="my-3 rounded-xl bg-violet-50 p-3 text-sm text-violet-700">
+                Retiro pendiente. Gestiona la entrega en Retiros QR cuando el pedido esté preparado.
+              </p>
+            )}
             <p className="mt-1 text-sm text-neutral-500">
               {saleResult?.dte_emission?.completed
                 ? "La venta quedó registrada y el documento tributario ya se encuentra emitido."

@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 
+import { RecipientCard } from "@/components/pickup/PickupAuthorization";
 import Link from "next/link";
 
 import {
@@ -487,150 +488,8 @@ export default function AdminRetirosPage() {
             ""
           );
 
-          const response =
-            await apiRequest(
-              "/payments/admin/bank-transfer-proofs?status=APPROVED&limit=100&offset=0"
-            );
-
-          const proofs =
-            Array.isArray(
-              response
-                ?.data
-                ?.proofs
-            )
-              ? response
-                  .data
-                  .proofs
-              : [];
-
-          const unique =
-            new Map();
-
-          proofs.forEach(
-            (
-              proof
-            ) => {
-              if (
-                !proof
-                  ?.order_id
-              ) {
-                return;
-              }
-
-              if (
-                normalizeStatus(
-                  proof
-                    .payment_status
-                ) !==
-                "PAID"
-              ) {
-                return;
-              }
-
-              if (
-                !unique.has(
-                  proof
-                    .order_id
-                )
-              ) {
-                unique.set(
-                  proof
-                    .order_id,
-                  proof
-                );
-              }
-            }
-          );
-
-          const enriched =
-            await Promise.all(
-              Array.from(
-                unique.values()
-              ).map(
-                async (
-                  proof
-                ) => {
-                  try {
-                    const pickupResponse =
-                      await apiRequest(
-                        `/pickups/orders/${encodeURIComponent(
-                          proof
-                            .order_id
-                        )}`
-                      );
-
-                    return {
-                      ...proof,
-
-                      pickup_data:
-                        pickupResponse
-                          ?.data ||
-                        null,
-                    };
-                  } catch (
-                    error
-                  ) {
-                    return {
-                      ...proof,
-
-                      pickup_data:
-                        null,
-
-                      pickup_error:
-                        error
-                          ?.message ||
-                        "No fue posible cargar el retiro.",
-                    };
-                  }
-                }
-              )
-            );
-
-          enriched.sort(
-            (
-              a,
-              b
-            ) => {
-              const aDelivered =
-                normalizeStatus(
-                  a
-                    ?.pickup_data
-                    ?.order
-                    ?.fulfillment_status
-                ) ===
-                "DELIVERED";
-
-              const bDelivered =
-                normalizeStatus(
-                  b
-                    ?.pickup_data
-                    ?.order
-                    ?.fulfillment_status
-                ) ===
-                "DELIVERED";
-
-              if (
-                aDelivered !==
-                bDelivered
-              ) {
-                return aDelivered
-                  ? 1
-                  : -1;
-              }
-
-              return String(
-                b
-                  .order_number ||
-                ""
-              ).localeCompare(
-                String(
-                  a
-                    .order_number ||
-                  ""
-                )
-              );
-            }
-          );
+          const response = await apiRequest("/pickups/admin/orders");
+          const enriched = response?.data || [];
 
           setOrders(
             enriched
@@ -720,7 +579,7 @@ export default function AdminRetirosPage() {
   const query = search.trim().toLocaleLowerCase("es-CL");
   const visibleOrders = orders.filter((order) =>
     (stageFilter === "ALL" || getOrderStage(order) === stageFilter) &&
-    [order.order_number, order.customer_name, order.email].some((value) =>
+    [order.order_number, order.customer_name, order.email, order.pickup_data?.authorization?.full_name].some((value) =>
       String(value ?? "").toLocaleLowerCase("es-CL").includes(query)
     )
   );
@@ -848,9 +707,15 @@ export default function AdminRetirosPage() {
   /* =========================================
      INICIAR LECTOR QR
   ========================================= */
+  const [review, setReview] = useState(null);
+  const currentToken = String(detectedToken || manualToken || "").trim();
+  const preview = review?.token === currentToken ? review : null;
+
   const startScanner =
     async () => {
       try {
+        setReview(null);
+        setManualToken("");
         stopScanner();
 
         setScannerStarting(
@@ -992,19 +857,19 @@ export default function AdminRetirosPage() {
           ""
         );
 
-        const response =
-          await apiRequest(
-            "/pickups/scan",
-            {
-              method:
-                "POST",
-
-              body: {
-                token,
-              },
-            }
-          );
-
+        if (!preview) {
+          const { data } = await apiRequest("/pickups/preview", { method: "POST", body: { token } });
+          setReview({ ...data, token, identity: false, delivery: false });
+          return;
+        }
+        const response = await apiRequest("/pickups/scan", {
+          method: "POST",
+          body: {
+            token,
+            verification: { pickup_id: preview.pickup_id, identity: preview.identity, delivery: preview.delivery },
+          },
+        });
+        setReview(null);
         setDeliveryResult(
           response
             ?.data ||
@@ -1172,6 +1037,10 @@ export default function AdminRetirosPage() {
               type="button"
               onClick={() => {
                 stopScanner();
+                setReview(null);
+                setManualToken("");
+                setDetectedToken("");
+                setDeliveryResult(null);
                 setActiveTab(
                   "ORDERS"
                 );
@@ -1250,7 +1119,7 @@ export default function AdminRetirosPage() {
                       type="search"
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
-                      placeholder="Buscar pedido, cliente o correo"
+                      placeholder="Buscar pedido, cliente, autorizado o correo"
                       className="h-11 w-full rounded-xl border border-neutral-200 px-3 text-sm focus:border-black focus:outline-none"
                     />
                   </label>
@@ -1284,6 +1153,11 @@ export default function AdminRetirosPage() {
                               <span className="min-w-0 break-words">{item.customer_name || "Cliente"}</span>
                               <span className="font-semibold tabular-nums">{formatPrice(item.order_total)}</span>
                             </span>
+                            {item.pickup_data?.authorization && (
+                              <span className="mt-1 block text-xs font-medium text-violet-700">
+                                {item.source === "STORE" ? "Showroom" : "Online"} · {item.pickup_data.authorization.kind === "SELF" ? "Retiro personal" : item.pickup_data.authorization.kind === "CARRIER" ? "Transportista" : "Tercero autorizado"}
+                              </span>
+                            )}
                             {item.email && <span className="mt-1 block break-all text-xs text-neutral-600">{item.email}</span>}
                             {stage === "DELIVERED" && item.pickup_data?.pickup?.used_at && (
                               <span className="mt-2 block text-xs text-neutral-600">
@@ -1352,6 +1226,7 @@ export default function AdminRetirosPage() {
                       </div>
                     </div>
 
+                    <RecipientCard recipient={selectedOrder.pickup_data?.authorization} buyer={selectedOrder.customer_name} />
                     <div className={`mt-5 grid gap-5 ${selectedQrValue ? "2xl:grid-cols-[minmax(0,1fr)_auto]" : ""}`}>
                       <div>
                         <div className="grid gap-4 sm:grid-cols-2">
@@ -1392,12 +1267,11 @@ export default function AdminRetirosPage() {
                           </div>
                         )}
 
-                        {selectedPickup &&
-                          selectedPickupStatus ===
-                            "PENDING" && (
+                        {(selectedPickupStatus === "PENDING" ||
+                          (!selectedPickup && selectedOrder.pickup_data?.authorization && getOrderStage(selectedOrder) !== "DELIVERED")) && (
                             <div className="mt-6 rounded-[1.5rem] border border-amber-200 bg-amber-50 p-5">
                               <p className="text-sm font-medium text-amber-900">
-                                El QR ya existe, pero el pedido todavía no está habilitado para entrega.
+                                El pedido todavía no está habilitado para entrega.
                               </p>
 
                               <p className="mt-2 text-xs leading-6 text-amber-700">
@@ -1405,9 +1279,9 @@ export default function AdminRetirosPage() {
                                   ? "El DTE ya está aceptado. Cuando el producto esté físicamente preparado, marca el pedido como listo para retiro."
                                   : selectedDteStatus ===
                                       "ISSUED"
-                                    ? `La factura${selectedTaxDocument?.folio ? ` N°${selectedTaxDocument.folio}` : ""} ya fue emitida y enviada al SII. El retiro se habilitará automáticamente cuando sea aceptada.`
+                                    ? `La factura${selectedTaxDocument?.folio ? ` N°${selectedTaxDocument.folio}` : ""} ya fue emitida y enviada al SII. Cuando sea aceptada, podrás habilitar el retiro.`
                                     : selectedTaxDocument
-                                      ? `El documento tributario está en estado ${selectedDteStatus || "pendiente"}. El retiro se habilitará cuando sea aceptado por el SII.`
+                                      ? `El documento tributario está en estado ${selectedDteStatus || "pendiente"}. Podrás habilitar el retiro cuando el SII lo acepte.`
                                       : "El pedido está pagado, pero todavía no tiene DTE. Primero debes preparar y emitir el documento tributario."}
                               </p>
 
@@ -1574,7 +1448,7 @@ export default function AdminRetirosPage() {
                   <button
                     type="button"
                     disabled={
-                      scannerStarting
+                      scannerStarting || confirmingDelivery
                     }
                     onClick={
                       startScanner
@@ -1730,13 +1604,15 @@ export default function AdminRetirosPage() {
                     </label>
 
                     <textarea
-                      id="pickup-token"
+                      id="pickup-token" disabled={confirmingDelivery}
                       value={
                         manualToken
                       }
                       onChange={(
                         event
                       ) => {
+                        setReview(null);
+                        setScannerError("");
                         setManualToken(
                           event
                             .target
@@ -1753,37 +1629,36 @@ export default function AdminRetirosPage() {
                     />
                   </div>
 
-                  {(detectedToken ||
-                    manualToken) && (
-                    <div className="mt-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
-                      <p className="text-xs font-medium text-neutral-800">
-                        QR detectado
-                      </p>
-
-                      <p className="mt-1 text-[11px] leading-5 text-neutral-400">
-                        Verifica que el cliente esté retirando físicamente el pedido antes de confirmar.
-                      </p>
+                  {preview && (
+                    <div className="mt-4 rounded-2xl border border-neutral-200 p-4 text-sm text-neutral-900">
+                      <p className="font-semibold">Pedido {preview.order_number} · Pagado</p>
+                      <p className="mt-1">Comprador: {preview.customer_name}</p>
+                      <RecipientCard recipient={preview.recipient} buyer={preview.customer_name} />
+                      {[
+                        ["identity", "Verifiqué la identidad con la cédula de quien retira"],
+                        ["delivery", "Entregué los productos del pedido"],
+                      ].map(([field, label]) => (
+                        <label key={field} className="mt-3 flex items-start gap-3">
+                          <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-violet-600"
+                            checked={preview[field]} disabled={confirmingDelivery}
+                            onChange={event => setReview({ ...preview, [field]: event.target.checked })} />
+                          {label}
+                        </label>
+                      ))}
                     </div>
                   )}
 
                   <button
                     type="button"
-                    disabled={
-                      confirmingDelivery ||
-                      !String(
-                        detectedToken ||
-                        manualToken ||
-                        ""
-                      ).trim()
-                    }
+                    disabled={scannerActive || scannerStarting || confirmingDelivery || !currentToken || (preview && (!preview.identity || !preview.delivery))}
                     onClick={
                       confirmDelivery
                     }
                     className="mt-6 h-12 w-full rounded-full bg-black px-6 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {confirmingDelivery
-                      ? "Confirmando entrega..."
-                      : "Confirmar entrega"}
+                      ? "Procesando…"
+                      : preview ? "Confirmar entrega" : "Consultar retiro"}
                   </button>
 
                   <p className="mt-4 text-center text-[11px] leading-5 text-neutral-400">
