@@ -32,6 +32,14 @@ function buildPanels(textures) {
   );
 }
 
+// Panel width inside the 59% desktop column, capped by the site container.
+const panelSizes = [
+  "(max-width: 639px) 48vw, (max-width: 1023px) 36vw, (max-width: 1504px) calc(21.24vw - 23px), 296px",
+  "(max-width: 639px) 46vw, (max-width: 1023px) 33vw, (max-width: 1504px) calc(19.47vw - 21px), 272px",
+  "(max-width: 639px) 44vw, (max-width: 1023px) 31vw, (max-width: 1504px) calc(18.29vw - 20px), 255px",
+  "(max-width: 639px) 42vw, (max-width: 1023px) 28vw, (max-width: 1504px) calc(16.52vw - 18px), 230px",
+];
+
 const configs = [
   "left-[2%] top-[20%] h-[58%] w-[48%] -rotate-[8deg] z-[4] sm:left-[5%] sm:top-[18%] sm:h-[65%] sm:w-[36%]",
   "left-[25%] top-[15%] h-[62%] w-[46%] -rotate-[2deg] z-[3] sm:left-[29%] sm:top-[13%] sm:h-[69%] sm:w-[33%]",
@@ -124,7 +132,7 @@ export default function HeroLaminateMotion({
                       src={source}
                       alt=""
                       fill
-                      sizes="(max-width: 639px) 48vw, (max-width: 1023px) 36vw, 22vw"
+                      sizes={panelSizes[index]}
                       unoptimized={!source.startsWith("/") && !source.startsWith("https://contained-rack-ctv164ff-h.t3.storageapi.dev/products/")}
                       loading={index === 0 ? "eager" : "lazy"}
                       fetchPriority={index === 0 ? "high" : "low"}

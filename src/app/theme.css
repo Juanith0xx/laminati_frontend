@@ -245,3 +245,12 @@
     }
   }
 }
+
+html:not([data-theme="dark"]) .product-stock-toggle {
+  background-color: #000;
+  border-color: transparent;
+  color: #fff;
+}
+html:not([data-theme="dark"]) .product-stock-toggle:hover {
+  background-color: var(--color-neutral-800);
+}

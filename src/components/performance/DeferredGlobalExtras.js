@@ -120,23 +120,20 @@ export default function DeferredGlobalExtras({ gaId }) {
 
   useEffect(() => {
     if (!gaId) return;
-    let idleId;
-    let timer;
-    const start = () => {
-      if ("requestIdleCallback" in window) {
-        idleId = window.requestIdleCallback(() => setGoogleAnalyticsReady(true), { timeout: 2000 });
-      } else {
-        timer = window.setTimeout(() => setGoogleAnalyticsReady(true), 500);
-      }
-    };
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start, { once: true });
-
-    return () => {
-      window.removeEventListener("load", start);
-      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+    // Keep the external tag off the initial render path. Passive visits
+    // still load it even when the visitor never interacts.
+    const events = ["pointerdown", "keydown", "scroll"];
+    const cleanup = () => {
       window.clearTimeout(timer);
+      events.forEach(event => window.removeEventListener(event, start));
     };
+    function start() {
+      cleanup();
+      setGoogleAnalyticsReady(true);
+    }
+    const timer = window.setTimeout(start, 3000);
+    events.forEach(event => window.addEventListener(event, start, { passive: true }));
+    return cleanup;
   }, [gaId]);
 
   return (

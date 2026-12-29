@@ -4500,7 +4500,7 @@ showStock
 
 }
 
-className="flex min-h-13 w-full items-center justify-center rounded-full border border-neutral-300 bg-white px-6 text-sm font-medium text-neutral-950 transition duration-300 hover:border-neutral-950"
+className="product-stock-toggle flex min-h-13 w-full items-center justify-center rounded-full border border-neutral-300 bg-white px-6 text-sm font-medium text-neutral-950 transition duration-300 hover:border-neutral-950"
 
 >
 

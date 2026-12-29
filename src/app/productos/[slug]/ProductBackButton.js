@@ -30,7 +30,7 @@ export default function ProductBackButton() {
         rounded-full
         border
         border-transparent
-        bg-[#7c3aed]
+        bg-black
         px-4
         py-2.5
         text-sm
@@ -39,11 +39,11 @@ export default function ProductBackButton() {
         shadow-sm
         transition
         duration-200
-        hover:bg-[#6d28d9]
+        hover:bg-neutral-800
         hover:shadow-md
         focus:outline-none
         focus:ring-2
-        focus:ring-violet-500
+        focus:ring-neutral-500
         focus:ring-offset-2
       "
       aria-label="Volver a la página anterior"

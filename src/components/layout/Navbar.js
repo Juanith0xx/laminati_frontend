@@ -11,7 +11,7 @@ import { useCartStore } from "@/store/cartStore";
 import { AUTH_CHANGED_EVENT, getStoredUser, } from "@/services/auth.service";
 import { apiRequest, } from "@/services/api";
 import { trackEvent } from "@/services/analytics.service";
-import { connectRealtimeSocket, disconnectRealtimeSocket, } from "@/services/realtimeSocket.service";
+
 const ProductSearch = dynamic(() => import("./ProductSearch"), {
     ssr: false,
     loading: () => null,
@@ -433,18 +433,21 @@ export default function Navbar() {
        usuario autenticado. Las salas privadas se
        siguen resolviendo en backend por rol.
     ========================================= */
+    const realtime = useRef(null);
     useEffect(() => {
         if (!sessionUser?.id) {
-            /*
-             * Sólo cerramos realtime cuando ya no existe
-             * una sesión autenticada. No lo cerramos en el
-             * cleanup porque el socket es compartido por
-             * Navbar, notificaciones y presencia.
-             */
-            disconnectRealtimeSocket();
+            realtime.current?.disconnectRealtimeSocket();
             return;
         }
-        connectRealtimeSocket();
+
+        let cancelled = false;
+        import("@/services/realtimeSocket.service").then(service => {
+            if (cancelled) return;
+            realtime.current = service;
+            service.connectRealtimeSocket();
+        }).catch(error => console.error("No se pudo iniciar la presencia en tiempo real", error));
+
+        return () => { cancelled = true; };
     }, [sessionUser?.id]);
     /* =========================================
        CERRAR MENÚ DE CUENTA AL HACER CLICK
