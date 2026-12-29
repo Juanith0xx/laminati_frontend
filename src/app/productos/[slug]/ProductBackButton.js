@@ -29,22 +29,21 @@ export default function ProductBackButton() {
         gap-2
         rounded-full
         border
-        border-neutral-200
-        bg-white
+        border-transparent
+        bg-[#7c3aed]
         px-4
         py-2.5
         text-sm
         font-medium
-        text-neutral-700
+        text-white
         shadow-sm
         transition
         duration-200
-        hover:border-emerald-700
-        hover:text-emerald-800
+        hover:bg-[#6d28d9]
         hover:shadow-md
         focus:outline-none
         focus:ring-2
-        focus:ring-emerald-700
+        focus:ring-violet-500
         focus:ring-offset-2
       "
       aria-label="Volver a la página anterior"
