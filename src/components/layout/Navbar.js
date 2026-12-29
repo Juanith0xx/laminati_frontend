@@ -624,14 +624,14 @@ export default function Navbar() {
                           <path d="m7 9 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
 
-                        {active && (<span className="absolute inset-x-0 -bottom-1 h-px bg-black"/>)}
+                        {active && (<span className="nav-active-line absolute inset-x-0 -bottom-1 h-px bg-black"/>)}
                       </button>
                     </div>);
             }
             return (<Link key={item.href} href={item.href} onMouseEnter={() => setProductsOpen(false)} className="relative py-2 text-sm font-medium text-neutral-950!">
                     {item.label}
 
-                    {active && (<span className="absolute inset-x-0 -bottom-1 h-px bg-black"/>)}
+                    {active && (<span className="nav-active-line absolute inset-x-0 -bottom-1 h-px bg-black"/>)}
                   </Link>);
         })}
 
@@ -840,7 +840,7 @@ export default function Navbar() {
                 const selected = activeProductGroup ===
                     group.id;
                 return (<button key={group.id} type="button" onMouseEnter={() => setActiveProductGroup(group.id)} onFocus={() => setActiveProductGroup(group.id)} onClick={() => setActiveProductGroup(group.id)} className={desktopMenuOptionClass}>
-                              <span className={`absolute inset-0 origin-left bg-black transition-transform duration-700 ease-out ${selected
+                              <span className={`nav-option-fill absolute inset-0 origin-left bg-black transition-transform duration-700 ease-out ${selected
                         ? "scale-x-100"
                         : "scale-x-0 group-hover:scale-x-100"}`} aria-hidden="true"/>
 
@@ -910,7 +910,7 @@ export default function Navbar() {
                         ?.id ===
                         brand.id;
                     return (<button key={brand.id} type="button" onMouseEnter={() => setActiveLaminateBrandId(brand.id)} onFocus={() => setActiveLaminateBrandId(brand.id)} onClick={() => setActiveLaminateBrandId(brand.id)} className={desktopMenuOptionClass}>
-                                          <span className={`absolute inset-0 origin-left bg-black transition-transform duration-700 ease-out ${selected
+                                          <span className={`nav-option-fill absolute inset-0 origin-left bg-black transition-transform duration-700 ease-out ${selected
                             ? "scale-x-100"
                             : "scale-x-0 group-hover:scale-x-100"}`} aria-hidden="true"/>
 
@@ -956,7 +956,7 @@ export default function Navbar() {
                             0 ? (<div className="mt-4 grid grid-cols-2 gap-x-5 gap-y-1 xl:grid-cols-3 xl:gap-x-7">
 
                                       {activeLaminateBrand.collections.map((collection) => (<Link key={collection.id} href={`/productos?collection=${encodeURIComponent(collection.slug)}`} onClick={() => setProductsOpen(false)} className={desktopMenuOptionClass}>
-                                            <span className="absolute inset-0 origin-left scale-x-0 bg-black transition-transform duration-700 ease-out group-hover:scale-x-100" aria-hidden="true"/>
+                                            <span className="nav-option-fill absolute inset-0 origin-left scale-x-0 bg-black transition-transform duration-700 ease-out group-hover:scale-x-100" aria-hidden="true"/>
 
                                             <span title={collection.name} className="relative z-10 block min-w-0 max-w-full truncate text-neutral-600 transition-colors duration-300 group-hover:text-white">
                                               {collection.name}
@@ -1019,7 +1019,7 @@ export default function Navbar() {
                               <div className="mt-3 flex flex-col gap-1">
 
                                 <button type="button" onMouseEnter={() => setActiveHplBrand("abet")} onFocus={() => setActiveHplBrand("abet")} onClick={() => setActiveHplBrand("abet")} className={desktopMenuOptionClass}>
-                                  <span className={`absolute inset-0 origin-left bg-black transition-transform duration-700 ease-out ${activeHplBrand ===
+                                  <span className={`nav-option-fill absolute inset-0 origin-left bg-black transition-transform duration-700 ease-out ${activeHplBrand ===
                     "abet"
                     ? "scale-x-100"
                     : "scale-x-0 group-hover:scale-x-100"}`} aria-hidden="true"/>
@@ -1033,7 +1033,7 @@ export default function Navbar() {
                                 </button>
 
                                 <button type="button" onMouseEnter={() => setActiveHplBrand("karikal")} onFocus={() => setActiveHplBrand("karikal")} onClick={() => setActiveHplBrand("karikal")} className={desktopMenuOptionClass}>
-                                  <span className={`absolute inset-0 origin-left bg-black transition-transform duration-700 ease-out ${activeHplBrand ===
+                                  <span className={`nav-option-fill absolute inset-0 origin-left bg-black transition-transform duration-700 ease-out ${activeHplBrand ===
                     "karikal"
                     ? "scale-x-100"
                     : "scale-x-0 group-hover:scale-x-100"}`} aria-hidden="true"/>
@@ -1068,7 +1068,7 @@ export default function Navbar() {
                                     <div className="mt-4 grid gap-x-5 gap-y-1 xl:grid-cols-2">
 
                                       {hplBrands[activeHplBrand].applications.map((item) => (<Link key={item.href} href={item.href} onClick={() => setProductsOpen(false)} className="group relative flex min-h-14 items-center overflow-hidden rounded-xl px-4 py-3">
-                                            <span className="absolute inset-0 origin-left scale-x-0 bg-black transition-transform duration-700 ease-out group-hover:scale-x-100" aria-hidden="true"/>
+                                            <span className="nav-option-fill absolute inset-0 origin-left scale-x-0 bg-black transition-transform duration-700 ease-out group-hover:scale-x-100" aria-hidden="true"/>
 
                                             <span className="relative z-10 min-w-0">
                                               <span className="block text-sm font-medium text-neutral-700 transition-colors duration-300 group-hover:text-white">
@@ -1117,7 +1117,7 @@ export default function Navbar() {
                           <div className="mt-6 grid gap-x-8 gap-y-1 sm:grid-cols-2">
 
                             <Link href={adhesivesHref} onClick={() => setProductsOpen(false)} className="group relative overflow-hidden rounded-xl px-4 py-4">
-                              <span className="absolute inset-0 origin-left bg-neutral-50 transition-transform duration-500 ease-out group-hover:scale-x-100"/>
+                              <span className="nav-option-fill absolute inset-0 origin-left bg-neutral-50 transition-transform duration-500 ease-out group-hover:scale-x-100"/>
 
                               <span className="relative z-10 flex items-center justify-between gap-4">
                                 <span>

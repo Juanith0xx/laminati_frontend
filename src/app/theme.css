@@ -213,3 +213,35 @@
     }
   }
 }
+
+@media screen {
+  html[data-theme="dark"] {
+    .nav-active-line {
+      height: 2px;
+      background-color: #a78bfa;
+      border-radius: 999px;
+    }
+
+    #desktop-products-menu {
+      .nav-option-fill {
+        transition-duration: 200ms;
+      }
+      button > .nav-option-fill,
+      a > .nav-option-fill.scale-x-0,
+      a:is(:hover, :focus-visible) > .nav-option-fill {
+        background-color: var(--color-primary);
+      }
+      a:focus-visible > .nav-option-fill {
+        scale: 1;
+      }
+      a:is(:hover, :focus-visible) > .nav-option-fill ~ span,
+      a:is(:hover, :focus-visible) > .nav-option-fill ~ span span {
+        color: #fff;
+      }
+      :is(button, a):focus-visible {
+        outline: 2px solid #c4b5fd;
+        outline-offset: 2px;
+      }
+    }
+  }
+}
