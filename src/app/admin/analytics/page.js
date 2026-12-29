@@ -1571,12 +1571,22 @@ function LocationList({
 }
 
 
-const clickDateTime = new Intl.DateTimeFormat("es-CL", {
+const analyticsDateTime = new Intl.DateTimeFormat("es-CL", {
   dateStyle: "short",
   timeStyle: "short",
   hourCycle: "h23",
   timeZone: "America/Santiago",
 });
+
+function VisitorTimestamp({ value }) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return "—";
+  return (
+    <time className="whitespace-nowrap tabular-nums" dateTime={date.toISOString()}>
+      {analyticsDateTime.format(date)}
+    </time>
+  );
+}
 
 function RecentProductClicks({ clicks }) {
   return (
@@ -1595,7 +1605,7 @@ function RecentProductClicks({ clicks }) {
             <tbody className="divide-y divide-neutral-200">
               {clicks.map((click) => (
                 <tr key={click.id}>
-                  <td className="whitespace-nowrap py-2 pr-3"><time dateTime={click.created_at}>{clickDateTime.format(new Date(click.created_at))}</time></td>
+                  <td className="whitespace-nowrap py-2 pr-3"><time dateTime={click.created_at}>{analyticsDateTime.format(new Date(click.created_at))}</time></td>
                   <td className="py-2 pr-3">{click.city || "Sin dato"}</td>
                   <td className="py-2">{click.commune || "Sin dato"}</td>
                 </tr>
@@ -1674,7 +1684,7 @@ function AnonymousVisitorsPanel({
         <table className="w-full min-w-[640px] text-left text-xs">
           <thead className="sticky top-0 bg-neutral-50 text-neutral-700">
             <tr>
-              {["Visitante", "Ubicación", "Dispositivo", "Actividad", "Interés", "Recorrido"].map((label) => (
+              {["Visitante", "Última actividad", "Ubicación", "Dispositivo", "Actividad", "Interés", "Recorrido"].map((label) => (
                 <th key={label} scope="col" className="px-3 py-3">{label}</th>
               ))}
             </tr>
@@ -1683,6 +1693,7 @@ function AnonymousVisitorsPanel({
             {visitors.map((visitor) => (
               <tr key={visitor.session_id} className={visitor.session_id === selectedVisitorId ? "bg-neutral-50" : undefined}>
                 <th scope="row" className="px-3 py-3 font-semibold">{visitor.visitor_label || "Anónimo"}</th>
+                <td className="px-3 py-3"><VisitorTimestamp value={visitor.last_seen_at} /></td>
                 <td className="px-3 py-3">{[...new Set([visitor.city, visitor.commune, visitor.country_code].filter(Boolean))].join(" · ") || "Sin ubicación"}</td>
                 <td className="px-3 py-3">{visitor.device_type || "Sin dato"}</td>
                 <td className="px-3 py-3">{formatCount(visitor.product_views)} vistas · {formatCount(visitor.product_clicks)} clics · {formatCount(visitor.searches)} búsquedas · {formatCount(visitor.whatsapp_clicks)} WhatsApp</td>
@@ -1750,13 +1761,10 @@ function AnonymousVisitorsPanel({
                 detailEvents.map((event) => (
                   <div
                     key={event.id}
-                    className="grid grid-cols-[64px_1fr] gap-3 rounded-xl bg-[#f7f6f4] px-3 py-2.5"
+                    className="grid grid-cols-[auto_1fr] gap-3 rounded-xl bg-[#f7f6f4] px-3 py-2.5"
                   >
-                    <span className="text-[9px] font-medium text-neutral-400">
-                      {new Date(event.created_at).toLocaleTimeString("es-CL", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                    <span className="text-[10px] font-medium text-neutral-600">
+                      <VisitorTimestamp value={event.created_at} />
                     </span>
                     <span className="min-w-0 break-words text-[10px] font-medium text-neutral-700">
                       {formatEvent(event)}
@@ -4147,7 +4155,7 @@ export default function AdminAnalyticsPage() {
               <DashboardCard
                 eyebrow="13 · Intención por visitante"
                 title="Visitantes anónimos"
-                description="Sesiones técnicas anónimas ordenadas por interés. Permite saber qué productos fueron vistos o clickeados sin identificar personalmente al visitante."
+                description="Sesiones anónimas ordenadas por interés. Fechas y horas en horario de Chile continental (24 h)."
                 action={
                   <span className="rounded-full bg-neutral-100 px-3 py-2 text-[10px] font-semibold text-neutral-500">
                     {formatCount(visitors.length)} sesiones
